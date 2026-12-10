@@ -334,6 +334,14 @@ select {
   color: var(--ink);
 }
 
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+}
+
+.icon-btn,
 .theme-btn {
   display: grid;
   place-items: center;
@@ -345,9 +353,11 @@ select {
   background: transparent;
   color: var(--ink);
   cursor: pointer;
+  text-decoration: none;
   transition: border-color var(--d) var(--ease);
 }
 
+.icon-btn:hover,
 .theme-btn:hover {
   border-color: var(--ink);
 }
