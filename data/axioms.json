@@ -1,0 +1,14 @@
+{
+  "theorems_audited": 453,
+  "theorems_verified": 453,
+  "missing_from_output": [],
+  "forbidden_axioms_count": 0,
+  "forbidden_hits": [],
+  "distinct_axioms_used": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "native_decide_used": false,
+  "sorry_used": false
+}

@@ -1,0 +1,825 @@
+{
+  "scanned_at_utc": "2026-12-10T22:20:25.374531+00:00",
+  "spley_api": "https://api.congreso.gob.pe/spley-portal-service",
+  "bills_scanned": 19,
+  "bills_with_issues": 11,
+  "total_issues": 80,
+  "bills": [
+    {
+      "proyecto_ley": "00007-2026-2031-CR",
+      "per_par_id": 2026,
+      "pley_num": 7,
+      "fecha_presentacion": "2026-12-04",
+      "estado": "EN AGENDA DEL PLENO DEL CONGRESO DE LA REPÚBLICA",
+      "titulo": "PROYECTO DE RESOLUCIÓN LEGISLATIVA DEL CONGRESO QUE DELEGA EN LA COMISIÓN PERMANENTE LA FACULTAD DE LEGISLAR - LA JUNTA DE PORTAVOCES CONJUNTA, EN SESIÓN DEL 4 DE DICIEMBRE DE 2026, ACORDÓ DELEGAR FACULTADES LEGISLATIVAS A LA COMISIÓN PERMA",
+      "extraction_method": "vision_ocr_1p",
+      "pdf_bytes": 546580,
+      "text_chars": 1601,
+      "articles_scanned": 2,
+      "issues_count": 0,
+      "issues": []
+    },
+    {
+      "proyecto_ley": "00006-2026-2031-CR",
+      "per_par_id": 2026,
+      "pley_num": 6,
+      "fecha_presentacion": "2026-10-02",
+      "estado": "EN COMISIÓN",
+      "titulo": "PROPOSICIÓN DE LEY QUE EXONERA AL PODER JUDICIAL DE LO DISPUESTO EN LOS ARTÍCULOS 6, 8 Y 9 DE LA LEY 32513, LEY DE PRESUPUESTO PARA EL AÑO FISCAL 2026, ASÍ COMO DE LAS DISPOSICIONES EQUIVALENTES QUE SE ESTABLEZCAN EN LAS LEYES DE PRESUPUEST",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 329760,
+      "text_chars": 29608,
+      "articles_scanned": 6,
+      "issues_count": 4,
+      "issues": [
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "1",
+          "message": "Artículo 1 aparece 2 veces"
+        },
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "2",
+          "message": "Artículo 2 aparece 2 veces"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "3",
+          "message": "Cita a Artículo 23 inexistente en 00006-2026-2031-CR",
+          "quote": "artículo 23 señala que el Estado promueve"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "24",
+          "message": "Cita a Artículo 143 inexistente en 00006-2026-2031-CR",
+          "quote": "el artículo 143 de nuestra Carta Magna establece que el Poder"
+        }
+      ]
+    },
+    {
+      "proyecto_ley": "00005-2026-2031-CR",
+      "per_par_id": 2026,
+      "pley_num": 5,
+      "fecha_presentacion": "2026-09-30",
+      "estado": "Publicada en el Diario Oficial El Peruano",
+      "titulo": "LEY QUE APRUEBA CRÉDITOS SUPLEMENTARIOS PARA EL FINANCIAMIENTO DE ACCIONES FRENTE AL FENÓMENO EL NIÑO 2026-2027, IMPULSO DE LA INFRAESTRUCTURA, EL FORTALECIMIENTO DE LA SEGURIDAD CIUDADANA, SALUD, EDUCACIÓN Y OTROS SERVICIOS Y OBLIGACIONES ",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 3064864,
+      "text_chars": 26219,
+      "articles_scanned": 1,
+      "issues_count": 3,
+      "issues": [
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "1",
+          "message": "Cita a Artículo 9 inexistente en 00005-2026-2031-CR",
+          "quote": "en el artículo 9 de la Ley Nº"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "1",
+          "message": "Cita a Artículo 126 inexistente en 00005-2026-2031-CR",
+          "quote": "del artículo 126"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "1",
+          "message": "Cita a Artículo 15 inexistente en 00005-2026-2031-CR",
+          "quote": "del artículo 15 numeral 15.4 de la Ley N°"
+        }
+      ]
+    },
+    {
+      "proyecto_ley": "00004-2026-2031-CR",
+      "per_par_id": 2026,
+      "pley_num": 4,
+      "fecha_presentacion": "2026-08-28",
+      "estado": "Publicada en el Diario Oficial El Peruano",
+      "titulo": "LEY DE ENDEUDAMIENTO DEL SECTOR PÚBLICO PARA EL AÑO FISCAL 2027",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 15956644,
+      "text_chars": 121007,
+      "articles_scanned": 18,
+      "issues_count": 17,
+      "issues": [
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "9",
+          "message": "Artículo 9 aparece 3 veces"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "2",
+          "message": "Cita a Artículo 37 inexistente en 00004-2026-2031-CR",
+          "quote": "en el artículo 37 del Decreto Legislativo, es equivalente al 0,1% sobre el saldo"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "5",
+          "message": "Cita a Artículo 29 inexistente en 00004-2026-2031-CR",
+          "quote": "el artículo 29 y por el numeral 46.4 del artículo 46"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "7",
+          "message": "Cita a Artículo 15 inexistente en 00004-2026-2031-CR",
+          "quote": "del artículo 15 del"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "13",
+          "message": "Cita a Artículo 20 inexistente en 00004-2026-2031-CR",
+          "quote": "del artículo 20 y en el"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "22",
+          "message": "Cita a Artículo 78 inexistente en 00004-2026-2031-CR",
+          "quote": "el artículo 78 de la"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "22",
+          "message": "Cita a Artículo 78 inexistente en 00004-2026-2031-CR",
+          "quote": "el artículo 78 de la CPP dispone"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "22",
+          "message": "Cita a Artículo 78 inexistente en 00004-2026-2031-CR",
+          "quote": "el artículo 78 de"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "22",
+          "message": "Cita a Artículo 75 inexistente en 00004-2026-2031-CR",
+          "quote": "el artículo 75 de la misma Carta Magna que establece que:"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "22",
+          "message": "Cita a Artículo 37 inexistente en 00004-2026-2031-CR",
+          "quote": "el artículo 37 del Decreto"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "27",
+          "message": "Cita a Artículo 15 inexistente en 00004-2026-2031-CR",
+          "quote": "del artículo 15 del"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "27",
+          "message": "Cita a Artículo 15 inexistente en 00004-2026-2031-CR",
+          "quote": "del artículo 15 del Decreto"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "27",
+          "message": "Cita a Artículo 16 inexistente en 00004-2026-2031-CR",
+          "quote": "del artículo 16 del Decreto"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "27",
+          "message": "Cita a Artículo 19 inexistente en 00004-2026-2031-CR",
+          "quote": "del artículo 19 del"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "27",
+          "message": "Cita a Artículo 78 inexistente en 00004-2026-2031-CR",
+          "quote": "del artículo 78 de la CPP, la propuesta normativa"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "27",
+          "message": "Cita a Artículo 33 inexistente en 00004-2026-2031-CR",
+          "quote": "artículo 33 se"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "27",
+          "message": "Cita a Artículo 41 inexistente en 00004-2026-2031-CR",
+          "quote": "artículo 41, que se encuentran fuera de lo dispuesto en el numeral 33.2 del artículo"
+        }
+      ]
+    },
+    {
+      "proyecto_ley": "00003-2026-2031-CR",
+      "per_par_id": 2026,
+      "pley_num": 3,
+      "fecha_presentacion": "2026-08-28",
+      "estado": "Publicada en el Diario Oficial El Peruano",
+      "titulo": "LEY DE EQUILIBRIO FINANCIERO DEL PRESUPUESTO DEL SECTOR PÚBLICO PARA EL AÑO FISCAL 2027",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 13018271,
+      "text_chars": 94918,
+      "articles_scanned": 18,
+      "issues_count": 6,
+      "issues": [
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "2",
+          "message": "Artículo 2 aparece 4 veces"
+        },
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "7",
+          "message": "Artículo 7 aparece 2 veces"
+        },
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "77",
+          "message": "Artículo 77 aparece 2 veces"
+        },
+        {
+          "family": "wording",
+          "kind": "unbalancedDelims",
+          "art": "10",
+          "message": "Paréntesis desbalanceados en Artículo 10"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "10",
+          "message": "Cita a Artículo 12 inexistente en 00003-2026-2031-CR",
+          "quote": "el artículo 12 establece, dentro del contenido del Marco Macroeconómico Multionual, la presentación "
+        },
+        {
+          "family": "wording",
+          "kind": "unbalancedDelims",
+          "art": "7",
+          "message": "Paréntesis desbalanceados en Artículo 7"
+        }
+      ]
+    },
+    {
+      "proyecto_ley": "00002-2026-2031-CR",
+      "per_par_id": 2026,
+      "pley_num": 2,
+      "fecha_presentacion": "2026-08-28",
+      "estado": "Publicada en el Diario Oficial El Peruano",
+      "titulo": "LEY DE PRESUPUESTO DEL SECTOR PÚBLICO PARA EL AÑO FISCAL 2027",
+      "extraction_method": "vision_ocr_1p",
+      "pdf_bytes": 147224,
+      "text_chars": 436,
+      "articles_scanned": 1,
+      "issues_count": 0,
+      "issues": []
+    },
+    {
+      "proyecto_ley": "00001-2026-2031-CR",
+      "per_par_id": 2026,
+      "pley_num": 1,
+      "fecha_presentacion": "2026-08-14",
+      "estado": "Publicada en el Diario Oficial El Peruano",
+      "titulo": "CUENTA GENERAL DE LA REPÚBLICA CORRESPONDIENTE AL EJERCICIO FISCAL 2025",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 8253853,
+      "text_chars": 1995896,
+      "articles_scanned": 2,
+      "issues_count": 9,
+      "issues": [
+        {
+          "family": "wording",
+          "kind": "unbalancedDelims",
+          "art": "14",
+          "message": "Paréntesis desbalanceados en Artículo 14"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "14",
+          "message": "Cita a Artículo 2 inexistente en 00001-2026-2031-CR",
+          "quote": "en el artículo 2 de la Ley N°"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "14",
+          "message": "Cita a Artículo 6 inexistente en 00001-2026-2031-CR",
+          "quote": "del artículo 6 del Decreto"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "14",
+          "message": "Cita a Artículo 8 inexistente en 00001-2026-2031-CR",
+          "quote": "el artículo\n8 de la norma"
+        },
+        {
+          "family": "reference",
+          "kind": "repealedLaw",
+          "art": "14",
+          "message": "Mención a norma derogada LEY-30225 (Ley de Contrataciones del Estado (Ley Nº 30225, derogada))",
+          "quote": "ta\n(bajo el ámbito de la Ley de Contrataciones del Estado). La comparación permite"
+        },
+        {
+          "family": "wording",
+          "kind": "unbalancedDelims",
+          "art": "5",
+          "message": "Paréntesis desbalanceados en Artículo 5"
+        },
+        {
+          "family": "outdated",
+          "kind": "staleAgency",
+          "art": "5",
+          "message": "Entidad obsoleta 'CONASEV' en Artículo 5. Renombrada Superintendencia del Mercado de Valores - SMV (Ley N.° 29782, 2011)"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "5",
+          "message": "Cita a Artículo 10 inexistente en 00001-2026-2031-CR",
+          "quote": "el artículo 10° de la citada Ley N° 28716, la Contraloría ha venido"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "5",
+          "message": "Cita a Artículo 21 inexistente en 00001-2026-2031-CR",
+          "quote": "del Artículo 21 “Estructura”"
+        }
+      ]
+    },
+    {
+      "proyecto_ley": "14864/2025-CR",
+      "per_par_id": 2021,
+      "pley_num": 14864,
+      "fecha_presentacion": "2026-07-22",
+      "estado": "PRESENTADO",
+      "titulo": "PROYECTO DE LEY QUE RESTITUYE LA COMPETENCIA DE LA JURISDICCIÓN ORDINARIA SOBRE LOS PROCESOS PENALES SEGUIDOS CONTRA MILITARES Y POLICÍAS",
+      "extraction_method": "vision_ocr_7p",
+      "pdf_bytes": 1253067,
+      "text_chars": 18689,
+      "articles_scanned": 4,
+      "issues_count": 0,
+      "issues": []
+    },
+    {
+      "proyecto_ley": "14863/2025-PE",
+      "per_par_id": 2021,
+      "pley_num": 14863,
+      "fecha_presentacion": "2026-07-20",
+      "estado": "PRESENTADO",
+      "titulo": "PROYECTO DE LEY QUE MODIFICA LA LEY N.° 27943, LEY DEL SISTEMA PORTUARIO NACIONAL, A FIN DE OTORGAR LA FACULTAD DE EJECUCIÓN COACTIVA A LA AUTORIDAD PORTUARIA NACIONAL",
+      "extraction_method": "vision_ocr_8p",
+      "pdf_bytes": 7382602,
+      "text_chars": 20278,
+      "articles_scanned": 9,
+      "issues_count": 5,
+      "issues": [
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "24",
+          "message": "Artículo 24 aparece 2 veces"
+        },
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "3",
+          "message": "Artículo 3 aparece 2 veces"
+        },
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "31",
+          "message": "Artículo 31 aparece 2 veces"
+        },
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "UNICO",
+          "message": "Artículo UNICO aparece 2 veces"
+        },
+        {
+          "family": "wording",
+          "kind": "unbalancedDelims",
+          "art": "31",
+          "message": "Paréntesis desbalanceados en Artículo 31"
+        }
+      ]
+    },
+    {
+      "proyecto_ley": "14862/2025-PE",
+      "per_par_id": 2021,
+      "pley_num": 14862,
+      "fecha_presentacion": "2026-07-17",
+      "estado": "PRESENTADO",
+      "titulo": "PROYECTO DE LEY DE CREACIÓN DEL DISTRITO DE WINCHINKIM EN LA PROVINCIA DE CONDORCANQUI DEL DEPARTAMENTO DE AMAZONAS",
+      "extraction_method": "vision_ocr_8p",
+      "pdf_bytes": 6839472,
+      "text_chars": 15615,
+      "articles_scanned": 4,
+      "issues_count": 0,
+      "issues": []
+    },
+    {
+      "proyecto_ley": "14861/2025-GR",
+      "per_par_id": 2021,
+      "pley_num": 14861,
+      "fecha_presentacion": "2026-07-16",
+      "estado": "PRESENTADO",
+      "titulo": "PROYECTO DE LEY QUE DISPONE LA EXPROPIACIÓN DE LOS LOTES 17, 18 Y 19 EMPLAZADOS EN LA MANZANA 70, UBICADOS EN EL DISTRITO DE HUAMACHUCO, PROVINCIA DE SÁNCHEZ CARRIÓN, REGIÓN LA LIBERTAD, QUE FORMAN PARTE DE LA CASA DONDE NACIÓ EL PRÓCER DE ",
+      "extraction_method": "vision_ocr_7p",
+      "pdf_bytes": 1968789,
+      "text_chars": 17148,
+      "articles_scanned": 1,
+      "issues_count": 0,
+      "issues": []
+    },
+    {
+      "proyecto_ley": "14860/2025-CR",
+      "per_par_id": 2021,
+      "pley_num": 14860,
+      "fecha_presentacion": "2026-07-13",
+      "estado": "EN COMISIÓN",
+      "titulo": "PROYECTO DE LEY QUE DECLARA DE INTERÉS NACIONAL Y NECESIDAD PÚBLICA LA CREACIÓN DEL DISTRITO DE TACA, UBICADO EN EL DISTRITO DE CANARIA DE LA PROVINCIA DE VÍCTOR FAJARDO DEL DEPARTAMENTO DE AYACUCHO",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 2134082,
+      "text_chars": 28167,
+      "articles_scanned": 3,
+      "issues_count": 0,
+      "issues": []
+    },
+    {
+      "proyecto_ley": "14859/2025-CR",
+      "per_par_id": 2021,
+      "pley_num": 14859,
+      "fecha_presentacion": "2026-07-10",
+      "estado": "EN COMISIÓN",
+      "titulo": "PROYECTO DE LA NUEVA LEY DEL DOCENTE",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 2437279,
+      "text_chars": 719568,
+      "articles_scanned": 245,
+      "issues_count": 1,
+      "issues": [
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "76",
+          "message": "Artículo 76 aparece 2 veces"
+        }
+      ]
+    },
+    {
+      "proyecto_ley": "14858/2025-CR",
+      "per_par_id": 2021,
+      "pley_num": 14858,
+      "fecha_presentacion": "2026-07-07",
+      "estado": "EN COMISIÓN",
+      "titulo": "PROYECTO DE LEY QUE MODIFICA LA LEY N.° 32680, A FIN DE GARANTIZAR EL NOMBRAMIENTO EXCEPCIONAL EN LA CATEGORÍA DE DOCENTE AUXILIAR DE LOS JEFES DE PRÁCTICA DE UNIVERSIDADES PÚBLICAS QUE INGRESARON POR CONCURSO PÚBLICO Y MANTUVIERON CONTINUI",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 33329130,
+      "text_chars": 845856,
+      "articles_scanned": 14,
+      "issues_count": 30,
+      "issues": [
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "232",
+          "message": "Artículo 232 aparece 4 veces"
+        },
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "8",
+          "message": "Artículo 8 aparece 4 veces"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "132",
+          "message": "Cita a Artículo 81 inexistente en 14858/2025-CR",
+          "quote": "en el artículo 81 2 de la Ley N° 30220"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "132",
+          "message": "Cita a Artículo 803 inexistente en 14858/2025-CR",
+          "quote": "el artículo 803 de la LU, señala que los docentes universitarios se clasifican en: a) Ordinarios,"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "132",
+          "message": "Cita a Artículo 81 inexistente en 14858/2025-CR",
+          "quote": "Artículo 81. Apoyo a docentes"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "132",
+          "message": "Cita a Artículo 80 inexistente en 14858/2025-CR",
+          "quote": "Artículo 80. Docentes"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "96",
+          "message": "Cita a Artículo 22 inexistente en 14858/2025-CR",
+          "quote": "del artículo 22, el artículo 69"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 80 inexistente en 14858/2025-CR",
+          "quote": "el artículo 80 de la misma Ley prevé: “80.2"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 82 inexistente en 14858/2025-CR",
+          "quote": "del artículo 82 de la Ley"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 219 inexistente en 14858/2025-CR",
+          "quote": "artículo 219° sobre Docentes Invitados, prevé: “Son Invitados, los profesores"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "4",
+          "message": "Cita a Artículo 81 inexistente en 14858/2025-CR",
+          "quote": "artículo\n81ª de la Ley Universitaria, señala que los jefes de práctica, ayudantes de cátedra o de"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 80 inexistente en 14858/2025-CR",
+          "quote": "el artículo 80º de la misma Ley prevé: “80.2"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 82 inexistente en 14858/2025-CR",
+          "quote": "del artículo 82 de la Ley"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 219 inexistente en 14858/2025-CR",
+          "quote": "artículo 219° sobre Docentes Invitados, prevé: “Son Invitados, los profesores"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 82 inexistente en 14858/2025-CR",
+          "quote": "del artículo 82°"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "232",
+          "message": "Cita a Artículo 151 inexistente en 14858/2025-CR",
+          "quote": "del artículo 151º del"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 80 inexistente en 14858/2025-CR",
+          "quote": "el artículo 80º de la misma Ley prevé: “80.2"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 82 inexistente en 14858/2025-CR",
+          "quote": "del artículo 82 de la Ley"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 219 inexistente en 14858/2025-CR",
+          "quote": "artículo 219° sobre Docentes Invitados, prevé: “Son Invitados, los profesores"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "232",
+          "message": "Cita a Artículo 151 inexistente en 14858/2025-CR",
+          "quote": "del artículo 151º del"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "232",
+          "message": "Cita a Artículo 18 inexistente en 14858/2025-CR",
+          "quote": "en el artículo 18°"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "232",
+          "message": "Cita a Artículo 5 inexistente en 14858/2025-CR",
+          "quote": "del artículo 5° del mismo cuerpo normativo, se"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "232",
+          "message": "Cita a Artículo 80 inexistente en 14858/2025-CR",
+          "quote": "en el artículo 80° del mismo cuerpo"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "232",
+          "message": "Cita a Artículo 18 inexistente en 14858/2025-CR",
+          "quote": "en el articulo 18° de la"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "232",
+          "message": "Cita a Artículo 59 inexistente en 14858/2025-CR",
+          "quote": "en\nel articulo 59.3° de la Ley Universitaria así como el poder conocer y resolver todos los demás"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "232",
+          "message": "Cita a Artículo 59 inexistente en 14858/2025-CR",
+          "quote": "el articulo 59.14° del"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 80 inexistente en 14858/2025-CR",
+          "quote": "el artículo 80º de la misma Ley prevé: “80.2"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 82 inexistente en 14858/2025-CR",
+          "quote": "del artículo 82 de la Ley"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "8",
+          "message": "Cita a Artículo 219 inexistente en 14858/2025-CR",
+          "quote": "artículo 219° sobre Docentes Invitados, prevé: “Son Invitados, los profesores"
+        },
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "232",
+          "message": "Cita a Artículo 151 inexistente en 14858/2025-CR",
+          "quote": "del artículo 151º del"
+        }
+      ]
+    },
+    {
+      "proyecto_ley": "14857/2025-CR",
+      "per_par_id": 2021,
+      "pley_num": 14857,
+      "fecha_presentacion": "2026-07-07",
+      "estado": "EN COMISIÓN",
+      "titulo": "PROYECTO DE LEY NUEVA LEY GENERAL DE EDUCACIÓN",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 1534598,
+      "text_chars": 228522,
+      "articles_scanned": 142,
+      "issues_count": 2,
+      "issues": [
+        {
+          "family": "reference",
+          "kind": "repealedLaw",
+          "art": "132",
+          "message": "Mención a norma derogada LEY-30225 (Ley de Contrataciones del Estado (Ley Nº 30225, derogada))",
+          "quote": "ica del Poder Ejecutivo.\nLey N.° 30225, Ley de Contrataciones d"
+        },
+        {
+          "family": "reference",
+          "kind": "repealedLaw",
+          "art": "132",
+          "message": "Mención a norma derogada LEY-30225 (Ley de Contrataciones del Estado (Ley Nº 30225, derogada))",
+          "quote": "jecutivo.\nLey N.° 30225, Ley de Contrataciones del Estado.\nDecreto Legislativo N.°"
+        }
+      ]
+    },
+    {
+      "proyecto_ley": "14856/2025-CR",
+      "per_par_id": 2021,
+      "pley_num": 14856,
+      "fecha_presentacion": "2026-07-06",
+      "estado": "EN COMISIÓN",
+      "titulo": "PROYECTO DE LEY QUE MODIFICA LA LEY N.° 31557, LEY QUE REGULA LA EXPLOTACIÓN DE LOS JUEGOS A DISTANCIA Y APUESTAS DEPORTIVAS A DISTANCIA, A FIN DE FORTALECER EL FINANCIAMIENTO DESCENTRALIZADO DE LOS SERVICIOS DE SALUD MENTAL",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 636303,
+      "text_chars": 24914,
+      "articles_scanned": 4,
+      "issues_count": 2,
+      "issues": [
+        {
+          "family": "numbering",
+          "kind": "duplicateArt",
+          "art": "44",
+          "message": "Artículo 44 aparece 2 veces"
+        },
+        {
+          "family": "wording",
+          "kind": "unbalancedDelims",
+          "art": "44",
+          "message": "Paréntesis desbalanceados en Artículo 44"
+        }
+      ]
+    },
+    {
+      "proyecto_ley": "14855/2025-CR",
+      "per_par_id": 2021,
+      "pley_num": 14855,
+      "fecha_presentacion": "2026-07-03",
+      "estado": "EN COMISIÓN",
+      "titulo": "PROYECTO DE LEY INTEGRAL PARA LA PREVENCIÓN, ATENCIÓN Y REHABILITACIÓN DEL ACCIDENTE CEREBROVASCULAR",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 659015,
+      "text_chars": 35915,
+      "articles_scanned": 17,
+      "issues_count": 0,
+      "issues": []
+    },
+    {
+      "proyecto_ley": "14854/2025-CR",
+      "per_par_id": 2021,
+      "pley_num": 14854,
+      "fecha_presentacion": "2026-07-03",
+      "estado": "EN COMISIÓN",
+      "titulo": "PROYECTO DE LEY QUE DECLARA DE INTERÉS NACIONAL Y NECESIDAD PÚBLICA LA CREACIÓN DEL DISTRITO DE ILLAHUASI, UBICADO EN EL DISTRITO DE ANDARAPA, PROVINCIA DE ANDAHUAYLAS Y DEPARTAMENTO DE APURÍMAC",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 1313975,
+      "text_chars": 26911,
+      "articles_scanned": 4,
+      "issues_count": 0,
+      "issues": []
+    },
+    {
+      "proyecto_ley": "14853/2025-CR",
+      "per_par_id": 2021,
+      "pley_num": 14853,
+      "fecha_presentacion": "2026-07-03",
+      "estado": "EN COMISIÓN",
+      "titulo": "PROYECTO DE LEY QUE DECLARA DE INTERÉS NACIONAL LA EXCLUSIÓN DE PARTE DEL ÁREA DEL TERRENO DE LA FUERZA AÉREA DEL PERÚ, UBICADO EN LA CIUDAD DE PUERTO MALDONADO, DISTRITO DE TAMBOPATA, PROVINCIA DE TAMBOPATA, DEPARTAMENTO DE MADRE DE DIOS",
+      "extraction_method": "pdftotext",
+      "pdf_bytes": 683142,
+      "text_chars": 29972,
+      "articles_scanned": 4,
+      "issues_count": 1,
+      "issues": [
+        {
+          "family": "reference",
+          "kind": "missingArt",
+          "art": "44",
+          "message": "Cita a Artículo 102 inexistente en 14853/2025-CR",
+          "quote": "El artículo\n102 reconoce como atribución del Congreso dar leyes, modificar o derogar las"
+        }
+      ]
+    }
+  ]
+}

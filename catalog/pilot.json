@@ -1,0 +1,1075 @@
+{
+  "pilot_id": "pe-v2-full",
+  "source": "MINJUSDH SPIJ (https://spij.minjus.gob.pe)",
+  "spij_census_observed_2026_12_10": {
+    "LEY": 16982,
+    "LEY ORGANICA": 16,
+    "DECRETO LEGISLATIVO": 1711,
+    "DECRETO DE URGENCIA": 1738,
+    "DECRETO LEY": 7793,
+    "DECRETO SUPREMO": 37076,
+    "ORDENANZA_REGIONAL_LOCAL": 42937
+  },
+  "norms": [
+    {
+      "id": "CON-1993",
+      "spij_id": "H682678",
+      "tier": "national",
+      "kind": "CONSTITUCION",
+      "number": "1993",
+      "short_name": "Constitución Política del Perú (1993)",
+      "status": "inForce",
+      "aliases": [
+        "Constitución Política del Perú",
+        "Constitución Política",
+        "la Constitución"
+      ]
+    },
+    {
+      "id": "DL-295",
+      "spij_id": "H682684",
+      "tier": "national",
+      "kind": "DECRETO LEGISLATIVO",
+      "number": "295",
+      "short_name": "Código Civil (D.L. Nº 295)",
+      "status": "inForce",
+      "aliases": [
+        "Código Civil",
+        "Decreto Legislativo 295"
+      ]
+    },
+    {
+      "id": "DL-635",
+      "spij_id": "H682692",
+      "tier": "national",
+      "kind": "DECRETO LEGISLATIVO",
+      "number": "635",
+      "short_name": "Código Penal (D.L. Nº 635)",
+      "status": "inForce",
+      "aliases": [
+        "Código Penal",
+        "Decreto Legislativo 635"
+      ]
+    },
+    {
+      "id": "RM-010-93-JUS",
+      "spij_id": "H682685",
+      "tier": "national",
+      "kind": "RESOLUCION MINISTERIAL",
+      "number": "010-93-JUS",
+      "short_name": "TUO del Código Procesal Civil (R.M. Nº 010-93-JUS)",
+      "status": "inForce",
+      "aliases": [
+        "Código Procesal Civil",
+        "Decreto Legislativo 768"
+      ]
+    },
+    {
+      "id": "DL-957",
+      "spij_id": "H682695",
+      "tier": "national",
+      "kind": "DECRETO LEGISLATIVO",
+      "number": "957",
+      "short_name": "Nuevo Código Procesal Penal (D.L. Nº 957)",
+      "status": "inForce",
+      "aliases": [
+        "Nuevo Código Procesal Penal",
+        "Código Procesal Penal",
+        "Decreto Legislativo 957"
+      ]
+    },
+    {
+      "id": "DS-133-2013-EF",
+      "spij_id": "H682696",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "133-2013-EF",
+      "short_name": "TUO del Código Tributario (D.S. Nº 133-2013-EF)",
+      "status": "inForce",
+      "aliases": [
+        "Código Tributario",
+        "Decreto Supremo 133-2013-EF"
+      ]
+    },
+    {
+      "id": "LEY-31307",
+      "spij_id": "H1288461",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "31307",
+      "short_name": "Nuevo Código Procesal Constitucional (Ley Nº 31307)",
+      "status": "inForce",
+      "aliases": [
+        "Nuevo Código Procesal Constitucional",
+        "Código Procesal Constitucional",
+        "Ley 31307"
+      ]
+    },
+    {
+      "id": "LEY-29571",
+      "spij_id": "H682697",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "29571",
+      "short_name": "Código de Protección y Defensa del Consumidor (Ley Nº 29571)",
+      "status": "inForce",
+      "aliases": [
+        "Código de Protección y Defensa del Consumidor",
+        "Ley 29571"
+      ]
+    },
+    {
+      "id": "LEY-27337",
+      "spij_id": "H682689",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "27337",
+      "short_name": "Código de los Niños y Adolescentes (Ley Nº 27337)",
+      "status": "inForce",
+      "aliases": [
+        "Código de los Niños y Adolescentes",
+        "Ley 27337"
+      ]
+    },
+    {
+      "id": "DL-654",
+      "spij_id": "H751360",
+      "tier": "national",
+      "kind": "DECRETO LEGISLATIVO",
+      "number": "654",
+      "short_name": "Código de Ejecución Penal (D.L. Nº 654)",
+      "status": "inForce",
+      "aliases": [
+        "Código de Ejecución Penal",
+        "Decreto Legislativo 654"
+      ]
+    },
+    {
+      "id": "LEY-32069",
+      "spij_id": "H1379381",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "32069",
+      "short_name": "Ley General de Contrataciones Públicas (Ley Nº 32069)",
+      "status": "inForce",
+      "aliases": [
+        "Ley General de Contrataciones Públicas",
+        "Ley 32069"
+      ]
+    },
+    {
+      "id": "DS-009-2025-EF",
+      "spij_id": "H1394934",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "009-2025-EF",
+      "short_name": "Reglamento de la Ley Nº 32069 (D.S. Nº 009-2025-EF)",
+      "status": "inForce",
+      "parent_law": "LEY-32069",
+      "aliases": [
+        "Reglamento de la Ley General de Contrataciones Públicas",
+        "Decreto Supremo 009-2025-EF"
+      ]
+    },
+    {
+      "id": "LEY-30225",
+      "spij_id": "H1105713",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "30225",
+      "short_name": "Ley de Contrataciones del Estado (Ley Nº 30225, derogada)",
+      "status": "repealed",
+      "repealed_by": "LEY-32069",
+      "aliases": [
+        "Ley de Contrataciones del Estado",
+        "Ley 30225"
+      ]
+    },
+    {
+      "id": "DS-082-2019-EF",
+      "spij_id": "H1230801",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "082-2019-EF",
+      "short_name": "TUO de la Ley Nº 30225 (D.S. Nº 082-2019-EF, derogado)",
+      "status": "repealed",
+      "repealed_by": "LEY-32069",
+      "aliases": [
+        "TUO de la Ley 30225",
+        "Decreto Supremo 082-2019-EF"
+      ]
+    },
+    {
+      "id": "DS-006-2026-JUS",
+      "spij_id": "H1437910",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "006-2026-JUS",
+      "short_name": "TUO de la Ley Nº 27444 - LPAG (D.S. Nº 006-2026-JUS)",
+      "status": "inForce",
+      "aliases": [
+        "Ley del Procedimiento Administrativo General",
+        "Ley 27444",
+        "Decreto Supremo 006-2026-JUS"
+      ]
+    },
+    {
+      "id": "DS-004-2019-JUS",
+      "spij_id": "H1226958",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "004-2019-JUS",
+      "short_name": "TUO anterior de la Ley Nº 27444 (D.S. Nº 004-2019-JUS, derogado)",
+      "status": "repealed",
+      "repealed_by": "DS-006-2026-JUS",
+      "aliases": [
+        "Decreto Supremo 004-2019-JUS"
+      ]
+    },
+    {
+      "id": "LEY-29733",
+      "spij_id": "H1034642",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "29733",
+      "short_name": "Ley de Protección de Datos Personales (Ley Nº 29733)",
+      "status": "inForce",
+      "aliases": [
+        "Ley de Protección de Datos Personales",
+        "Ley 29733"
+      ]
+    },
+    {
+      "id": "DS-016-2024-JUS",
+      "spij_id": "H1390746",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "016-2024-JUS",
+      "short_name": "Reglamento de la Ley Nº 29733 (D.S. Nº 016-2024-JUS)",
+      "status": "inForce",
+      "parent_law": "LEY-29733",
+      "aliases": [
+        "Reglamento de la Ley de Protección de Datos Personales",
+        "Decreto Supremo 016-2024-JUS"
+      ]
+    },
+    {
+      "id": "DS-021-2019-JUS",
+      "spij_id": "H1250134",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "021-2019-JUS",
+      "short_name": "TUO de la Ley de Transparencia (D.S. Nº 021-2019-JUS)",
+      "status": "inForce",
+      "aliases": [
+        "Ley de Transparencia y Acceso a la Información Pública",
+        "Ley 27806",
+        "Decreto Supremo 021-2019-JUS"
+      ]
+    },
+    {
+      "id": "LEY-30916",
+      "spij_id": "H1228941",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "30916",
+      "short_name": "Ley Orgánica de la Junta Nacional de Justicia (Ley Nº 30916)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica de la Junta Nacional de Justicia",
+        "Ley 30916"
+      ]
+    },
+    {
+      "id": "LEY-29158",
+      "spij_id": "H955918",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "29158",
+      "short_name": "Ley Orgánica del Poder Ejecutivo - LOPE (Ley Nº 29158)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica del Poder Ejecutivo",
+        "Ley 29158"
+      ]
+    },
+    {
+      "id": "LEY-28301",
+      "spij_id": "H870810",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "28301",
+      "short_name": "Ley Orgánica del Tribunal Constitucional (Ley Nº 28301)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica del Tribunal Constitucional",
+        "Ley 28301"
+      ]
+    },
+    {
+      "id": "LEY-27972",
+      "spij_id": "H845702",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "27972",
+      "short_name": "Ley Orgánica de Municipalidades (Ley Nº 27972)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica de Municipalidades",
+        "Ley 27972"
+      ]
+    },
+    {
+      "id": "LEY-27867",
+      "spij_id": "H835780",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "27867",
+      "short_name": "Ley Orgánica de Gobiernos Regionales (Ley Nº 27867)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica de Gobiernos Regionales",
+        "Ley 27867"
+      ]
+    },
+    {
+      "id": "LEY-27785",
+      "spij_id": "H829340",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "27785",
+      "short_name": "Ley Orgánica del Sistema Nacional de Control y Contraloría (Ley Nº 27785)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica del Sistema Nacional de Control",
+        "Ley 27785"
+      ]
+    },
+    {
+      "id": "LEY-26859",
+      "spij_id": "H776259",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "26859",
+      "short_name": "Ley Orgánica de Elecciones (Ley Nº 26859)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica de Elecciones",
+        "Ley 26859"
+      ]
+    },
+    {
+      "id": "LEY-26821",
+      "spij_id": "H775246",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "26821",
+      "short_name": "Ley Orgánica de Recursos Naturales (Ley Nº 26821)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica para el aprovechamiento sostenible de los recursos naturales",
+        "Ley 26821"
+      ]
+    },
+    {
+      "id": "LEY-26520",
+      "spij_id": "H767998",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "26520",
+      "short_name": "Ley Orgánica de la Defensoría del Pueblo (Ley Nº 26520)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica de la Defensoría del Pueblo",
+        "Ley 26520"
+      ]
+    },
+    {
+      "id": "LEY-26497",
+      "spij_id": "H767677",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "26497",
+      "short_name": "Ley Orgánica del RENIEC (Ley Nº 26497)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica del Registro Nacional de Identificación y Estado Civil",
+        "Ley 26497"
+      ]
+    },
+    {
+      "id": "LEY-26486",
+      "spij_id": "H767437",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "26486",
+      "short_name": "Ley Orgánica del JNE (Ley Nº 26486)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica del Jurado Nacional de Elecciones",
+        "Ley 26486"
+      ]
+    },
+    {
+      "id": "LEY-26487",
+      "spij_id": "H767438",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "26487",
+      "short_name": "Ley Orgánica de la ONPE (Ley Nº 26487)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica de la Oficina Nacional de Procesos Electorales",
+        "Ley 26487"
+      ]
+    },
+    {
+      "id": "LEY-26221",
+      "spij_id": "H759990",
+      "tier": "national",
+      "kind": "LEY ORGANICA",
+      "number": "26221",
+      "short_name": "Ley Orgánica de Hidrocarburos (Ley Nº 26221)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Orgánica de Hidrocarburos",
+        "Ley 26221"
+      ]
+    },
+    {
+      "id": "LEY-26887",
+      "spij_id": "H777285",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "26887",
+      "short_name": "Ley General de Sociedades (Ley Nº 26887)",
+      "status": "inForce",
+      "aliases": [
+        "Ley General de Sociedades",
+        "Ley 26887"
+      ]
+    },
+    {
+      "id": "LEY-28094",
+      "spij_id": "H853479",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "28094",
+      "short_name": "Ley de Organizaciones Políticas (Ley Nº 28094)",
+      "status": "inForce",
+      "aliases": [
+        "Ley de Organizaciones Políticas",
+        "Ley 28094"
+      ]
+    },
+    {
+      "id": "LEY-30057",
+      "spij_id": "H1081863",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "30057",
+      "short_name": "Ley del Servicio Civil (Ley Nº 30057)",
+      "status": "inForce",
+      "aliases": [
+        "Ley del Servicio Civil",
+        "Ley 30057"
+      ]
+    },
+    {
+      "id": "DS-003-97-TR",
+      "spij_id": "H774215",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "003-97-TR",
+      "short_name": "TUO Ley de Productividad y Competitividad Laboral (D.S. Nº 003-97-TR)",
+      "status": "inForce",
+      "aliases": [
+        "Ley de Productividad y Competitividad Laboral",
+        "Decreto Supremo 003-97-TR"
+      ]
+    },
+    {
+      "id": "LEY-28611",
+      "spij_id": "H901891",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "28611",
+      "short_name": "Ley General del Ambiente (Ley Nº 28611)",
+      "status": "inForce",
+      "aliases": [
+        "Ley General del Ambiente",
+        "Ley 28611"
+      ]
+    },
+    {
+      "id": "LEY-26842",
+      "spij_id": "H775516",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "26842",
+      "short_name": "Ley General de Salud (Ley Nº 26842)",
+      "status": "inForce",
+      "aliases": [
+        "Ley General de Salud",
+        "Ley 26842"
+      ]
+    },
+    {
+      "id": "LEY-30220",
+      "spij_id": "H1105565",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "30220",
+      "short_name": "Ley Universitaria (Ley Nº 30220)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Universitaria",
+        "Ley 30220"
+      ]
+    },
+    {
+      "id": "DS-156-2004-EF",
+      "spij_id": "H878702",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "156-2004-EF",
+      "short_name": "TUO Ley de Tributación Municipal (D.S. Nº 156-2004-EF)",
+      "status": "inForce",
+      "aliases": [
+        "Ley de Tributación Municipal",
+        "Decreto Supremo 156-2004-EF"
+      ]
+    },
+    {
+      "id": "DS-179-2004-EF",
+      "spij_id": "H880428",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "179-2004-EF",
+      "short_name": "TUO Ley del Impuesto a la Renta (D.S. Nº 179-2004-EF)",
+      "status": "inForce",
+      "aliases": [
+        "Ley del Impuesto a la Renta",
+        "Decreto Supremo 179-2004-EF"
+      ]
+    },
+    {
+      "id": "DS-055-99-EF",
+      "spij_id": "H784217",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "055-99-EF",
+      "short_name": "TUO Ley del IGV e ISC (D.S. Nº 055-99-EF)",
+      "status": "inForce",
+      "aliases": [
+        "Ley del Impuesto General a las Ventas",
+        "Decreto Supremo 055-99-EF"
+      ]
+    },
+    {
+      "id": "DL-1071",
+      "spij_id": "H967713",
+      "tier": "national",
+      "kind": "DECRETO LEGISLATIVO",
+      "number": "1071",
+      "short_name": "Ley de Arbitraje (D.L. Nº 1071)",
+      "status": "inForce",
+      "aliases": [
+        "Decreto Legislativo que norma el arbitraje",
+        "Decreto Legislativo 1071"
+      ]
+    },
+    {
+      "id": "DL-1049",
+      "spij_id": "H967542",
+      "tier": "national",
+      "kind": "DECRETO LEGISLATIVO",
+      "number": "1049",
+      "short_name": "Ley del Notariado (D.L. Nº 1049)",
+      "status": "inForce",
+      "aliases": [
+        "Decreto Legislativo del Notariado",
+        "Decreto Legislativo 1049"
+      ]
+    },
+    {
+      "id": "LEY-27287",
+      "spij_id": "H792056",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "27287",
+      "short_name": "Ley de Títulos Valores (Ley Nº 27287)",
+      "status": "inForce",
+      "aliases": [
+        "Ley de Títulos Valores",
+        "Ley 27287"
+      ]
+    },
+    {
+      "id": "LEY-27809",
+      "spij_id": "H830198",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "27809",
+      "short_name": "Ley General del Sistema Concursal (Ley Nº 27809)",
+      "status": "inForce",
+      "aliases": [
+        "Ley General del Sistema Concursal",
+        "Ley 27809"
+      ]
+    },
+    {
+      "id": "DL-1034",
+      "spij_id": "H967427",
+      "tier": "national",
+      "kind": "DECRETO LEGISLATIVO",
+      "number": "1034",
+      "short_name": "Ley de Represión de Conductas Anticompetitivas (D.L. Nº 1034)",
+      "status": "inForce",
+      "aliases": [
+        "Ley de Represión de Conductas Anticompetitivas",
+        "Decreto Legislativo 1034"
+      ]
+    },
+    {
+      "id": "DL-1412",
+      "spij_id": "H1216097",
+      "tier": "national",
+      "kind": "DECRETO LEGISLATIVO",
+      "number": "1412",
+      "short_name": "Ley de Gobierno Digital (D.L. Nº 1412)",
+      "status": "inForce",
+      "aliases": [
+        "Ley de Gobierno Digital",
+        "Decreto Legislativo 1412"
+      ]
+    },
+    {
+      "id": "LEY-31814",
+      "spij_id": "H1353263",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "31814",
+      "short_name": "Ley que promueve el uso de la Inteligencia Artificial (Ley Nº 31814)",
+      "status": "inForce",
+      "aliases": [
+        "Ley 31814"
+      ]
+    },
+    {
+      "id": "DS-115-2025-PCM",
+      "spij_id": "H1415608",
+      "tier": "national",
+      "kind": "DECRETO SUPREMO",
+      "number": "115-2025-PCM",
+      "short_name": "Reglamento de la Ley de IA Nº 31814 (D.S. Nº 115-2025-PCM)",
+      "status": "inForce",
+      "parent_law": "LEY-31814",
+      "aliases": [
+        "Decreto Supremo 115-2025-PCM"
+      ]
+    },
+    {
+      "id": "DL-1440",
+      "spij_id": "H1216408",
+      "tier": "national",
+      "kind": "DECRETO LEGISLATIVO",
+      "number": "1440",
+      "short_name": "Sistema Nacional de Presupuesto Público (D.L. Nº 1440)",
+      "status": "inForce",
+      "aliases": [
+        "Sistema Nacional de Presupuesto Público",
+        "Decreto Legislativo 1440"
+      ]
+    },
+    {
+      "id": "DL-1436",
+      "spij_id": "H1216404",
+      "tier": "national",
+      "kind": "DECRETO LEGISLATIVO",
+      "number": "1436",
+      "short_name": "Marco de la Administración Financiera del Sector Público (D.L. Nº 1436)",
+      "status": "inForce",
+      "aliases": [
+        "Decreto Legislativo 1436"
+      ]
+    },
+    {
+      "id": "LEY-27658",
+      "spij_id": "H820537",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "27658",
+      "short_name": "Ley Marco de Modernización de la Gestión del Estado (Ley Nº 27658)",
+      "status": "inForce",
+      "aliases": [
+        "Ley Marco de Modernización de la Gestión del Estado",
+        "Ley 27658"
+      ]
+    },
+    {
+      "id": "LEY-27933",
+      "spij_id": "H840651",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "27933",
+      "short_name": "Ley del Sistema Nacional de Seguridad Ciudadana (Ley Nº 27933)",
+      "status": "inForce",
+      "aliases": [
+        "Ley 27933"
+      ]
+    },
+    {
+      "id": "LEY-26702",
+      "spij_id": "H773064",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "26702",
+      "short_name": "Ley General del Sistema Financiero y Seguros - SBS (Ley Nº 26702)",
+      "status": "inForce",
+      "aliases": [
+        "Ley General del Sistema Financiero",
+        "Ley 26702"
+      ]
+    },
+    {
+      "id": "LEY-29783",
+      "spij_id": "H1038071",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "29783",
+      "short_name": "Ley de Seguridad y Salud en el Trabajo (Ley Nº 29783)",
+      "status": "inForce",
+      "aliases": [
+        "Ley de Seguridad y Salud en el Trabajo",
+        "Ley 29783"
+      ]
+    },
+    {
+      "id": "LEY-27815",
+      "spij_id": "H830514",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "27815",
+      "short_name": "Ley del Código de Ética de la Función Pública (Ley Nº 27815)",
+      "status": "inForce",
+      "aliases": [
+        "Código de Ética de la Función Pública",
+        "Ley 27815"
+      ]
+    },
+    {
+      "id": "DL-1252",
+      "spij_id": "H1168942",
+      "tier": "national",
+      "kind": "DECRETO LEGISLATIVO",
+      "number": "1252",
+      "short_name": "Invierte.pe (D.L. Nº 1252)",
+      "status": "inForce",
+      "aliases": [
+        "Decreto Legislativo 1252"
+      ]
+    },
+    {
+      "id": "LEY-29338",
+      "spij_id": "H984116",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "29338",
+      "short_name": "Ley de Recursos Hídricos (Ley Nº 29338)",
+      "status": "inForce",
+      "aliases": [
+        "Ley de Recursos Hídricos",
+        "Ley 29338"
+      ]
+    },
+    {
+      "id": "LEY-27446",
+      "spij_id": "H806054",
+      "tier": "national",
+      "kind": "LEY",
+      "number": "27446",
+      "short_name": "Ley del SEIA (Ley Nº 27446)",
+      "status": "inForce",
+      "aliases": [
+        "Ley del Sistema Nacional de Evaluación del Impacto Ambiental",
+        "Ley 27446"
+      ]
+    },
+    {
+      "id": "OR-LA-LIBERTA-H1459307",
+      "spij_id": "H1459307",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE LA LIBERTAD",
+      "kind": "ORDENANZA",
+      "number": "Nº000022-2026-GRLL-CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De La Libertad) Nº000022-2026-GRLL-CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-PIURA-H1459434",
+      "spij_id": "H1459434",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE PIURA",
+      "kind": "ORDENANZA",
+      "number": "Nº 554-2026/GRP-CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Piura) Nº 554-2026/GRP-CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-PIURA-H1459435",
+      "spij_id": "H1459435",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE PIURA",
+      "kind": "ORDENANZA",
+      "number": "Nº 555-2026/GRP-CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Piura) Nº 555-2026/GRP-CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-PIURA-H1459436",
+      "spij_id": "H1459436",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE PIURA",
+      "kind": "ORDENANZA",
+      "number": "Nº 556-2026/GRP-CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Piura) Nº 556-2026/GRP-CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-MADRE-DE-D-H1459272",
+      "spij_id": "H1459272",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE MADRE DE DIOS",
+      "kind": "ORDENANZA",
+      "number": "Nº 010-2025-RMDD/CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Madre De Dios) Nº 010-2025-RMDD/CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-HUANCAVELI-H1459271",
+      "spij_id": "H1459271",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE HUANCAVELICA",
+      "kind": "ORDENANZA",
+      "number": "Nº 570-GOB.REG-HVCA/CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Huancavelica) Nº 570-GOB.REG-HVCA/CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-TACNA-H1459273",
+      "spij_id": "H1459273",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE TACNA",
+      "kind": "ORDENANZA",
+      "number": "Nº 020-2026-CR/GOB.REG.TACNA",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Tacna) Nº 020-2026-CR/GOB.REG.TACNA",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-UCAYALI-H1459176",
+      "spij_id": "H1459176",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE UCAYALI",
+      "kind": "ORDENANZA",
+      "number": "Nº 018-2026-GRU-CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Ucayali) Nº 018-2026-GRU-CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-HUANCAVELI-H1459173",
+      "spij_id": "H1459173",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE HUANCAVELICA",
+      "kind": "ORDENANZA",
+      "number": "Nº 567-GOB.REG-HVCA/CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Huancavelica) Nº 567-GOB.REG-HVCA/CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-UCAYALI-H1459090",
+      "spij_id": "H1459090",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE UCAYALI",
+      "kind": "ORDENANZA",
+      "number": "Nº 010-2026-GRU-CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Ucayali) Nº 010-2026-GRU-CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-PASCO-H1458885",
+      "spij_id": "H1458885",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE PASCO",
+      "kind": "ORDENANZA",
+      "number": "Nº 548-2026-G.R.P/CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Pasco) Nº 548-2026-G.R.P/CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-SAN-MARTIN-H1458886",
+      "spij_id": "H1458886",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE SAN MARTIN",
+      "kind": "ORDENANZA",
+      "number": "Nº 012-2026-GRSM/CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De San Martin) Nº 012-2026-GRSM/CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-UCAYALI-H1458887",
+      "spij_id": "H1458887",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE UCAYALI",
+      "kind": "ORDENANZA",
+      "number": "Nº 012-2026-GRU-CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Ucayali) Nº 012-2026-GRU-CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-UCAYALI-H1458848",
+      "spij_id": "H1458848",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE UCAYALI",
+      "kind": "ORDENANZA",
+      "number": "Nº 013-2026-CR-GR-UCAYALI",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Ucayali) Nº 013-2026-CR-GR-UCAYALI",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-PUNO-H1458729",
+      "spij_id": "H1458729",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE PUNO",
+      "kind": "ORDENANZA",
+      "number": "Nº 000027-2025-GRP/GR PUNO",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Puno) Nº 000027-2025-GRP/GR PUNO",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-PASCO-H1458651",
+      "spij_id": "H1458651",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE PASCO",
+      "kind": "ORDENANZA",
+      "number": "Nº 549-2026-G.R. P/CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Pasco) Nº 549-2026-G.R. P/CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-HUANCAVELI-H1458378",
+      "spij_id": "H1458378",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE HUANCAVELICA",
+      "kind": "ORDENANZA",
+      "number": "Nº 566-GOB.REG-HVCA/CR",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Huancavelica) Nº 566-GOB.REG-HVCA/CR",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-TUMBES-H1458379",
+      "spij_id": "H1458379",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE TUMBES",
+      "kind": "ORDENANZA",
+      "number": "Nº 008-2026/GOB.REG.TUMBES-CR-CD",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Tumbes) Nº 008-2026/GOB.REG.TUMBES-CR-CD",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-AREQUIPA-H1458325",
+      "spij_id": "H1458325",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE AREQUIPA",
+      "kind": "ORDENANZA",
+      "number": "Nº 566-AREQUIPA",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Arequipa) Nº 566-AREQUIPA",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-MOQUEGUA-H1458164",
+      "spij_id": "H1458164",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE MOQUEGUA",
+      "kind": "ORDENANZA",
+      "number": "Nº 007-2026-CR/GRM",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Moquegua) Nº 007-2026-CR/GRM",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-PUNO-H1458165",
+      "spij_id": "H1458165",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE PUNO",
+      "kind": "ORDENANZA",
+      "number": "Nº 000015-2026-GRP/GR PUNO",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Puno) Nº 000015-2026-GRP/GR PUNO",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-AREQUIPA-H1458063",
+      "spij_id": "H1458063",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE AREQUIPA",
+      "kind": "ORDENANZA",
+      "number": "N° 565-AREQUIPA",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Arequipa) N° 565-AREQUIPA",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-CUSCO-H1457982",
+      "spij_id": "H1457982",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DEL CUSCO",
+      "kind": "ORDENANZA",
+      "number": "Nº 287-2026-CRC/GRC",
+      "short_name": "Ordenanza Regional (Gobierno Regional Del Cusco) Nº 287-2026-CRC/GRC",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-MOQUEGUA-H1457864",
+      "spij_id": "H1457864",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE MOQUEGUA",
+      "kind": "ORDENANZA",
+      "number": "Nº 004-2026-CR/GRM",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Moquegua) Nº 004-2026-CR/GRM",
+      "status": "inForce",
+      "aliases": []
+    },
+    {
+      "id": "OR-TUMBES-H1457865",
+      "spij_id": "H1457865",
+      "tier": "regional",
+      "region": "GOBIERNO REGIONAL DE TUMBES",
+      "kind": "ORDENANZA",
+      "number": "N° 022-2026/GOB.REG.TUMBES-CR-CD",
+      "short_name": "Ordenanza Regional (Gobierno Regional De Tumbes) N° 022-2026/GOB.REG.TUMBES-CR-CD",
+      "status": "inForce",
+      "aliases": []
+    }
+  ]
+}

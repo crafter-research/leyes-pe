@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500&amp;family=Geist+Mono:wght@500&amp;family=Newsreader:opsz,wght@6..72,450;6..72,500&amp;display=block");
+      .serif { font-family: Newsreader, Georgia, "Times New Roman", serif; }
+      .sans { font-family: Geist, Inter, system-ui, sans-serif; }
+      .mono { font-family: "Geist Mono", ui-monospace, Menlo, monospace; }
+    </style>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="2.5" height="7" fill="#9E2A2B" fill-opacity="0.38"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#FAF9F6"/>
+  <rect x="72" y="60" width="1056" height="2.5" fill="#141413"/>
+  <rect x="72" y="66" width="1056" height="1" fill="#141413"/>
+  <text x="72" y="100" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="15" letter-spacing="2.4" fill="#6B675E">LEYES-PE · CRAFTER RESEARCH · LIMA</text>
+  <text x="1128" y="100" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="15" letter-spacing="2.4" fill="#9E2A2B" text-anchor="end">AUDITORÍA NORMATIVA VERIFICABLE</text>
+  <rect x="72" y="118" width="1056" height="1" fill="#CFC8BA"/>
+  <text font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="80" font-weight="450" letter-spacing="-2" fill="#141413">
+    <tspan x="68" y="222">Errores verificados en la</tspan>
+    <tspan x="68" y="306">legislación peruana vigente.</tspan>
+  </text>
+  <text x="72" y="362" font-family="Geist, Inter, system-ui, sans-serif" font-size="24" fill="#3A3833">Remisiones rotas, normas derogadas y contradicciones, con cita literal del SPIJ.</text>
+  <text x="72" y="436" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="14" letter-spacing="2" fill="#141413">LEY N.° 32069, ART. 89 · MONTO DEL CONTRATO EN UIT</text>
+  <rect x="72" y="452" width="1056" height="40" fill="#FFFFFF" stroke="#CFC8BA"/>
+  <rect x="72" y="452" width="308" height="40" fill="#F4ECE1"/>
+  <rect x="380" y="452" width="88" height="40" fill="#9E2A2B"/>
+  <rect x="468" y="452" width="110" height="40" fill="url(#hatch)"/>
+  <rect x="72" y="452" width="1056" height="40" fill="none" stroke="#CFC8BA"/>
+  <g font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="14" fill="#6B675E">
+    <text x="72" y="518">1</text>
+    <text x="380" y="518" text-anchor="middle">8</text>
+    <text x="468" y="518" text-anchor="middle">10</text>
+    <text x="578" y="518" text-anchor="middle">12.5</text>
+    <text x="1128" y="518" text-anchor="end">25</text>
+  </g>
+  <text x="72" y="566" font-family="Geist, Inter, system-ui, sans-serif" font-size="21" fill="#141413"><tspan fill="#9E2A2B" font-weight="500">Sin multa posible</tspan> entre 8 y 10 UIT: el tope del 10 % queda por debajo del piso de 1 UIT.</text>
+  <text x="1128" y="598" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="15" letter-spacing="1" fill="#6B675E" text-anchor="end">leyes-pe.crafter.ing</text>
+</svg>

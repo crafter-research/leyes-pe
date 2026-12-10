@@ -1,0 +1,30 @@
+{
+  "positive_suite_cases": 9,
+  "positive_suite_passed": true,
+  "positive_error": "",
+  "negative_suite_cases": 4,
+  "negative_suite_all_rejected": true,
+  "negative_cases": [
+    {
+      "case": "neg_ref_to_repealed_claimed_live",
+      "rejected_by_kernel": true,
+      "exit_code": 1
+    },
+    {
+      "case": "neg_missing_art_actually_exists",
+      "rejected_by_kernel": true,
+      "exit_code": 1
+    },
+    {
+      "case": "neg_forged_quote_split",
+      "rejected_by_kernel": true,
+      "exit_code": 1
+    },
+    {
+      "case": "neg_balanced_parens_claimed_unbalanced",
+      "rejected_by_kernel": true,
+      "exit_code": 1
+    }
+  ],
+  "passed": true
+}

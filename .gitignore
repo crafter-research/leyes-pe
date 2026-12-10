@@ -1,0 +1,8 @@
+lean/.lake/
+data/raw/*.json
+data/parsed/*.json
+py/ocr_vision
+web/.vercel/
+__pycache__/
+*.pyc
+.DS_Store
