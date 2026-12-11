@@ -39,11 +39,11 @@
       ]
     },
     {
-      "source": "/(styles\\.css|app\\.js|theme\\.js|mapa\\.css|mapa\\.js|congreso\\.css|congreso\\.js)",
+      "source": "/(styles\\.css|app\\.js|theme\\.js|mapa\\.css|mapa\\.js|congreso\\.css|congreso\\.js|congreso-mapa\\.css|congreso-mapa\\.js)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/(data\\.json|mapa\\.json|mapa-refs\\.json|congreso\\.json)",
+      "source": "/(data\\.json|mapa\\.json|mapa-refs\\.json|congreso\\.json|congreso-census\\.json)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }]
     },
     {

@@ -17,8 +17,9 @@
 - [Observatorio y casos críticos](https://leyes-pe.crafter.ing/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de 97 hallazgos confiables (82 señales de extracción retenidas detrás de toggle), resumen del monitor del Congreso y metodología.
 - [El plano de la legislación peruana](https://leyes-pe.crafter.ing/mapa): visualización interactiva de las 85 normas y 10,980 artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
 - [Monitor del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso): censo bicameral de 1,155 expedientes, 102 proyectos activos escaneados y 17 choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, con fichas citables, filtros por cámara, estado, bancada, categoría y severidad, y tarjetas PNG 1200x675.
+- [Mapa del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso/mapa): mapa interactivo a pantalla completa con dos escalas: los 102 proyectos activos con 17 arcos de choque hacia 8 normas vigentes del SPIJ, y el [censo completo de 1,155 expedientes](https://leyes-pe.crafter.ing/congreso/mapa?escala=censo) (un trazo por expediente, agrupados por cámara y etapa), con fichas citables, búsqueda en todo el censo y descarga PNG 1200x675.
 - [Referencia completa para agentes](https://leyes-pe.crafter.ing/llms-full.txt): todos los casos críticos, los 14 hallazgos de lectura jurídica de 3 familias de modelos, los 17 choques del Congreso con sus citas literales, pruebas Lean 4 y comandos CLI.
-- Datos abiertos (JSON): [hallazgos](https://leyes-pe.crafter.ing/data.json), [plano](https://leyes-pe.crafter.ing/mapa.json) y [monitor del Congreso](https://leyes-pe.crafter.ing/congreso.json).
+- Datos abiertos (JSON): [hallazgos](https://leyes-pe.crafter.ing/data.json), [plano](https://leyes-pe.crafter.ing/mapa.json), [monitor del Congreso](https://leyes-pe.crafter.ing/congreso.json) y [censo del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso-census.json).
 
 ## Cifras verificadas (snapshot 10/12/2026)
 
@@ -32,6 +33,7 @@
 ## Monitor del Congreso bicameral 2026-2031 (corte 10/12/2026)
 
 - Censo del Portal de Proyectos de Ley del Congreso (SPLey): 1,155 expedientes (1,103 de la Cámara de Diputados, 45 del Senado y 7 del Congreso de la República).
+- Censo por etapa: 33 en agenda o debate, 29 con dictamen, 59 aprobados o remitidos al Senado, 850 en comisión, 50 presentados, 21 publicados en el Diario Oficial El Peruano y 113 archivados o retirados (https://leyes-pe.crafter.ing/congreso/mapa?escala=censo).
 - Proyectos activos escaneados: 102 (33 en agenda o debate del Pleno, 29 con dictamen, 14 aprobados y 26 en comisión en el Senado o el Congreso).
 - Revisados a fondo por 3 familias de modelos: 16 expedientes; 7 con observaciones y 9 sin choques confirmados.
 - Choques verificados palabra por palabra contra el PDF oficial del SPLey y el texto del SPIJ: 17 (10 de severidad alta y 7 media; 1 con acuerdo 2/2 independiente; 1 colisión entre proyectos de dos bancadas).

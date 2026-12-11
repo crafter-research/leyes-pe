@@ -2,17 +2,19 @@
 """Build the public static site for leyes-pe.crafter.ing from the audited data.
 
 Inputs: catalog/pilot.json, data/{summary,findings,finding_theorems,deep_read,congreso_ci,
-congreso_collisions,axioms,mutation,manifest,lean_index,refs}.json, data/parsed/*.json,
-lean/lean-toolchain, lean/PeLaw/Logic.lean and, when present, data/raw/*.json (used to detect
-segmentation gaps).
+congreso_collisions,congreso_census_2026,axioms,mutation,manifest,lean_index,refs}.json,
+data/parsed/*.json, lean/lean-toolchain, lean/PeLaw/Logic.lean and, when present, data/raw/*.json
+(used to detect segmentation gaps).
 
 Outputs: web/data.json, web/mapa.json (the plano: 85 laws, 10,980 articles, published findings,
 broken references and case pins), web/mapa-refs.json (every live reference as
 [srcLaw, srcArt, dstLaw, dstArt, kind] indices), web/congreso.json (the bicameral 2026-2031
-monitor: census, scanned bills, verified collisions with verbatim quotes), the generated blocks
-inside web/index.html, web/mapa.html and web/congreso.html (between <!-- build:NAME --> markers),
-every data-k number in those pages, web/sitemap.xml, web/llms.txt, web/llms-full.txt, web/404.html
-and the cache-busting stamps for the CSS, JS and JSON files. Every collision quote is checked:
+monitor: census, scanned bills, verified collisions with verbatim quotes), web/congreso-census.json
+(all 1,155 expedientes of the 2026-2031 census as compact rows plus lookup tables, loaded lazily by
+/congreso/mapa), the generated blocks inside web/index.html, web/mapa.html, web/congreso.html and
+web/congreso/mapa.html (between <!-- build:NAME --> markers), every data-k number in those pages,
+web/sitemap.xml, web/llms.txt, web/llms-full.txt, web/404.html and the cache-busting stamps for the
+CSS, JS and JSON files. Every collision quote is checked:
 bill and law quotes must be non-empty, every law_id must resolve in the catalog and every law
 quote must appear verbatim in the SPIJ article; every proyecto_ley must resolve in congreso_ci.json.
 
@@ -250,11 +252,61 @@ CG_LOCATOR = {
     ("LEY-27867", "60", "h) Formular"): ("lit. h)", "", ""),
 }
 
+CG_CENSUS_PINNED = {"total": 1155, "scanned": 102}
+CG_CENSUS_CAMARAS = {
+    "D": {"key": "diputados", "label": "Diputados", "full": "Cámara de Diputados", "code": "CD", "path": "diputados"},
+    "S": {"key": "senado", "label": "Senado", "full": "Senado de la República", "code": "S", "path": "senado"},
+    "C": {"key": "congreso", "label": "Congreso", "full": "Congreso de la República", "code": "CR", "path": "congreso"},
+}
+CG_CENSUS_STAGES = {
+    "agenda": {"label": "En agenda / debate", "short": "Agenda y debate"},
+    "dictamen": {"label": "Con dictamen", "short": "Con dictamen"},
+    "aprobado": {"label": "Aprobado / Remitido al Senado", "short": "Aprobado / al Senado"},
+    "comision": {"label": "En comisión", "short": "En comisión"},
+    "presentado": {"label": "Presentado", "short": "Presentado"},
+    "publicado": {"label": "Publicado en El Peruano", "short": "Publicado"},
+    "archivado": {"label": "Archivado / Retirado", "short": "Archivado / retirado"},
+}
+CG_CENSUS_ESTADOS = {
+    "EN AGENDA DEL PLENO": ("agenda", ESTADOS["EN AGENDA DEL PLENO"]),
+    "EN AGENDA DEL PLENO DEL SENADO": ("agenda", ESTADOS["EN AGENDA DEL PLENO DEL SENADO"]),
+    "EN AGENDA DEL PLENO DEL CONGRESO DE LA REPÚBLICA": ("agenda", ESTADOS["EN AGENDA DEL PLENO DEL CONGRESO DE LA REPÚBLICA"]),
+    "EN DEBATE - PLENO": ("agenda", ESTADOS["EN DEBATE - PLENO"]),
+    "EN RECONSIDERACIÓN": ("agenda", ESTADOS["EN RECONSIDERACIÓN"]),
+    "CON DICTAMEN": ("dictamen", ESTADOS["CON DICTAMEN"]),
+    "APROBADO": ("aprobado", ESTADOS["APROBADO"]),
+    "Expediente de propuesta legislativa remitida al senado de la república": ("aprobado", "Remitido al Senado"),
+    "EN COMISIÓN": ("comision", ESTADOS["EN COMISIÓN"]),
+    "PRESENTADO": ("presentado", ESTADOS["PRESENTADO"]),
+    "Publicada en el Diario Oficial El Peruano": ("publicado", "Publicada en El Peruano"),
+    "Archivado de Plano": ("archivado", "Archivado de plano"),
+    "ARCHIVADO": ("archivado", "Archivado"),
+    "Retirado por su Autor": ("archivado", "Retirado por su autor"),
+    "RETIRADO": ("archivado", "Retirado"),
+}
+CG_CENSUS_PROPONENTE = {**CG_PROPONENTE, "CÁMARA DE DIPUTADOS - ACTUALIZACIÓN": "Cámara de Diputados (actualización)"}
+CG_CENSUS_REVIEW = ("otro", "escaneado", "nota", "limpio", "choque")
+CG_TITLE_PREFIXES = (
+    "",
+    "PROPOSICIÓN LEGISLATIVA QUE ",
+    "PROPOSICIÓN LEGISLATIVA DE ",
+    "PROPOSICIÓN DE RESOLUCIÓN LEGISLATIVA ",
+    "PROPUESTA LEGISLATIVA REMITIDA POR LA CÁMARA DE DIPUTADOS - ",
+    "PROYECTO DE RESOLUCIÓN LEGISLATIVA ",
+    "PROPOSICIÓN LEGISLATIVA ",
+)
+CG_CENSUS_EPOCH = "2026-01-01"
+CGMAP_TITLE = "Mapa del Congreso 2026-2031 · leyes-pe"
+CGMAP_H1 = "Mapa del Congreso 2026-2031"
+
 MAPA_OUT = WEB / "mapa.json"
 MAPA_REFS = WEB / "mapa-refs.json"
 MAPA_HTML = WEB / "mapa.html"
 CONGRESO_HTML = WEB / "congreso.html"
 CONGRESO_OUT = WEB / "congreso.json"
+CONGRESO_MAPA_HTML = WEB / "congreso" / "mapa.html"
+CENSUS_SRC = DATA / "congreso_census_2026.json"
+CENSUS_OUT = WEB / "congreso-census.json"
 OG_IMAGES = {"og.png": (1200, 630), "og-mapa.png": (1200, 630), "og-congreso.png": (1200, 630)}
 SITEMAP_OUT = WEB / "sitemap.xml"
 LLMS_OUT = WEB / "llms.txt"
@@ -1872,8 +1924,7 @@ def render_cg_meta(K: dict) -> str:
     url = f"{SITE}/congreso"
     og_desc = (f"Monitor bicameral 2026-2031: {K['cg_scanned']} proyectos activos escaneados y {K['cg_findings']} choques "
                "verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ.")
-    alt = (f"Mapa de choques de leyes-pe: {K['cg_scanned']} proyectos activos del Congreso 2026-2031 agrupados por etapa; "
-           f"{K['cg_findings']} curvas conectan {K['cg_flagged']} proyectos con {K['cg_norms']} normas vigentes del SPIJ.")
+    alt = cg_og_alt(K)
     return "\n".join([
         f"<title>{esc(CG_TITLE)}</title>",
         f'<meta name="description" content="{esc(cg_description(K))}">',
@@ -1895,32 +1946,7 @@ def render_cg_meta(K: dict) -> str:
 def render_jsonld_congreso(K: dict, faqs: list[tuple[str, str]], iso: str) -> str:
     url = f"{SITE}/congreso"
     graph = _base_entities() + [
-        {
-            "@type": "Dataset",
-            "@id": f"{url}#dataset",
-            "name": "Monitor de proyectos de ley del Congreso bicameral 2026-2031",
-            "description": (
-                f"Censo de {K['cg_census']} expedientes del período 2026-2031 en el {SPLEY_PRESS} ({K['cg_dip']} de la Cámara "
-                f"de Diputados, {K['cg_sen']} del Senado y {K['cg_con']} del Congreso), {K['cg_scanned']} proyectos activos "
-                f"escaneados y {K['cg_findings']} choques verificados palabra por palabra contra la Constitución y las leyes "
-                "vigentes del SPIJ."
-            ),
-            "url": url,
-            "inLanguage": "es-PE",
-            "dateModified": iso,
-            "license": "https://opensource.org/licenses/MIT",
-            "isAccessibleForFree": True,
-            "creator": {"@id": "https://www.railly.dev/#person"},
-            "publisher": {"@id": "https://crafter.ing/#organization"},
-            "isPartOf": {"@id": f"{SITE}/#website"},
-            "isBasedOn": ["https://wb2server.congreso.gob.pe/spley-portal/", "https://spij.minjus.gob.pe"],
-            "distribution": [{
-                "@type": "DataDownload",
-                "encodingFormat": "application/json",
-                "contentUrl": f"{SITE}/congreso.json",
-                "name": "Monitor del Congreso 2026-2031 (JSON)",
-            }],
-        },
+        cg_dataset_node(K, iso),
         {
             "@type": "WebPage",
             "@id": f"{url}#webpage",
@@ -1997,6 +2023,301 @@ def cg_payload(CG: dict, K: dict, scan_utc: str) -> str:
         "bills": CG["index"],
     }
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
+def census_title(raw: str) -> str:
+    t = no_dash(ws(raw))
+    if len(t) >= 219 and not ends_closed(t):
+        t += "…"
+    return t
+
+
+def census_build(raw: dict, congreso: dict, CG: dict, corte_short: str) -> tuple[str, dict]:
+    src = "data/congreso_census_2026.json"
+    bills = raw["bills"]
+    if len(bills) != CG_CENSUS_PINNED["total"] or raw["total"] != len(bills):
+        raise SystemExit(f"{src}: {len(bills)} bills (total {raw['total']}), expected {CG_CENSUS_PINNED['total']} for this corte")
+    scanned = [b for b in bills if b["scanned"] is True]
+    if len(scanned) != CG_CENSUS_PINNED["scanned"] or len(scanned) != congreso["bills_scanned"]:
+        raise SystemExit(f"{src}: {len(scanned)} scanned bills, expected {CG_CENSUS_PINNED['scanned']} "
+                         f"and data/congreso_ci.json bills_scanned = {congreso['bills_scanned']}")
+    if raw["periodo"] != "2026-2031" or congreso["periodo"] != raw["periodo"]:
+        raise SystemExit(f"{src}: periodo must be 2026-2031 in both the census and data/congreso_ci.json")
+    if raw["captured_at_utc"] != congreso["scanned_at_utc"]:
+        raise SystemExit(f"{src}: captured_at_utc differs from data/congreso_ci.json scanned_at_utc")
+    by = {b["id"]: b for b in bills}
+    if len(by) != len(bills):
+        raise SystemExit(f"{src}: duplicate expediente ids")
+    ci_by = {b["proyecto_ley"]: b for b in congreso["bills"]}
+    missing = sorted(set(ci_by) - set(by))
+    if missing:
+        raise SystemExit(f"data/congreso_ci.json bills missing from {src}: {', '.join(missing)}")
+    if {b["id"] for b in scanned} != set(ci_by):
+        raise SystemExit(f"{src}: scanned flags do not match the bills in data/congreso_ci.json")
+
+    census = congreso["census_2026_2031"]
+    by_ch = Counter(b["ctp"] for b in bills)
+    want_ch = {"D": census["diputados"], "S": census["senado"], "C": census["congreso"]}
+    if dict(by_ch) != want_ch or census["total"] != len(bills):
+        raise SystemExit(f"{src}: chamber counts {dict(by_ch)} disagree with data/congreso_ci.json census {want_ch}")
+    if raw["by_chamber"] != {CG_CENSUS_CAMARAS[k]["label"]: n for k, n in by_ch.items()}:
+        raise SystemExit(f"{src}: by_chamber disagrees with its bill list")
+    if raw["by_estado"] != dict(Counter(b["estado"] for b in bills).most_common()):
+        raise SystemExit(f"{src}: by_estado disagrees with its bill list")
+
+    tier_of = {r["id"]: r["tier"] for r in CG["index"]}
+    grupo_of = {r["id"]: r["grupo"] for r in CG["index"]}
+    clean_ids = {c["id"] for c in CG["clean"]}
+    flagged = set(CG["flagged"])
+    stage_keys = list(CG_CENSUS_STAGES)
+    ch_keys = list(CG_CENSUS_CAMARAS)
+    epoch = datetime.fromisoformat(CG_CENSUS_EPOCH).date()
+    url_tpl = "https://wb2server.congreso.gob.pe/spley-portal/#/{path}/expediente/2026/{num}"
+
+    items = []
+    for b in bills:
+        pl = b["id"]
+        ch = CG_CENSUS_CAMARAS.get(b["ctp"])
+        if not ch or b["camara"] != ch["label"]:
+            raise SystemExit(f"{src}: {pl} has unknown chamber {b['ctp']!r}/{b['camara']!r}")
+        if pl != f"{b['num']:05d}-2026-2031-{ch['code']}":
+            raise SystemExit(f"{src}: {pl} does not match its number and chamber")
+        if b["url"] != url_tpl.format(path=ch["path"], num=b["num"]):
+            raise SystemExit(f"{src}: {pl} has an unexpected SPLey URL {b['url']!r}")
+        if b["estado"] not in CG_CENSUS_ESTADOS:
+            raise SystemExit(f"{src}: {pl} has unmapped estado {b['estado']!r}; add it to CG_CENSUS_ESTADOS")
+        stage, _label = CG_CENSUS_ESTADOS[b["estado"]]
+        if not re.fullmatch(r"2026-\d\d-\d\d", b["fecha"]):
+            raise SystemExit(f"{src}: {pl} has an invalid fecha {b['fecha']!r}")
+        day = (datetime.fromisoformat(b["fecha"]).date() - epoch).days
+        prop = ws(b["proponente"])
+        if not prop or (prop.isupper() and prop not in CG_CENSUS_PROPONENTE):
+            raise SystemExit(f"{src}: {pl} proponente {prop!r} needs a display label in CG_CENSUS_PROPONENTE")
+        grupo = CG_CENSUS_PROPONENTE.get(prop, prop)
+        title = census_title(b["titulo"])
+        if not title:
+            raise SystemExit(f"{src}: {pl} has an empty titulo")
+        if b["scanned"]:
+            ci = ci_by[pl]
+            if ci["estado"] != b["estado"] or ci["fecha_presentacion"] != b["fecha"]:
+                raise SystemExit(f"{src}: {pl} estado or fecha disagrees with data/congreso_ci.json")
+            if tier_of[pl] != stage:
+                raise SystemExit(f"{src}: {pl} census stage {stage} disagrees with scanned tier {tier_of[pl]}")
+            if grupo_of[pl] != grupo:
+                raise SystemExit(f"{src}: {pl} proponente {grupo!r} disagrees with /congreso ({grupo_of[pl]!r})")
+            review = 4 if pl in flagged else 3 if pl in clean_ids else 2 if pl == CG_NOTE_BILL else 1
+        else:
+            review = 0
+        pre = max((i for i, p in enumerate(CG_TITLE_PREFIXES) if title.startswith(p)), key=lambda i: len(CG_TITLE_PREFIXES[i]))
+        items.append({"pl": pl, "ch": ch_keys.index(b["ctp"]), "stage": stage_keys.index(stage), "num": b["num"],
+                      "estado": b["estado"], "day": day, "grupo": grupo, "autor": ws(b["autor"]), "review": review,
+                      "pre": pre, "rest": title[len(CG_TITLE_PREFIXES[pre]):], "title": title})
+    if sorted(it["pl"] for it in items if it["review"] == 4) != sorted(flagged):
+        raise SystemExit(f"{src}: flagged bills from data/congreso_collisions.json are missing from the census")
+    items.sort(key=lambda it: (it["ch"], it["stage"], it["num"]))
+
+    estados = sorted({it["estado"] for it in items},
+                     key=lambda e: (stage_keys.index(CG_CENSUS_ESTADOS[e][0]), list(CG_CENSUS_ESTADOS).index(e)))
+    grupos = sorted({it["grupo"] for it in items}, key=lambda g: (-sum(1 for it in items if it["grupo"] == g), g))
+    autores = [""] + sorted({it["autor"] for it in items if it["autor"]})
+    rows = []
+    for it in items:
+        row = [it["num"], it["ch"], estados.index(it["estado"]), it["day"], grupos.index(it["grupo"]),
+               autores.index(it["autor"]), it["review"], it["pre"], it["rest"]]
+        if CG_TITLE_PREFIXES[row[7]] + row[8] != it["title"]:
+            raise SystemExit(f"{src}: {it['pl']} title does not round-trip")
+        rows.append(row)
+
+    by_stage = Counter(stage_keys[it["stage"]] for it in items)
+    review_n = Counter(it["review"] for it in items)
+    if by_stage["agenda"] != census["en_agenda_o_debate"] or by_stage["dictamen"] != census["con_dictamen"]:
+        raise SystemExit(f"{src}: agenda/dictamen counts disagree with data/congreso_ci.json census")
+    if by_stage["publicado"] != census["publicados"]:
+        raise SystemExit(f"{src}: publicados {by_stage['publicado']} disagree with data/congreso_ci.json census")
+    if review_n[4] != len(CG["flagged"]) or review_n[3] != len(CG["clean"]) or review_n[2] != 1:
+        raise SystemExit(f"{src}: review counts disagree with data/congreso_collisions.json")
+    if sum(1 for it in items if it["review"] and stage_keys[it["stage"]] == "publicado"):
+        raise SystemExit(f"{src}: a published bill is listed as scanned; the map legend assumes otherwise")
+    stats = {
+        "total": len(items),
+        "scanned": len(scanned),
+        "flagged": review_n[4],
+        "clean": review_n[3],
+        "note": review_n[2],
+        "quiet": review_n[1] + review_n[2],
+        "other": review_n[0],
+        "published": by_stage["publicado"],
+        "byCamara": {CG_CENSUS_CAMARAS[k]["key"]: by_ch[k] for k in ch_keys},
+        "byStage": {k: by_stage[k] for k in stage_keys},
+    }
+    payload = {
+        "meta": {
+            "site": SITE,
+            "page": f"{SITE}/congreso/mapa",
+            "periodo": raw["periodo"],
+            "capturedAtUtc": raw["captured_at_utc"],
+            "corteCorto": corte_short,
+            "source": SPLEY_PRESS,
+            "file": src,
+            "epoch": CG_CENSUS_EPOCH,
+            "idTemplate": "{num:05}-2026-2031-{code}",
+            "urlTemplate": url_tpl,
+            "disclaimer": "Metadatos del SPLey al corte. Información técnica, no constituye dictamen ni asesoría legal.",
+        },
+        "stats": stats,
+        "camaras": [{**CG_CENSUS_CAMARAS[k], "n": by_ch[k]} for k in ch_keys],
+        "etapas": [{"key": k, **CG_CENSUS_STAGES[k], "n": by_stage[k]} for k in stage_keys],
+        "estados": [{"label": CG_CENSUS_ESTADOS[e][1], "etapa": stage_keys.index(CG_CENSUS_ESTADOS[e][0])} for e in estados],
+        "grupos": grupos,
+        "autores": autores,
+        "prefijos": list(CG_TITLE_PREFIXES),
+        "revision": list(CG_CENSUS_REVIEW),
+        "cols": ["num", "camara", "estado", "dia", "grupo", "autor", "revision", "prefijo", "titulo"],
+        "rows": rows,
+    }
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", stats
+
+
+def cg_dataset_node(K: dict, iso: str) -> dict:
+    url = f"{SITE}/congreso"
+    return {
+        "@type": "Dataset",
+        "@id": f"{url}#dataset",
+        "name": "Monitor de proyectos de ley del Congreso bicameral 2026-2031",
+        "description": (
+            f"Censo de {K['cg_census']} expedientes del período 2026-2031 en el {SPLEY_PRESS} ({K['cg_dip']} de la Cámara "
+            f"de Diputados, {K['cg_sen']} del Senado y {K['cg_con']} del Congreso), {K['cg_scanned']} proyectos activos "
+            f"escaneados y {K['cg_findings']} choques verificados palabra por palabra contra la Constitución y las leyes "
+            "vigentes del SPIJ."
+        ),
+        "url": url,
+        "inLanguage": "es-PE",
+        "dateModified": iso,
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": True,
+        "creator": {"@id": "https://www.railly.dev/#person"},
+        "publisher": {"@id": "https://crafter.ing/#organization"},
+        "isPartOf": {"@id": f"{SITE}/#website"},
+        "isBasedOn": ["https://wb2server.congreso.gob.pe/spley-portal/", "https://spij.minjus.gob.pe"],
+        "distribution": [
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{SITE}/congreso.json",
+                "name": "Monitor del Congreso 2026-2031 (JSON)",
+            },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{SITE}/congreso-census.json",
+                "name": f"Censo bicameral 2026-2031: {K['cg_census']} expedientes del SPLey (JSON)",
+            },
+        ],
+    }
+
+
+def cgmap_description(K: dict) -> str:
+    desc = (f"Mapa interactivo a pantalla completa de los {K['cg_census']} proyectos del Congreso bicameral 2026-2031, "
+            f"los {K['cg_scanned']} activos y {K['cg_findings']} choques verificados frente al SPIJ.")
+    if len(CGMAP_TITLE) > 60 or not 120 <= len(desc) <= 160:
+        raise SystemExit(f"/congreso/mapa: title ({len(CGMAP_TITLE)}) must be <= 60 and description ({len(desc)}) 120-160 chars")
+    return desc
+
+
+def cg_og_alt(K: dict) -> str:
+    return (f"Mapa de choques de leyes-pe: {K['cg_scanned']} proyectos activos del Congreso 2026-2031 agrupados por etapa; "
+            f"{K['cg_findings']} curvas conectan {K['cg_flagged']} proyectos con {K['cg_norms']} normas vigentes del SPIJ.")
+
+
+def render_cgmap_meta(K: dict) -> str:
+    url = f"{SITE}/congreso/mapa"
+    og_desc = (f"Los {K['cg_census']} expedientes del Congreso bicameral 2026-2031 en una sola pantalla: {K['cg_scanned']} activos "
+               f"escaneados y {K['cg_findings']} choques verificados frente a {K['cg_norms']} normas vigentes del SPIJ.")
+    return "\n".join([
+        f"<title>{esc(CGMAP_TITLE)}</title>",
+        f'<meta name="description" content="{esc(cgmap_description(K))}">',
+        f'<link rel="canonical" href="{url}">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:locale" content="es_PE">',
+        '<meta property="og:site_name" content="leyes-pe · Crafter Research">',
+        f'<meta property="og:title" content="{esc(CGMAP_H1)}">',
+        f'<meta property="og:description" content="{esc(og_desc)}">',
+        f'<meta property="og:url" content="{url}">',
+        f'<meta property="og:image" content="{SITE}/og-congreso.png">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:image:alt" content="{esc(cg_og_alt(K))}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ])
+
+
+def render_jsonld_congreso_mapa(K: dict, iso: str) -> str:
+    url = f"{SITE}/congreso/mapa"
+    graph = _base_entities() + [
+        cg_dataset_node(K, iso),
+        {
+            "@type": "WebPage",
+            "@id": f"{url}#webpage",
+            "name": CGMAP_H1,
+            "description": cgmap_description(K),
+            "url": url,
+            "inLanguage": "es-PE",
+            "dateModified": iso,
+            "primaryImageOfPage": f"{SITE}/og-congreso.png",
+            "isPartOf": {"@id": f"{SITE}/#website"},
+            "about": {"@id": f"{SITE}/congreso#dataset"},
+            "breadcrumb": {"@id": f"{url}#breadcrumb"},
+            "author": {"@id": "https://www.railly.dev/#person"},
+            "publisher": {"@id": "https://crafter.ing/#organization"},
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": f"{url}#breadcrumb",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "leyes-pe", "item": f"{SITE}/"},
+                {"@type": "ListItem", "position": 2, "name": "Monitor del Congreso", "item": f"{SITE}/congreso"},
+                {"@type": "ListItem", "position": 3, "name": "Mapa del Congreso", "item": url},
+            ],
+        },
+    ]
+    return _ld_script(graph)
+
+
+def cg_norms(CG: dict) -> list[dict]:
+    order: list[str] = []
+    by: dict[str, dict] = {}
+    for v in CG["views"]:
+        law = v["law"]
+        if law["id"] not in by:
+            order.append(law["id"])
+            by[law["id"]] = {**law, "n": 0, "bills": []}
+        by[law["id"]]["n"] += 1
+        for pl in v["pls"]:
+            if pl not in by[law["id"]]["bills"]:
+                by[law["id"]]["bills"].append(pl)
+    return sorted(by.values(), key=lambda x: (-x["n"], order.index(x["id"])))
+
+
+def render_cgmap_index(CG: dict) -> str:
+    count = Counter(pl for v in CG["views"] for pl in v["pls"])
+    bill_of = {r["id"]: r for r in CG["index"]}
+    bills = sorted(CG["flagged"], key=lambda pl: (-count[pl], CG["flagged"].index(pl)))
+    rows_b = "".join(
+        f'<li><a href="/congreso/mapa?pl={pl}" data-pl="{pl}"><span class="cgx-jump-n">{count[pl]}</span> '
+        f'<span class="cgx-jump-b"><span class="cgx-jump-id">{pl}</span> '
+        f'<span class="cgx-jump-t">{esc(bill_of[pl]["camara"])} · {esc(bill_of[pl]["estadoLabel"])} · '
+        f'{esc(bill_of[pl]["grupo"])} · {plural(count[pl], "choque", "choques")}</span></span></a></li>'
+        for pl in bills
+    )
+    rows_n = "".join(
+        f'<li><a href="/congreso/mapa?ley={esc(n["id"])}" data-ley="{esc(n["id"])}"><span class="cgx-jump-n">{n["n"]}</span> '
+        f'<span class="cgx-jump-b"><span class="cgx-jump-id">{esc(n["short"])}</span> '
+        f'<span class="cgx-jump-t">{esc(n["name"])} · SPIJ {esc(n["spij"])} · '
+        f'{plural(len(n["bills"]), "expediente", "expedientes")}</span></span></a></li>'
+        for n in cg_norms(CG)
+    )
+    return (f'<h2 class="m-h">Expedientes con choques ({len(bills)})</h2><ol class="cgx-jump" id="cgx-jump-b">{rows_b}</ol>'
+            f'<h2 class="m-h">Normas vigentes impactadas ({len(cg_norms(CG))})</h2><ol class="cgx-jump cgx-jump--n" id="cgx-jump-n">{rows_n}</ol>')
 
 
 def png_size(path: Path) -> tuple[int, int]:
@@ -2494,6 +2815,12 @@ def render_sitemap(snap_iso: str, congreso_iso: str) -> str:
         "    <changefreq>daily</changefreq>\n"
         "    <priority>0.9</priority>\n"
         "  </url>\n"
+        "  <url>\n"
+        f"    <loc>{SITE}/congreso/mapa</loc>\n"
+        f"    <lastmod>{congreso_iso}</lastmod>\n"
+        "    <changefreq>daily</changefreq>\n"
+        "    <priority>0.8</priority>\n"
+        "  </url>\n"
         "</urlset>\n"
     )
 
@@ -2535,8 +2862,9 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 - [Observatorio y casos críticos]({SITE}/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de {K['published_total']} hallazgos confiables ({K['holds_total']} señales de extracción retenidas detrás de toggle), resumen del monitor del Congreso y metodología.
 - [El plano de la legislación peruana]({SITE}/mapa): visualización interactiva de las {K['laws_total']} normas y {K['articles_total']} artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
 - [Monitor del Congreso 2026-2031]({SITE}/congreso): censo bicameral de {K['cg_census']} expedientes, {K['cg_scanned']} proyectos activos escaneados y {K['cg_findings']} choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, con fichas citables, filtros por cámara, estado, bancada, categoría y severidad, y tarjetas PNG 1200x675.
+- [Mapa del Congreso 2026-2031]({SITE}/congreso/mapa): mapa interactivo a pantalla completa con dos escalas: los {K['cg_scanned']} proyectos activos con {K['cg_findings']} arcos de choque hacia {K['cg_norms']} normas vigentes del SPIJ, y el [censo completo de {K['cg_census']} expedientes]({SITE}/congreso/mapa?escala=censo) (un trazo por expediente, agrupados por cámara y etapa), con fichas citables, búsqueda en todo el censo y descarga PNG 1200x675.
 - [Referencia completa para agentes]({SITE}/llms-full.txt): todos los casos críticos, los {K['deep_total']} hallazgos de lectura jurídica de {K['deep_families']} familias de modelos, los {K['cg_findings']} choques del Congreso con sus citas literales, pruebas Lean 4 y comandos CLI.
-- Datos abiertos (JSON): [hallazgos]({SITE}/data.json), [plano]({SITE}/mapa.json) y [monitor del Congreso]({SITE}/congreso.json).
+- Datos abiertos (JSON): [hallazgos]({SITE}/data.json), [plano]({SITE}/mapa.json), [monitor del Congreso]({SITE}/congreso.json) y [censo del Congreso 2026-2031]({SITE}/congreso-census.json).
 
 ## Cifras verificadas (snapshot {K['snapshot_short']})
 
@@ -2550,6 +2878,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 ## Monitor del Congreso bicameral 2026-2031 (corte {K['congreso_short']})
 
 - Censo del {spley}: {K['cg_census']} expedientes ({K['cg_dip']} de la Cámara de Diputados, {K['cg_sen']} del Senado y {K['cg_con']} del Congreso de la República).
+- Censo por etapa: {K['cg_stage_agenda']} en agenda o debate, {K['cg_stage_dictamen']} con dictamen, {K['cg_stage_aprobado']} aprobados o remitidos al Senado, {K['cg_stage_comision']} en comisión, {K['cg_stage_presentado']} presentados, {K['cg_census_pub']} publicados en el Diario Oficial El Peruano y {K['cg_stage_archivado']} archivados o retirados ({SITE}/congreso/mapa?escala=censo).
 - Proyectos activos escaneados: {K['cg_scanned']} ({miles(t['agenda'])} en agenda o debate del Pleno, {miles(t['dictamen'])} con dictamen, {miles(t['aprobado'])} aprobados y {miles(t['comision'])} en comisión en el Senado o el Congreso).
 - Revisados a fondo por {K['cg_families']} familias de modelos: {K['cg_deep']} expedientes; {K['cg_flagged']} con observaciones y {K['cg_clean']} sin choques confirmados.
 - Choques verificados palabra por palabra contra el PDF oficial del SPLey y el texto del SPIJ: {K['cg_findings']} ({K['cg_alta']} de severidad alta y {K['cg_media']} media; {K['cg_independent']} con acuerdo 2/2 independiente; {K['cg_cross_txt']}).
@@ -2859,6 +3188,15 @@ def build() -> tuple[str, str, dict]:
         raise SystemExit("CG_TIER labels must cover every scanned tier")
     if sum(CG["tiers"].values()) != len(CG["index"]):
         raise SystemExit("scanned tiers do not add up to the bills scanned")
+    census_str, CS = census_build(load(CENSUS_SRC), congreso, CG, K["congreso_short"])
+    if CS["quiet"] != len(CG["index"]) - len(CG["flagged"]) - len(CG["clean"]) or CS["total"] != cs["total"]:
+        raise SystemExit("congreso-census.json: review counts disagree with /congreso")
+    K.update({
+        "cg_census_pub": miles(CS["published"]),
+        "cg_census_other": miles(CS["other"]),
+        "cg_census_rest": miles(CS["other"] - CS["published"]),
+        **{f"cg_stage_{k}": miles(n) for k, n in CS["byStage"].items()},
+    })
 
     payload = {
         "meta": {
@@ -2927,6 +3265,17 @@ def build() -> tuple[str, str, dict]:
         cg_doc = inject(cg_doc, name, content)
     cg_doc = fill_numbers(cg_doc, K)
     cg_str = cg_payload(CG, K, congreso["scanned_at_utc"])
+    cgm_doc = CONGRESO_MAPA_HTML.read_text(encoding="utf-8")
+    for name, content in (
+        ("cgmap-meta", render_cgmap_meta(K)),
+        ("jsonld-congreso-mapa", render_jsonld_congreso_mapa(K, congreso_iso)),
+        ("cgmap-index", render_cgmap_index(CG)),
+    ):
+        cgm_doc = inject(cgm_doc, name, content)
+    cgm_doc = fill_numbers(cgm_doc, K)
+    bad_paths = re.findall(r'\s(?:href|src|data-src|data-census)="(?!/|https://|#)([^"]+)"', cgm_doc)
+    if bad_paths:
+        raise SystemExit(f"web/congreso/mapa.html: every asset and link must be root-relative, found {bad_paths[:5]}")
     for name, (w, h) in OG_IMAGES.items():
         if png_size(WEB / name) != (w, h):
             raise SystemExit(f"web/{name} must be a {w}x{h} PNG")
@@ -2945,6 +3294,9 @@ def build() -> tuple[str, str, dict]:
         "congreso.css": digest((WEB / "congreso.css").read_bytes()),
         "congreso.js": digest((WEB / "congreso.js").read_bytes()),
         "congreso.json": digest(cg_str),
+        "congreso-mapa.css": digest((WEB / "congreso-mapa.css").read_bytes()),
+        "congreso-mapa.js": digest((WEB / "congreso-mapa.js").read_bytes()),
+        "congreso-census.json": digest(census_str),
     }
     vercel = (WEB / "vercel.json").read_text(encoding="utf-8")
     for name in [*stamps, *OG_IMAGES]:
@@ -2954,17 +3306,21 @@ def build() -> tuple[str, str, dict]:
     mapa_doc = stamp(mapa_doc, stamps)
     nf = stamp(NOT_FOUND.read_text(encoding="utf-8"), stamps)
     cg_doc = stamp(cg_doc, stamps)
+    cgm_doc = stamp(cgm_doc, stamps)
+    unstamped = re.findall(r'(?:<link[^>]+href|<script[^>]+src|data-src|data-census)="(/[\w.-]+\.(?:css|js|json))"', cgm_doc)
+    if unstamped:
+        raise SystemExit(f"web/congreso/mapa.html: assets without a ?v= stamp: {unstamped}")
     info = {"entries": len(entries), "holds": Counter(h["rule"] for h in holds.values()), "published": auto_pub,
             "bills": len(bills), "bill_alerts": bill_alerts, "not_found": nf, "mapa": mapa_str,
             "mapa_refs": refs_str, "mapa_html": mapa_doc, "sitemap": sitemap_str,
             "llms": llms_str, "llms_full": llms_full_str, "congreso_html": cg_doc, "congreso_json": cg_str,
-            "findings_cg": len(CG["views"])}
+            "findings_cg": len(CG["views"]), "congreso_mapa_html": cgm_doc, "census": census_str, "census_stats": CS}
     return data_str, doc, info
 
 
 def stamp(doc: str, stamps: dict[str, str]) -> str:
     for name, h in stamps.items():
-        doc = re.sub(rf"{re.escape(name)}\?v=[0-9a-f]*", f"{name}?v={h}", doc)
+        doc = re.sub(rf"(?<![\w.-]){re.escape(name)}\?v=[0-9a-f]*", f"{name}?v={h}", doc)
     return doc
 
 
@@ -2979,13 +3335,22 @@ def main() -> int:
         (MAPA_HTML, info["mapa_html"]),
         (CONGRESO_HTML, info["congreso_html"]),
         (CONGRESO_OUT, info["congreso_json"]),
+        (CONGRESO_MAPA_HTML, info["congreso_mapa_html"]),
+        (CENSUS_OUT, info["census"]),
         (SITEMAP_OUT, info["sitemap"]),
         (LLMS_OUT, info["llms"]),
         (LLMS_FULL_OUT, info["llms_full"]),
     )
     for path, want in ((OUT, data_str), (INDEX, doc), (NOT_FOUND, info["not_found"])) + extra:
         if "\u2013" in want or "\u2014" in want:
-            raise SystemExit(f"web/{path.name}: generated output contains an en or em dash")
+            raise SystemExit(f"{path.relative_to(ROOT)}: generated output contains an en or em dash")
+    for name in ("congreso-mapa.css", "congreso-mapa.js"):
+        src = (WEB / name).read_text(encoding="utf-8")
+        if "\u2013" in src or "\u2014" in src:
+            raise SystemExit(f"web/{name} contains an en or em dash")
+    if re.search(r"<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)[^>]*>|\son[a-z]+=|\sstyle=",
+                 info["congreso_mapa_html"]):
+        raise SystemExit("web/congreso/mapa.html: inline scripts, inline handlers or style attributes break the CSP")
     if args.check:
         drift = []
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != data_str:
@@ -2996,7 +3361,7 @@ def main() -> int:
             drift.append("web/404.html")
         for path, want in extra:
             if not path.exists() or path.read_text(encoding="utf-8") != want:
-                drift.append(f"web/{path.name}")
+                drift.append(str(path.relative_to(ROOT)))
         if drift:
             print("drift: " + ", ".join(drift) + " (run python3 py/build_web.py)", file=sys.stderr)
             return 1
@@ -3006,6 +3371,7 @@ def main() -> int:
     INDEX.write_text(doc, encoding="utf-8")
     NOT_FOUND.write_text(info["not_found"], encoding="utf-8")
     for path, want in extra:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(want, encoding="utf-8")
     holds = ", ".join(f"{k} {v}" for k, v in sorted(info["holds"].items()))
     print(f"web/data.json: {info['entries']} entries ({info['published']} automatic published; held: {holds})")
@@ -3016,6 +3382,9 @@ def main() -> int:
           f" ({len(info['mapa_refs']) / 1000:.1f} KB)")
     print(f"web/congreso.html + congreso.json: {info['findings_cg']} verified collisions"
           f" ({len(info['congreso_json']) / 1000:.1f} KB)")
+    cs = info["census_stats"]
+    print(f"web/congreso/mapa.html + congreso-census.json: {cs['total']} bills, {cs['scanned']} scanned, "
+          f"{cs['published']} published ({len(info['census'].encode('utf-8')) / 1000:.1f} KB)")
     print(f"web/sitemap.xml + llms.txt ({len(info['llms'])} B) + llms-full.txt ({len(info['llms_full'])} B)")
     return 0
 

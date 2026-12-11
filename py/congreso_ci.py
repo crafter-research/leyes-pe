@@ -575,6 +575,43 @@ def main() -> int:
         "bills": results,
     }
     OUT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # Also persist full 2026-2031 bicameral census for /congreso/mapa
+    ci_by = {b["proyecto_ley"]: b for b in results}
+    order_ctp = {"D": 0, "S": 1, "C": 2}
+    census_rows = []
+    for r in all_bills:
+        ctp = r["_ctp"]
+        ch = CHAMBERS[ctp]
+        code = (r.get("proyectoLey") or "").strip()
+        num = int(r["pleyNum"])
+        per = int(r["perParId"])
+        raw_aut = [a.strip() for a in str(r.get("autores") or "").split(";") if a.strip()]
+        extra = ci_by.get(code)
+        census_rows.append({
+            "id": code,
+            "ctp": ctp,
+            "camara": ch["short"],
+            "num": num,
+            "fecha": str(r.get("fecPresentacion") or "")[:10],
+            "estado": re.sub(r"\s+", " ", (r.get("desEstado") or "")).strip(),
+            "proponente": (extra["bancada"] or extra["proponente"]) if extra else re.sub(r"\s+", " ", (r.get("desProponente") or "")).strip(),
+            "autor": (extra["autor_principal"] if extra and extra["autor_principal"] else (raw_aut[0] if raw_aut else "")),
+            "titulo": re.sub(r"\s+", " ", (r.get("titulo") or "")).strip().replace("–", "-").replace("—", "-")[:220],
+            "url": f"https://wb2server.congreso.gob.pe/spley-portal/#/{ch['prefix']}/expediente/{per}/{num}",
+            "scanned": code in ci_by,
+        })
+    census_rows.sort(key=lambda x: (order_ctp[x["ctp"]], -x["num"]))
+    census_out = {
+        "captured_at_utc": report["scanned_at_utc"],
+        "periodo": "2026-2031",
+        "total": len(census_rows),
+        "by_chamber": dict(Counter(x["camara"] for x in census_rows)),
+        "by_estado": dict(Counter(x["estado"] for x in census_rows).most_common()),
+        "bills": census_rows,
+    }
+    (ROOT / "data" / "congreso_census_2026.json").write_text(
+        json.dumps(census_out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
+    )
     print(
         f"DONE: scanned={report['bills_scanned']} | with_issues={report['bills_with_issues']} "
         f"(formula={report['bills_with_formula_issues']}) | total_issues={report['total_issues']} "
