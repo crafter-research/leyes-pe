@@ -4,9 +4,9 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "leyes-pe.vercel.app" }],
-      "destination": "https://leyes-pe.crafter.ing/:path*",
+      "destination": "https://leyes-pe.crafter.ing/$1",
       "statusCode": 308
     }
   ],
