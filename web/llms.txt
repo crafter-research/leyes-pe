@@ -66,7 +66,7 @@
 - 00127-2026-2031-CD (Diputados, Aprobado): Dictamen aprobado sobre modificaciones presupuestarias; 0 colisiones confirmadas.
 - 00033-2026-2031-S (Senado, Con dictamen): Dictamen del Senado; 0 colisiones confirmadas.
 - 00305-2026-2031-CD (Diputados, Con dictamen): Dictamen sobre promoción MYPE; 0 colisiones confirmadas.
-- 00090-2026-2031-CD (Diputados, En agenda del Pleno): Derogación de artículo único de la Tercera Disposición de la Ley 29230; 0 colisiones confirmadas.
+- 00090-2026-2031-CD (Diputados, En agenda del Pleno): Dictamen en mayoría propone derogación de artículo único de la Tercera Disposición de la Ley 29230; 0 colisiones confirmadas.
 - 00235-2026-2031-CD (Diputados, Con dictamen): Dictamen negativo que rechaza la propuesta observada (la mención al CNM corresponde a cita histórica de la Ley 27336).
 
 ### Nota de cita

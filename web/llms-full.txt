@@ -66,7 +66,7 @@
 - 00127-2026-2031-CD (Diputados, Aprobado): Dictamen aprobado sobre modificaciones presupuestarias; 0 colisiones confirmadas.
 - 00033-2026-2031-S (Senado, Con dictamen): Dictamen del Senado; 0 colisiones confirmadas.
 - 00305-2026-2031-CD (Diputados, Con dictamen): Dictamen sobre promoción MYPE; 0 colisiones confirmadas.
-- 00090-2026-2031-CD (Diputados, En agenda del Pleno): Derogación de artículo único de la Tercera Disposición de la Ley 29230; 0 colisiones confirmadas.
+- 00090-2026-2031-CD (Diputados, En agenda del Pleno): Dictamen en mayoría propone derogación de artículo único de la Tercera Disposición de la Ley 29230; 0 colisiones confirmadas.
 - 00235-2026-2031-CD (Diputados, Con dictamen): Dictamen negativo que rechaza la propuesta observada (la mención al CNM corresponde a cita histórica de la Ley 27336).
 
 ### Nota de cita
@@ -149,8 +149,8 @@
 
 ### Hallazgo 01 (PL_MAPE_4): Segundo párrafo del artículo 307-A tipifica la actividad minera sin exigir elemento de ilicitud
 - Categoría: Choque constitucional | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: Claude Opus 5.5
-- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
-- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Texto aprobado en Diputados (dictamen Senado)
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NTE4/pdf
 - Cita literal del proyecto (Segunda Disposición Complementaria Modificatoria (artículo 307-A del Código Penal, segundo párrafo)): "La misma pena será aplicada al que realice actividad de exploración, extracción, explotación, beneficio u otra actividad minera según la ley de la materia, de recursos minerales metálicos o no metálicos, que cause o pueda causar perjuicio…"
 - Cita literal de la norma vigente (Constitución Política del Perú de 1993, Art. 2, inc. 24, lit. d); SPIJ H682678, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H682678): "Nadie será procesado ni condenado por acto u omisión que al tiempo de cometerse no esté previamente calificado en la ley, de manera expresa e inequívoca, como infracción punible…"
 - Análisis jurídico: En el texto aprobado por la Cámara de Diputados (4 dic 2026) y remitido al Pleno del Senado, el primer párrafo del artículo 307-A exige realizar minería 'sin contar con la autorización de la entidad administrativa competente', pero el segundo párrafo impone la misma pena de cinco a ocho años de prisión a quien realice actividad minera 'según la ley de la materia' que cause o pueda causar perjuicio o alteración ambiental, sin ningún requisito de ilicitud. Al suprimirse la condición vigente ('que se encuentre fuera del proceso de formalización', D.L. N.° 1695) sin eliminar el párrafo, el tipo penal literal abarca incluso la minería formal autorizada y absorbe al primer párrafo, extendiéndose además a la modalidad culposa en el tercer párrafo.
@@ -160,8 +160,8 @@
 
 ### Hallazgo 02 (PL_MAPE_2): Infracciones definidas por remisión al reglamento y tipificación íntegra por decreto supremo
 - Categoría: Choque constitucional | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: Claude Opus 5.5
-- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
-- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Texto aprobado en Diputados (dictamen Senado)
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NTE4/pdf
 - Cita literal del proyecto (Artículo 22): "…las acciones u omisiones que contravengan las obligaciones, prohibiciones, límites de producción o extensión, requisitos de trazabilidad, seguridad minera y disposiciones técnicas establecidas en la presente Ley y su Reglamento…"
 - Cita literal de la norma vigente (Constitución Política del Perú de 1993, Art. 2, inc. 24, lit. d); SPIJ H682678, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H682678): "Nadie será procesado ni condenado por acto u omisión que al tiempo de cometerse no esté previamente calificado en la ley, de manera expresa e inequívoca, como infracción punible…"
 - Análisis jurídico: El artículo 22 define como infracción cualquier contravención de obligaciones contenidas en la ley o en su reglamento y defiere a un decreto supremo la tipificación específica, la clasificación en leves, graves y muy graves y la correlación con sanciones que llegan a 200 UIT, al cierre definitivo y a la exclusión definitiva. La ley solo fija los topes de las sanciones; no describe el núcleo de las conductas sancionables. Ese esquema de remisión es el que el Tribunal Constitucional consideró incompatible con el principio de legalidad y tipicidad en la STC 00020-2015-PI/TC.
@@ -171,8 +171,8 @@
 
 ### Hallazgo 03 (PL_00040_1): Habilitación minera temporal sin exigir certificación ambiental previa
 - Categoría: Colisión con ley vigente | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: GPT-6.2 Sol
-- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
-- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Texto aprobado en Diputados (dictamen Senado)
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NTE4/pdf
 - Cita literal del proyecto (Segunda Disposición Complementaria Transitoria): "Las personas incorporadas al plazo de adecuación quedan temporalmente habilitadas para continuar desarrollando actividades mineras en las coordenadas declaradas…"
 - Cita literal de la norma vigente (Ley del SEIA (Ley N.° 27446), Art. 3; SPIJ H806054, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H806054): "…ninguna autoridad nacional, sectorial, regional o local podrá aprobarlas, autorizarlas, permitirlas, concederlas o habilitarlas si no cuentan previamente con la certificación ambiental…"
 - Análisis jurídico: La disposición habilita la continuidad de las operaciones de quienes ingresen al plazo de adecuación desde el REINFO, sin exigir certificación ambiental previa para las actividades sujetas al SEIA. La Cuarta Transitoria distingue entre instrumentos aprobados y pendientes, pero no excluye a estos últimos de la habilitación. El artículo 3 de la Ley 27446 prohíbe habilitar actividades comprendidas en su ámbito sin certificación previa.
@@ -182,8 +182,8 @@
 
 ### Hallazgo 04 (PL_MAPE_1): Responsabilidad ambiental exclusiva del operador contractual frente a la solidaridad de la LGA
 - Categoría: Colisión con ley vigente | Severidad: media | Acuerdo: 1/1 verificado | Revisión: Claude Opus 5.5
-- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
-- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Texto aprobado en Diputados (dictamen Senado)
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NTE4/pdf
 - Cita literal del proyecto (Artículo 11): "…en virtud de un contrato de explotación o de cesión son los únicos responsables por los incumplimientos a la normativa ambiental y de seguridad y salud ocupacional que se deriven de sus actividades."
 - Cita literal de la norma vigente (Ley General del Ambiente (Ley N.° 28611), Art. 140; SPIJ H901891, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H901891): "…hay responsabilidad solidaria entre los titulares de las actividades causantes de la infracción y los profesionales o técnicos responsables de la mala elaboración o la inadecuada aplicación de instrumentos de gestión ambiental…"
 - Análisis jurídico: El artículo 11 y la Primera Disposición Complementaria Modificatoria (que modifica el artículo 19 de la Ley 27651) declaran al operador contractual 'los únicos responsables' por los incumplimientos ambientales, sin salvedad respecto de la responsabilidad solidaria que el artículo 140 de la Ley General del Ambiente impone a los profesionales y técnicos responsables de la mala elaboración o inadecuada aplicación de instrumentos de gestión ambiental. El proyecto no modifica la Ley 28611.
@@ -193,8 +193,8 @@
 
 ### Hallazgo 05 (PL_00040_2): Suspensión sin límite del plazo para resolver la autorización minera
 - Categoría: Colisión con ley vigente | Severidad: media | Acuerdo: 1/1 verificado | Revisión: GPT-6.2 Sol
-- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
-- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Texto aprobado en Diputados (dictamen Senado)
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NTE4/pdf
 - Cita literal del proyecto (Artículo 12, numeral 12.3): "…el cómputo del plazo a cargo del MINEM se suspende desde el vencimiento del plazo legal de la entidad requerida hasta la recepción del pronunciamiento correspondiente."
 - Cita literal de la norma vigente (TUO de la Ley N.° 27444 - LPAG (D.S. N.° 006-2026-JUS), Art. II del Título Preliminar, num. 2; SPIJ H1437910, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H1437910): "Las leyes que crean y regulan los procedimientos especiales no podrán imponer condiciones menos favorables a los administrados que las previstas en la presente Ley."
 - Análisis jurídico: La mora de otra entidad suspende el plazo del MINEM y la recepción del pronunciamiento es el único hecho previsto para reanudarlo. El artículo 35 del mismo TUO permite que una ley establezca procedimientos de mayor duración, pero el numeral 12.3 no fija una duración mayor determinada: deja el plazo abierto si la entidad requerida no responde. Esto desmejora la garantía temporal del procedimiento general.
@@ -204,8 +204,8 @@
 
 ### Hallazgo 06 (PL_MAPE_3): Asignación contradictoria de la entidad que facilita la negociación de contratos de explotación
 - Categoría: Técnica legislativa | Severidad: media | Acuerdo: 1/1 verificado | Revisión: Claude Opus 5.5
-- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
-- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Texto aprobado en Diputados (dictamen Senado)
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NTE4/pdf
 - Cita literal del proyecto (Artículo 17, numeral 17.8 (frente a los numerales 13.6 y 13.8)): "El MINEM, con apoyo de los gobiernos regionales, facilita a solicitud de parte la negociación de contratos de explotación o cesión."
 - Cita literal de la norma vigente (TUO de la Ley N.° 27444 - LPAG (D.S. N.° 006-2026-JUS), Art. 61, num. 61.1; SPIJ H1437910, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H1437910): "La competencia de las entidades tiene su fuente en la Constitución y en la ley, y es reglamentada por las normas administrativas que de aquéllas se derivan."
 - Análisis jurídico: El numeral 13.6 encarga al gobierno regional competente, con asistencia del MINEM, facilitar a pedido del productor la negociación del contrato de explotación o cesión, con plazos de diez y quince días calendario, y el numeral 13.8 le atribuye la propuesta de acuerdo no vinculante. El numeral 17.8 regula el mismo procedimiento, también a solicitud de parte, pero invierte los papeles: el MINEM facilita y el gobierno regional apoya.

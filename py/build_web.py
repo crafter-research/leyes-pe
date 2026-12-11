@@ -208,7 +208,12 @@ CG_MODELS = {
     "openai/gpt-6.2-sol": "GPT-6.2 Sol",
     "google/gemini-4-hydrogen": "Gemini 4 Hydrogen",
 }
-CG_STAGES = ("Texto sustitutorio", "Dictamen en mayoría", "Proyecto de ley")
+CG_STAGES = (
+    "Texto sustitutorio",
+    "Texto aprobado en Diputados (dictamen Senado)",
+    "Dictamen en mayoría",
+    "Proyecto de ley",
+)
 CG_LEAD = "00040-2026-2031-S"
 CG_LEAD_FEATURED = "PL_MAPE_4"
 CG_LEAD_NAME = "Proyecto de Ley de la Pequeña Minería y Minería Artesanal"
