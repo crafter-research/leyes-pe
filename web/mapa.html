@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es-PE" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El plano de la legislación peruana · leyes-pe</title>
+<meta name="description" content="Plano interactivo de 85 normas peruanas y 10,980 artículos del SPIJ: artículos vigentes y derogados, hallazgos verificados y remisiones rotas a artículos que no existen.">
+<link rel="canonical" href="https://leyes-pe.crafter.ing/mapa">
+<meta name="theme-color" content="#FAF9F6">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:site_name" content="leyes-pe · Crafter Research">
+<meta property="og:title" content="El plano de la legislación peruana">
+<meta property="og:description" content="85 normas y 10,980 artículos del SPIJ en un solo plano: vigentes, derogados, hallazgos verificados y remisiones rotas.">
+<meta property="og:url" content="https://leyes-pe.crafter.ing/mapa">
+<meta property="og:image" content="https://leyes-pe.crafter.ing/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="leyes-pe: errores verificados en la legislación peruana vigente.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&amp;display=swap">
+<link rel="stylesheet" href="/styles.css?v=46abf540c2">
+<link rel="stylesheet" href="/mapa.css?v=2f5bb3a315">
+<link rel="preload" href="/mapa.json?v=172d78899d" as="fetch" crossorigin>
+<script src="/theme.js?v=4eb2eefb9f"></script>
+<script src="/app.js?v=194ccde3bc" defer></script>
+<script src="/mapa.js?v=a3b0473257" defer></script>
+</head>
+<body class="mapa-page">
+<a class="skip" href="#m-stage">Saltar al plano</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="/" aria-label="leyes-pe, inicio">
+      <span class="brand-mark" aria-hidden="true">§</span>
+      <span class="brand-name">leyes-pe</span>
+      <span class="brand-by">Crafter Research</span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="/#casos">Casos</a>
+      <a href="/mapa" aria-current="page">Mapa</a>
+      <a href="/#explorador">Buscador</a>
+      <a href="/#congreso">Congreso</a>
+      <a href="/#metodologia">Metodología</a>
+    </nav>
+    <div class="top-actions">
+      <button class="m-png" type="button" id="m-png" aria-label="Descargar PNG de 1200 por 675 píxeles"><span class="m-png-l">Descargar PNG (1200×675)</span><span class="m-png-s" aria-hidden="true">PNG</span></button>
+      <a class="icon-btn" href="https://github.com/crafter-research/leyes-pe" target="_blank" rel="noopener noreferrer" aria-label="Código y pruebas en GitHub">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>
+      </a>
+      <button class="theme-btn" type="button" id="theme-btn" aria-pressed="false" aria-label="Activar tema oscuro">
+        <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="m-app" id="mapa-app" data-src="/mapa.json?v=172d78899d" data-refs="/mapa-refs.json?v=d999319600" data-cards="/data.json?v=3ee7277f26">
+  <div class="m-bar">
+    <div class="wrap m-bar-in">
+      <div class="m-title">
+        <p class="kicker">Plano interactivo · SPIJ <span data-k="snapshot_short">10/12/2026</span></p>
+        <h1>El plano de la legislación peruana</h1>
+      </div>
+      <form class="m-filters" id="m-filters" role="search" aria-label="Filtrar el plano">
+        <div class="f-field">
+          <label class="field-k" for="m-rama">Rama del derecho</label>
+          <select id="m-rama"><option value="">Todas las ramas</option></select>
+        </div>
+        <div class="f-field">
+          <label class="field-k" for="m-tipo">Tipo de defecto</label>
+          <select id="m-tipo"><option value="">Todos los tipos</option></select>
+        </div>
+        <div class="f-field">
+          <label class="field-k" for="m-norma">Norma</label>
+          <select id="m-norma"><option value="">Saltar a norma…</option></select>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="m-main">
+    <section class="m-stage" id="m-stage" aria-label="Plano de normas y artículos" tabindex="-1">
+      <header class="m-stage-head" id="m-head">
+        <div class="m-head-l"><p class="m-k">Vista general</p><p class="m-meta"><span data-k="laws_total">85</span> normas · <span data-k="articles_total">10,980</span> artículos · <span data-k="published_total">97</span> hallazgos verificados</p></div>
+      </header>
+      <div class="m-canvas-wrap" id="m-wrap">
+        <canvas id="m-canvas" role="img" aria-label="El plano de la legislación peruana"></canvas>
+        <svg class="plano-pins" id="m-pins" aria-label="Casos verificados en el plano"></svg>
+        <div class="plano-tip" id="m-tip" aria-hidden="true" hidden></div>
+        <noscript><p class="plano-ns">El plano interactivo necesita JavaScript. Los datos están disponibles en <a href="/mapa.json">mapa.json</a> y <a href="/mapa-refs.json">mapa-refs.json</a>.</p></noscript>
+      </div>
+    </section>
+    <aside class="m-panel" id="m-panel" aria-label="Detalle del plano">
+      <button class="m-sheet-btn" id="m-sheet" type="button" aria-expanded="false" aria-controls="m-panel-body"><span class="m-sheet-l" id="m-sheet-l">Lectura del plano y casos</span></button>
+      <div class="m-panel-body" id="m-panel-body">
+        <div id="m-panel-overview">
+          <h2 class="m-h">Cómo leer el plano</h2>
+          <p class="m-read">Cada cuadro es un artículo del texto consolidado del SPIJ. Cada bloque reúne los artículos de una norma, en su orden, y los bloques se agrupan por rama del derecho.</p>
+          <p class="m-read">Los cuadros huecos están derogados y los bloques rayados son normas derogadas. Los puntos marcan hallazgos verificados; las curvas rojas, remisiones a artículos derogados o a cuadros punteados: artículos que no existen.</p>
+          <ul class="plano-legend">
+            <li><span class="sw sw--live" aria-hidden="true"></span><span>Vigente (<span data-k="articles_in_force">10,343</span>)</span></li>
+            <li><span class="sw sw--rep" aria-hidden="true"></span><span>Derogado (<span data-k="articles_repealed">637</span>)</span></li>
+            <li><span class="sw sw--mark" aria-hidden="true"></span><span>Hallazgo verificado (<span data-k="published_total">97</span>)</span></li>
+            <li><span class="sw sw--arc" aria-hidden="true"></span><span>Remisión rota</span></li>
+          </ul>
+          <h2 class="m-h">Casos verificados</h2>
+<!-- build:mapa-cases -->
+<ol class="m-cases"><li><a href="/mapa?caso=01" data-caso="01"><span class="s-n">01</span><span class="s-body"><span class="s-norma">Ley N.° 32069 · Art. 89</span><span class="s-title">Multas imposibles entre 8 y 10 UIT (12.5 UIT en MYPE)</span></span></a></li><li><a href="/mapa?caso=02" data-caso="02"><span class="s-n">02</span><span class="s-body"><span class="s-norma">Ley N.° 32069 · Arts. 93 y 100</span><span class="s-title">Prescripción remitida al art. 252 de un TUO derogado</span></span></a></li><li><a href="/mapa?caso=03" data-caso="03"><span class="s-n">03</span><span class="s-body"><span class="s-norma">Código Civil · Art. 549</span><span class="s-title">Tutela: remisión al art. 580, derogado en 2018</span></span></a></li><li><a href="/mapa?caso=04" data-caso="04"><span class="s-n">04</span><span class="s-body"><span class="s-norma">D.L. N.° 654 y D.L. N.° 635</span><span class="s-title">Remisiones a la numeración de la Constitución de 1979</span></span></a></li><li><a href="/mapa?caso=05" data-caso="05"><span class="s-n">05</span><span class="s-body"><span class="s-norma">Ley N.° 32069 · Art. 100.2</span><span class="s-title">Sanciones remitidas a una lista de infracciones</span></span></a></li><li><a href="/mapa?caso=06" data-caso="06"><span class="s-n">06</span><span class="s-body"><span class="s-norma">Ley N.° 31814 · Art. 3</span><span class="s-title">IA: definición circular y remisión a un TUO derogado</span></span></a></li></ol>
+<!-- /build:mapa-cases -->
+          <h2 class="m-h">Normas con más hallazgos</h2>
+          <ol class="m-top" id="m-top"></ol>
+          <p class="m-read m-src">Fuente: SPIJ (MINJUSDH), snapshot del <span data-k="snapshot_short">10/12/2026</span>. <span data-k="refs_live">2,802</span> remisiones vigentes confirmadas. Información técnica, no es asesoría legal.</p>
+        </div>
+        <div id="m-panel-law" hidden></div>
+      </div>
+    </aside>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

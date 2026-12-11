@@ -2,12 +2,14 @@
 """Build the public static site for leyes-pe.crafter.ing from the audited data.
 
 Inputs: catalog/pilot.json, data/{summary,findings,finding_theorems,deep_read,congreso_ci,
-axioms,mutation,manifest,lean_index}.json, data/parsed/*.json, lean/lean-toolchain,
+axioms,mutation,manifest,lean_index,refs}.json, data/parsed/*.json, lean/lean-toolchain,
 lean/PeLaw/Logic.lean and, when present, data/raw/*.json (used to detect segmentation gaps).
 
-Outputs: web/data.json, the generated blocks inside web/index.html (between
-<!-- build:NAME --> markers), every data-k number in web/index.html and the cache-busting
-stamps for styles.css, app.js, theme.js and data.json.
+Outputs: web/data.json, web/mapa.json (the plano: 85 laws, 10,980 articles, published findings,
+broken references and case pins), web/mapa-refs.json (every live reference as
+[srcLaw, srcArt, dstLaw, dstArt, kind] indices), the generated blocks inside web/index.html and
+web/mapa.html (between <!-- build:NAME --> markers), every data-k number in both pages and the
+cache-busting stamps for styles.css, app.js, theme.js, mapa.css, mapa.js and the JSON files.
 
     python3 py/build_web.py           build web/
     python3 py/build_web.py --check   exit 1 if web/ drifted from data/
@@ -178,6 +180,63 @@ ESTADOS = {
     "PRESENTADO": "Presentado",
     "EN AGENDA DEL PLENO DEL CONGRESO DE LA REPÚBLICA": "En agenda del Pleno",
 }
+
+MAPA_OUT = WEB / "mapa.json"
+MAPA_REFS = WEB / "mapa-refs.json"
+MAPA_HTML = WEB / "mapa.html"
+MAPA_PINNED = {"laws": 85, "articles": 10980, "inForce": 10343, "repealed": 637, "refsLive": 2802, "published": 97}
+RAMA_SHORT = {
+    "constitucional": "Constitucional",
+    "civil": "Civil",
+    "penal": "Penal",
+    "administrativo": "Administrativo",
+    "contratacion": "Contratación",
+    "tributario": "Tributario",
+    "laboral": "Laboral",
+    "empresarial": "Societario",
+    "consumidor": "Consumo",
+    "electoral": "Electoral",
+    "descentralizacion": "Regional y local",
+    "ambiental": "Ambiental",
+    "finanzas": "Finanzas",
+    "digital": "Datos e IA",
+    "social": "Social",
+}
+LAW_LBL = {
+    "CON-1993": "Constitución",
+    "DL-295": "Código Civil",
+    "RM-010-93-JUS": "CPC",
+    "DL-635": "Código Penal",
+    "DL-957": "NCPP",
+    "DL-654": "C. Ejecución Penal",
+    "DS-133-2013-EF": "Código Tributario",
+    "LEY-31307": "C. Proc. Constitucional",
+    "LEY-29571": "C. Consumidor",
+    "LEY-27337": "C. Niños y Adolescentes",
+    "LEY-32069": "Ley 32069",
+    "DS-009-2025-EF": "Reglamento 32069",
+    "LEY-30225": "Ley 30225",
+    "DS-082-2019-EF": "TUO 30225",
+    "DS-006-2026-JUS": "TUO LPAG 2026",
+    "DS-004-2019-JUS": "TUO LPAG 2019",
+    "LEY-26859": "Ley de Elecciones",
+    "LEY-26887": "Ley de Sociedades",
+    "LEY-26702": "Ley SBS",
+    "LEY-27287": "Títulos Valores",
+    "LEY-31814": "Ley de IA",
+}
+LAW_MAJOR = ["CON-1993", "DL-295", "RM-010-93-JUS", "DL-635", "DL-957", "LEY-32069", "DS-006-2026-JUS"]
+REF_KINDS = ["internal", "external_in_catalog", "relative_anterior", "relative_precedente", "relative_siguiente"]
+BROKEN_KINDS = ("missingArt", "repealedArt", "repealedLaw")
+CASE_PINS = {
+    "01": ("mark", "DR_32069_89_UNSAT"),
+    "02": ("ghost", "F_0af0932979"),
+    "03": ("mark", "F_6fe3ed81eb"),
+    "04": ("ghost", "F_5a367821fa"),
+    "05": ("mark", "DR_32069_100_2_REF"),
+    "06": ("mark", "DR_31814_3_CIRCULAR"),
+}
+GHOST_NOTE = {"04": "Const. 1979"}
 
 
 def load(path: Path):
@@ -1139,10 +1198,227 @@ def render_mutation(mutation: dict) -> str:
     return f'<ul class="mut-list">{rows}</ul>'
 
 
+CANON_INT = re.compile(r"0|[1-9]\d*")
+
+
+def encode_nums(nums: list[str]) -> str:
+    for n in nums:
+        if "," in n or "~" in n:
+            raise SystemExit(f"article number {n!r} cannot be range-encoded")
+    out: list[str] = []
+    i = 0
+    while i < len(nums):
+        j = i
+        if CANON_INT.fullmatch(nums[i]):
+            while j + 1 < len(nums) and CANON_INT.fullmatch(nums[j + 1]) and int(nums[j + 1]) == int(nums[j]) + 1:
+                j += 1
+        if j - i >= 2:
+            out.append(f"{nums[i]}~{nums[j]}")
+        else:
+            out.extend(nums[i:j + 1])
+        i = j + 1
+    return ",".join(out)
+
+
+def decode_nums(s: str) -> list[str]:
+    out: list[str] = []
+    for tok in s.split(",") if s else []:
+        if "~" in tok:
+            a, b = tok.split("~")
+            out.extend(str(k) for k in range(int(a), int(b) + 1))
+        else:
+            out.append(tok)
+    return out
+
+
+def short_quote(q: str, limit: int = 120) -> str:
+    q = ws(q)
+    if len(q) <= limit:
+        return q
+    cut = q[:limit].rsplit(" ", 1)[0].rstrip(",;:. ")
+    return cut + "…"
+
+
+def mapa_build(laws: dict[str, Law], entries: list[dict], cases: list[dict], summary: dict, refs: dict,
+               findings: list[dict], snap: str) -> tuple[str, str]:
+    order = sorted(
+        laws,
+        key=lambda lid: (list(RAMAS).index(laws[lid].rama), laws[lid].tier != "national", -len(laws[lid].articles), lid),
+    )
+    pos = {lid: i for i, lid in enumerate(order)}
+    published = [e for e in entries if e["status"] != "retenido"]
+    pub_ids = {e["id"] for e in published}
+    held_ids = {e["id"] for e in entries if e["status"] == "retenido"}
+    case_of = {e["id"]: e["case"] for e in entries if e["case"]}
+
+    def idx_of(law: Law, num: str | None) -> int:
+        nums = [a["num"] for a in law.articles]
+        return nums.index(num) if num in nums else 0
+
+    by_key: dict[tuple, list[dict]] = {}
+    for f in findings:
+        if f["kind"] in BROKEN_KINDS:
+            key = (f["kind"], f["src_law"], f["src_art"], f["dst_law"], f.get("dst_art") or "", ws(f["quote"]))
+            by_key.setdefault(key, []).append(f)
+    broken: list[dict] = []
+    src_idx_of: dict[str, int] = {}
+    matched: set[str] = set()
+    for fr in refs["failed_refs"]:
+        key = (fr["kind"], fr["src_law"], fr["src_art"], fr["dst_law"], fr.get("dst_art") or "", ws(fr["quote"]))
+        hits = by_key.get(key, [])
+        if len(hits) != 1:
+            raise SystemExit(f"failed_ref {key[:5]} matches {len(hits)} findings; expected exactly one")
+        fid = hits[0]["id"]
+        if fid in matched:
+            raise SystemExit(f"finding {fid} matched by two failed_refs")
+        matched.add(fid)
+        if fid in held_ids:
+            continue
+        if fid not in pub_ids:
+            raise SystemExit(f"failed_ref finding {fid} is neither published nor held")
+        src, dst = laws[fr["src_law"]], laws[fr["dst_law"]]
+        si = fr["src_art_idx"]
+        if src.articles[si]["num"] != fr["src_art"]:
+            raise SystemExit(f"{fid}: src_art_idx {si} is not art. {fr['src_art']} of {src.id}")
+        src_idx_of[fid] = si
+        dst_art = fr.get("dst_art") or None
+        di = fr.get("dst_art_idx")
+        if fr["kind"] == "repealedLaw":
+            to, di, label = "block", None, f"{dst.abbr}: {derogad(dst)}"
+            if dst.status == "inForce":
+                raise SystemExit(f"{fid}: repealedLaw target {dst.id} is in force")
+        elif di is not None:
+            if dst.articles[di]["num"] != dst_art or dst.articles[di]["status"] == "inForce":
+                raise SystemExit(f"{fid}: dst_art_idx {di} is not repealed art. {dst_art} of {dst.id}")
+            to, label = "cell", f"Art. {dst_art}: derogado"
+        else:
+            if dst_art in [a["num"] for a in dst.articles]:
+                raise SystemExit(f"{fid}: missing target art. {dst_art} exists in {dst.id}")
+            to = "ghost"
+            label = f"Art. {dst_art}: {GHOST_NOTE.get(case_of.get(fid) or '', 'no existe')}"
+        broken.append({
+            "fid": fid, "kind": fr["kind"], "type": TYPE_OF_KIND[fr["kind"]], "src": src.id, "srcIdx": si,
+            "srcArt": fr["src_art"], "dst": dst.id, "dstIdx": di, "dstArt": dst_art, "to": to, "label": label,
+            "case": case_of.get(fid),
+        })
+    want = {e["id"] for e in published if e["kind"] in BROKEN_KINDS}
+    if {b["fid"] for b in broken} != want:
+        raise SystemExit("published broken-reference findings and refs.json failed_refs disagree")
+    broken.sort(key=lambda b: (pos[b["src"]], b["srcIdx"], b["fid"]))
+
+    marks = []
+    for e in published:
+        law = laws[e["law"]]
+        idx = src_idx_of.get(e["id"], idx_of(law, e["art"]))
+        marks.append({
+            "id": e["id"], "law": law.id, "idx": idx, "art": e["art"], "type": e["type"], "rama": e["rama"],
+            "case": e["case"], "title": e["title"], "shortQuote": short_quote(e["quote"]), "dst": e["dst"],
+            "dstArt": e["dstArt"], "status": e["status"],
+        })
+    marks.sort(key=lambda m: (pos[m["law"]], m["idx"], m["id"]))
+    f_count = Counter(m["law"] for m in marks)
+
+    law_rows = []
+    for lid in order:
+        law = laws[lid]
+        nums = [a["num"] for a in law.articles]
+        enc = encode_nums(nums)
+        if decode_nums(enc) != nums:
+            raise SystemExit(f"{lid}: article number encoding does not round-trip")
+        rep_by = laws.get(law.repealed_by or "")
+        law_rows.append({
+            "id": lid, "abbr": law.abbr, "name": law.short if law.kind == "ORDENANZA" else law.title,
+            "lbl": LAW_LBL.get(lid, law.abbr.replace("N.° ", "")), "major": lid in LAW_MAJOR, "rama": law.rama,
+            "tier": law.tier, "status": law.status, "repBy": rep_by.abbr if rep_by else None, "spij": law.spij,
+            "url": law.url, "n": len(law.articles), "lastNum": law.last_num,
+            "rep": [i for i, a in enumerate(law.articles) if a["status"] != "inForce"], "f": f_count[lid], "nums": enc,
+        })
+
+    by_fid = {b["fid"]: b for b in broken}
+    by_mid = {m["id"]: m for m in marks}
+    case_rows = []
+    for c in cases:
+        at, ref = CASE_PINS[c["n"]]
+        if ref not in c["entries"]:
+            raise SystemExit(f"case {c['n']}: pin entry {ref} is not one of its entries")
+        if at == "ghost":
+            b = by_fid[ref]
+            if b["to"] != "ghost":
+                raise SystemExit(f"case {c['n']}: pin {ref} does not end on a ghost cell")
+            pin = {"at": "ghost", "law": b["dst"], "idx": None, "art": b["dstArt"], "label": b["label"]}
+        else:
+            m = by_mid[ref]
+            pin = {"at": "cell", "law": m["law"], "idx": m["idx"], "art": m["art"], "label": None}
+        case_rows.append({
+            "n": c["n"], "title": c["title"], "sumario": c["sumario"], "norma": SUM_NORMA[c["n"]], "type": c["type"],
+            "law": c["cite_law"], "entries": [e for e in c["entries"] if e in pub_ids], "pin": pin,
+        })
+
+    live = refs["resolved_live"]
+    stats = {
+        "laws": len(law_rows),
+        "articles": sum(l["n"] for l in law_rows),
+        "inForce": sum(l["n"] - len(l["rep"]) for l in law_rows),
+        "repealed": sum(len(l["rep"]) for l in law_rows),
+        "refsLive": refs["resolved_live_count"],
+        "published": len(marks),
+        "cases": len(case_rows),
+        "broken": len(broken),
+    }
+    for key, pinned in MAPA_PINNED.items():
+        if stats[key] != pinned:
+            raise SystemExit(f"mapa.json: {key} = {stats[key]}, expected {pinned} for this snapshot")
+    if stats["articles"] != summary["articles_total"] or stats["repealed"] != summary["articles_repealed"]:
+        raise SystemExit("mapa.json: article totals disagree with data/summary.json")
+    if stats["refsLive"] != len(live) or stats["refsLive"] != summary["refs_proved_live"]:
+        raise SystemExit("refs.json: resolved_live_count disagrees with its list or with data/summary.json")
+    if stats["published"] != len(published):
+        raise SystemExit("mapa.json: marks do not cover every published finding")
+
+    rows = []
+    for r in live:
+        si, di = r.get("src_art_idx"), r.get("dst_art_idx")
+        src, dst = laws[r["src_law"]], laws[r["dst_law"]]
+        if si is None or di is None or not (0 <= si < len(src.articles)) or not (0 <= di < len(dst.articles)):
+            raise SystemExit(f"refs.json: live ref {r['src_law']} {r['src_art']} has an invalid article index")
+        if src.articles[si]["num"] != r["src_art"]:
+            raise SystemExit(f"refs.json: src_art_idx {si} is not art. {r['src_art']} of {src.id}")
+        rows.append([pos[src.id], si, pos[dst.id], di, REF_KINDS.index(r["kind"])])
+    rows.sort()
+
+    payload = {
+        "v": 1,
+        "site": SITE,
+        "snapshot": snap,
+        "stats": stats,
+        "ramas": [{"key": k, "label": v, "short": RAMA_SHORT[k]} for k, v in RAMAS.items()
+                  if any(l["rama"] == k for l in law_rows)],
+        "types": [{"key": k, "label": v, "tone": "amber" if CHIP[k] != "alert" else "alert"} for k, v in TYPES.items()],
+        "refKinds": REF_KINDS,
+        "laws": law_rows,
+        "marks": marks,
+        "broken": broken,
+        "cases": case_rows,
+    }
+    mapa_str = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+    refs_str = json.dumps(rows, separators=(",", ":")) + "\n"
+    return mapa_str, refs_str
+
+
+def render_mapa_cases(cases: list[dict]) -> str:
+    rows = "".join(
+        f'<li><a href="/mapa?caso={c["n"]}" data-caso="{c["n"]}"><span class="s-n">{c["n"]}</span><span class="s-body">'
+        f'<span class="s-norma">{esc(SUM_NORMA[c["n"]])}</span><span class="s-title">{esc(c["sumario"])}</span>'
+        f"</span></a></li>"
+        for c in cases
+    )
+    return f'<ol class="m-cases">{rows}</ol>'
+
+
 def inject(doc: str, name: str, content: str) -> str:
     pat = re.compile(rf"(<!-- build:{re.escape(name)} -->)(.*?)(<!-- /build:{re.escape(name)} -->)", re.S)
     if not pat.search(doc):
-        raise SystemExit(f"web/index.html is missing the build:{name} markers")
+        raise SystemExit(f"a web/ page is missing the build:{name} markers")
     return pat.sub(lambda m: m.group(1) + "\n" + content + "\n" + m.group(3), doc, count=1)
 
 
@@ -1171,6 +1447,7 @@ def build() -> tuple[str, str, dict]:
     axioms = load(DATA / "axioms.json")
     mutation = load(DATA / "mutation.json")
     lean_index = load(DATA / "lean_index.json")
+    refs = load(DATA / "refs.json")
     logic_src = (ROOT / "lean" / "PeLaw" / "Logic.lean").read_text(encoding="utf-8")
     toolchain = (ROOT / "lean" / "lean-toolchain").read_text(encoding="utf-8").strip()
 
@@ -1335,16 +1612,27 @@ def build() -> tuple[str, str, dict]:
     ):
         doc = inject(doc, name, content)
     doc = fill_numbers(doc, K)
+    mapa_str, refs_str = mapa_build(laws, entries, cases, summary, refs, findings, snap)
+    if json.loads(mapa_str)["stats"]["published"] != deep_read["count"] + auto_pub:
+        raise SystemExit("mapa.json: marks disagree with published_total")
+    mapa_doc = inject(MAPA_HTML.read_text(encoding="utf-8"), "mapa-cases", render_mapa_cases(cases))
+    mapa_doc = fill_numbers(mapa_doc, K)
     stamps = {
         "styles.css": digest((WEB / "styles.css").read_bytes()),
         "app.js": digest((WEB / "app.js").read_bytes()),
         "theme.js": digest((WEB / "theme.js").read_bytes()),
+        "mapa.css": digest((WEB / "mapa.css").read_bytes()),
+        "mapa.js": digest((WEB / "mapa.js").read_bytes()),
         "data.json": digest(data_str),
+        "mapa.json": digest(mapa_str),
+        "mapa-refs.json": digest(refs_str),
     }
     doc = stamp(doc, stamps)
+    mapa_doc = stamp(mapa_doc, stamps)
     nf = stamp(NOT_FOUND.read_text(encoding="utf-8"), stamps)
     info = {"entries": len(entries), "holds": Counter(h["rule"] for h in holds.values()), "published": auto_pub,
-            "bills": len(bills), "bill_alerts": bill_alerts, "not_found": nf}
+            "bills": len(bills), "bill_alerts": bill_alerts, "not_found": nf, "mapa": mapa_str,
+            "mapa_refs": refs_str, "mapa_html": mapa_doc}
     return data_str, doc, info
 
 
@@ -1356,7 +1644,7 @@ def stamp(doc: str, stamps: dict[str, str]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--check", action="store_true", help="exit 1 if web/data.json or web/index.html drifted")
+    ap.add_argument("--check", action="store_true", help="exit 1 if any generated file in web/ drifted")
     args = ap.parse_args()
     data_str, doc, info = build()
     if args.check:
@@ -1367,6 +1655,9 @@ def main() -> int:
             drift.append("web/index.html")
         if NOT_FOUND.read_text(encoding="utf-8") != info["not_found"]:
             drift.append("web/404.html")
+        for path, want in ((MAPA_OUT, info["mapa"]), (MAPA_REFS, info["mapa_refs"]), (MAPA_HTML, info["mapa_html"])):
+            if not path.exists() or path.read_text(encoding="utf-8") != want:
+                drift.append(f"web/{path.name}")
         if drift:
             print("drift: " + ", ".join(drift) + " (run python3 py/build_web.py)", file=sys.stderr)
             return 1
@@ -1375,9 +1666,16 @@ def main() -> int:
     OUT.write_text(data_str, encoding="utf-8")
     INDEX.write_text(doc, encoding="utf-8")
     NOT_FOUND.write_text(info["not_found"], encoding="utf-8")
+    MAPA_OUT.write_text(info["mapa"], encoding="utf-8")
+    MAPA_REFS.write_text(info["mapa_refs"], encoding="utf-8")
+    MAPA_HTML.write_text(info["mapa_html"], encoding="utf-8")
     holds = ", ".join(f"{k} {v}" for k, v in sorted(info["holds"].items()))
     print(f"web/data.json: {info['entries']} entries ({info['published']} automatic published; held: {holds})")
     print(f"web/index.html: blocks injected, {info['bills']} bills, {info['bill_alerts']} substantive bill alerts")
+    ms = json.loads(info["mapa"])["stats"]
+    print(f"web/mapa.json: {ms['laws']} laws, {ms['articles']} articles, {ms['published']} marks, {ms['broken']} broken refs"
+          f" ({len(info['mapa']) / 1000:.1f} KB); web/mapa-refs.json: {ms['refsLive']} live refs"
+          f" ({len(info['mapa_refs']) / 1000:.1f} KB)")
     return 0
 
 

@@ -23,9 +23,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=4baeab0e79">
+<link rel="stylesheet" href="styles.css?v=46abf540c2">
+<link rel="stylesheet" href="mapa.css?v=2f5bb3a315">
+<link rel="preload" href="mapa.json?v=172d78899d" as="fetch" crossorigin>
 <script src="theme.js?v=4eb2eefb9f"></script>
 <script src="app.js?v=194ccde3bc" defer></script>
+<script src="mapa.js?v=a3b0473257" defer></script>
 </head>
 <body>
 <a class="skip" href="#casos">Saltar al contenido</a>
@@ -39,6 +42,7 @@
     </a>
     <nav class="nav" aria-label="Secciones">
       <a href="#casos">Casos</a>
+      <a href="/mapa">Mapa</a>
       <a href="#explorador">Buscador</a>
       <a href="#congreso">Congreso</a>
       <a href="#metodologia">Metodología</a>
@@ -67,18 +71,41 @@
         <div class="mast-main">
           <p class="kicker">Auditoría normativa verificable</p>
           <h1 id="h1">Errores verificados en la legislación peruana vigente.</h1>
-          <p class="dek">Remisiones a artículos que ya no existen, normas derogadas que se siguen citando, entidades que cambiaron de nombre y reglas que se contradicen entre sí. Cada hallazgo trae la cita literal del texto consolidado oficial del SPIJ, el enlace a la fuente y una prueba reproducible.</p>
+          <p class="dek">Remisiones a artículos que ya no existen, normas derogadas que se siguen citando, entidades que cambiaron de nombre y reglas que se contradicen. Cada hallazgo trae la cita literal del SPIJ, el enlace a la fuente y una prueba reproducible.</p>
           <div class="cta">
             <a class="btn btn--ink" href="#casos">Ver los casos críticos</a>
             <a class="btn btn--line" href="#explorador">Buscar por norma o tema</a>
           </div>
         </div>
-        <aside class="sumario" aria-labelledby="sumario-t">
-          <p class="sumario-k" id="sumario-t">Sumario <span class="sumario-c"><span data-k="cases_total">6</span> casos verificados</span></p>
+        <div class="mast-fig">
+          <figure class="plano plano--hero" id="plano" aria-labelledby="plano-t" data-src="mapa.json?v=172d78899d">
+            <div class="plano-head">
+              <p class="plano-k" id="plano-t"><span class="sr-only">El plano de la legislación peruana: </span>Plano de <span data-k="laws_total">85</span> normas · <span data-k="articles_total">10,980</span> artículos</p>
+              <a class="plano-open" href="/mapa">Abrir pantalla completa <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="plano-stage">
+              <canvas class="plano-canvas" role="img" aria-label="El plano de la legislación peruana"></canvas>
+              <svg class="plano-pins" aria-label="Casos verificados en el plano"></svg>
+              <div class="plano-tip" aria-hidden="true" hidden></div>
+              <noscript><p class="plano-ns">El plano interactivo necesita JavaScript. <a href="/mapa">Abrir el mapa</a> o consultar <a href="mapa.json">mapa.json</a>.</p></noscript>
+            </div>
+            <figcaption class="plano-foot">
+              <ul class="plano-legend">
+                <li><span class="sw sw--live" aria-hidden="true"></span><span>Vigente (<span data-k="articles_in_force">10,343</span>)</span></li>
+                <li><span class="sw sw--rep" aria-hidden="true"></span><span>Derogado (<span data-k="articles_repealed">637</span>)</span></li>
+                <li><span class="sw sw--mark" aria-hidden="true"></span><span>Hallazgo verificado (<span data-k="published_total">97</span>)</span></li>
+                <li><span class="sw sw--arc" aria-hidden="true"></span><span>Remisión rota</span></li>
+              </ul>
+              <p class="plano-src">SPIJ <span data-k="snapshot_short">10/12/2026</span> · leyes-pe.crafter.ing</p>
+            </figcaption>
+          </figure>
+          <nav class="plano-index" aria-labelledby="sumario-t">
+            <p class="sumario-k" id="sumario-t">Sumario <span class="sumario-c"><span data-k="cases_total">6</span> casos verificados</span></p>
           <!-- build:sumario -->
 <ol class="sumario-list"><li><a href="#caso-01"><span class="s-n">01</span><span class="s-body"><span class="s-norma">Ley N.° 32069 · Art. 89</span><span class="s-title">Multas imposibles entre 8 y 10 UIT (12.5 UIT en MYPE)</span></span></a></li><li><a href="#caso-02"><span class="s-n">02</span><span class="s-body"><span class="s-norma">Ley N.° 32069 · Arts. 93 y 100</span><span class="s-title">Prescripción remitida al art. 252 de un TUO derogado</span></span></a></li><li><a href="#caso-03"><span class="s-n">03</span><span class="s-body"><span class="s-norma">Código Civil · Art. 549</span><span class="s-title">Tutela: remisión al art. 580, derogado en 2018</span></span></a></li><li><a href="#caso-04"><span class="s-n">04</span><span class="s-body"><span class="s-norma">D.L. N.° 654 y D.L. N.° 635</span><span class="s-title">Remisiones a la numeración de la Constitución de 1979</span></span></a></li><li><a href="#caso-05"><span class="s-n">05</span><span class="s-body"><span class="s-norma">Ley N.° 32069 · Art. 100.2</span><span class="s-title">Sanciones remitidas a una lista de infracciones</span></span></a></li><li><a href="#caso-06"><span class="s-n">06</span><span class="s-body"><span class="s-norma">Ley N.° 31814 · Art. 3</span><span class="s-title">IA: definición circular y remisión a un TUO derogado</span></span></a></li></ol>
 <!-- /build:sumario -->
-        </aside>
+          </nav>
+        </div>
       </div>
       <dl class="kpis">
         <div class="kpi"><dt>Normas auditadas</dt><dd><span class="kpi-v" data-k="laws_total">85</span><span class="kpi-s"><span data-k="laws_national">60</span> nacionales y <span data-k="laws_regional">25</span> ordenanzas regionales</span></dd></div>

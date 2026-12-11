@@ -261,6 +261,7 @@ def extract_all() -> dict:
                             {
                                 "src_law": lid,
                                 "src_art": art["num"],
+                                "src_art_idx": a_idx,
                                 "dst_law": dst_id,
                                 "dst_art_idx": dst_idx,
                                 "dst_art_num": raw_num,
@@ -318,6 +319,7 @@ def extract_all() -> dict:
                                 {
                                     "src_law": lid,
                                     "src_art": art["num"],
+                                    "src_art_idx": a_idx,
                                     "dst_law": lid,
                                     "dst_art_idx": target_idx,
                                     "dst_art_num": target_art["num"],
