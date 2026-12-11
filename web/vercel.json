@@ -2,6 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "leyes-pe.vercel.app" }],
+      "destination": "https://leyes-pe.crafter.ing/:path*",
+      "statusCode": 308
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -17,6 +25,20 @@
       ]
     },
     {
+      "source": "/(llms\\.txt|llms-full\\.txt)",
+      "headers": [
+        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/sitemap\\.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
       "source": "/(styles\\.css|app\\.js|theme\\.js|mapa\\.css|mapa\\.js)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
@@ -25,7 +47,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }]
     },
     {
-      "source": "/(favicon\\.svg|og\\.png|og\\.svg)",
+      "source": "/(favicon\\.svg|favicon\\.ico|icon\\.png|apple-touch-icon\\.png|og\\.png|og-mapa\\.png|og\\.svg)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
     }
   ]

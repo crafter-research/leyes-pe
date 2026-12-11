@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "leyes-pe: Formal verification of Peruvian legislation in Lean 4"
+message: "If you use this software, dataset, or formal proofs in your work, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Quispe"
+    given-names: "Railly Hugo"
+    alias: "Railly Hugo"
+    affiliation: "Crafter Research, Crafter Station (Lima, Peru)"
+    website: "https://www.railly.dev"
+repository-code: "https://github.com/crafter-research/leyes-pe"
+url: "https://leyes-pe.crafter.ing"
+abstract: >-
+  Reproducible formal verification of consolidated Peruvian statutes from MINJUSDH SPIJ
+  in Lean 4 (decide +kernel and omega, zero native_decide, zero sorry) alongside live
+  bill linting against the Congress of Peru SPLey v3.5.0 API.
+keywords:
+  - lean4
+  - formal-verification
+  - peru
+  - statutory-law
+  - spij
+  - legal-informatics
+  - civic-tech
+license: MIT
+date-released: "2026-12-10"

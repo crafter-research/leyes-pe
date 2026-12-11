@@ -17,8 +17,8 @@ Verificación formal de legislación peruana en Lean 4 sobre MINJUSDH SPIJ y mon
 
 Auditoría normativa reproducible de [Crafter Research](https://crafter.ing) (Lima). Modela textos consolidados oficiales del SPIJ como estructuras verificables en el kernel de Lean 4 (`decide +kernel` + `omega`, cero `native_decide`, cero `sorry`), cruza referencias vigentes y derogadas, y escanea en vivo proyectos de ley del Congreso vía SPLey v3.5.0.
 
-- **Observatorio público**: [leyes-pe.crafter.ing](https://leyes-pe.crafter.ing) (diseñado para abogados, asesores parlamentarios y ciudadanos, con calculadora interactiva del Art. 89 y botón "Copiar cita jurídica")
-- **Preregistro**: [`PREREG.md`](PREREG.md)
+- **Observatorio público**: [leyes-pe.crafter.ing](https://leyes-pe.crafter.ing) ([plano de 10,980 artículos](https://leyes-pe.crafter.ing/mapa), [llms.txt](https://leyes-pe.crafter.ing/llms.txt))
+- **Preregistro y citación**: [`PREREG.md`](PREREG.md) · [`CITATION.cff`](CITATION.cff)
 - **Snapshot oficial**: [`data/manifest.json`](data/manifest.json) (85 normas de MINJUSDH SPIJ con SHA-256, corte 2026-12-10)
 - **Aviso legal**: los teoremas certifican hechos estructurales, aritméticos y textuales sobre el snapshot oficial; no constituyen dictamen ni asesoría legal
 

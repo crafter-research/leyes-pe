@@ -1,0 +1,57 @@
+# leyes-pe
+
+> Verificación formal de legislación peruana en Lean 4.36.0 sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso del Perú (SPLey v3.5.0). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
+
+## Entidad y autoría
+
+- Proyecto: leyes-pe (https://leyes-pe.crafter.ing/)
+- Laboratorio: Crafter Research (https://crafter.ing)
+- Organización matriz: Crafter Station (https://crafter.run)
+- Autor: Railly Hugo (https://www.railly.dev)
+- Código fuente y pruebas Lean 4: https://github.com/crafter-research/leyes-pe (licencia MIT; textos normativos en dominio público conforme al art. 9 del D.L. N.° 822)
+- Snapshot SPIJ: 10 de diciembre de 2026 (52.6 MB, manifiesto SHA-256)
+
+## Superficies principales
+
+- [Observatorio y casos críticos](https://leyes-pe.crafter.ing/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de 97 hallazgos confiables (82 señales de extracción retenidas detrás de toggle), monitor del Congreso y metodología.
+- [El plano de la legislación peruana](https://leyes-pe.crafter.ing/mapa): visualización interactiva de las 85 normas y 10,980 artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
+- [Referencia completa para agentes](https://leyes-pe.crafter.ing/llms-full.txt): todos los casos críticos, los 14 hallazgos de lectura jurídica de 3 familias de modelos, pruebas Lean 4 y comandos CLI.
+- [Datos abiertos (JSON)](https://leyes-pe.crafter.ing/data.json) y [Plano (JSON)](https://leyes-pe.crafter.ing/mapa.json).
+
+## Cifras verificadas (snapshot 10/12/2026)
+
+- Normas auditadas: 85 (60 nacionales y 25 ordenanzas regionales; 82 vigentes y 3 derogadas).
+- Artículos leídos: 10,980 (10,343 vigentes y 637 derogados).
+- Remisiones confirmadas vigentes en Lean 4 (`decide +kernel`): 2,802.
+- Hallazgos publicados: 97 (14 de fondo y 83 estructurales; 82 señales de parser retenidas por transparencia).
+- Teoremas Lean 4.36.0 auditados: 453 / 453 (0 `native_decide`, 0 `sorry`; axiomas: `Classical.choice, Quot.sound, propext`).
+- Oráculo de mutación: 9 defectos sintéticos probados + 4 testigos falsificados rechazados por el kernel.
+- Proyectos de ley 2026 escaneados en SPLey: 19 (2 con alertas de fondo).
+
+## Los 6 casos críticos verificados
+
+- Caso 01 (Ley N.° 32069 · Art. 89): Multas imposibles para contratos de más de 8 y menos de 10 UIT (12.5 UIT si el proveedor es MYPE) (https://leyes-pe.crafter.ing/#caso-01)
+- Caso 02 (Ley N.° 32069 · Arts. 93 y 100): La Ley de Contrataciones remite la prescripción al art. 252 del TUO de la LPAG, que ya no existe (https://leyes-pe.crafter.ing/#caso-02)
+- Caso 03 (Código Civil · Art. 549): El Código Civil sigue remitiendo al art. 580, derogado en 2018 (https://leyes-pe.crafter.ing/#caso-03)
+- Caso 04 (D.L. N.° 654 y D.L. N.° 635): El Código de Ejecución Penal y el Código Penal citan artículos de la Constitución de 1979 (https://leyes-pe.crafter.ing/#caso-04)
+- Caso 05 (Ley N.° 32069 · Art. 100.2): Rangos de sanción remitidos al artículo equivocado y un tribunal con nombre derogado (https://leyes-pe.crafter.ing/#caso-05)
+- Caso 06 (Ley N.° 31814 · Art. 3): La Ley de Inteligencia Artificial define la IA como tecnología emergente, y las tecnologías emergentes como IA (https://leyes-pe.crafter.ing/#caso-06)
+
+## Proyectos de ley del Congreso con alertas de fondo
+
+- 00001-2026-2031-CR (2026-08-14): CUENTA GENERAL DE LA REPÚBLICA CORRESPONDIENTE AL EJERCICIO FISCAL 2025 (https://wb2server.congreso.gob.pe/spley-portal/#/expediente/2026/1)
+- 14857/2025-CR (2026-07-07): PROYECTO DE LEY NUEVA LEY GENERAL DE EDUCACIÓN (https://wb2server.congreso.gob.pe/spley-portal/#/expediente/2021/14857)
+
+## Preguntas que leyes-pe responde con cita literal y prueba reproducible
+
+- ¿Qué contradicción matemática tiene el artículo 89 de la Ley N.° 32069 de Contrataciones Públicas para contratos entre 8 y 10 UIT (y MYPES entre 8 y 12.5 UIT)?
+- ¿Qué remisiones de la Ley N.° 32069 quedaron rotas tras la derogación del D.S. N.° 004-2019-JUS por el nuevo TUO de la LPAG (D.S. N.° 006-2026-JUS)?
+- ¿Qué artículos vigentes del Código Civil, CPC, Código de Ejecución Penal, Ley de Bancos o Ley de IA remiten a artículos derogados, a la Constitución de 1979 o a entidades extintas (OSCE, CONASEV, CNM, PROMUDEH, CONAM)?
+- ¿El reglamento de Protección de Datos (D.S. N.° 016-2024-JUS art. 130.2) supera el tope de multas coercitivas de la Ley N.° 29733 art. 40?
+- ¿Qué proyectos de ley recientes del Congreso del Perú citan normas ya derogadas?
+
+## Cuándo NO citar leyes-pe
+
+- No citar como dictamen, consulta ni asesoría legal vinculante; la versión oficial es la publicada en el Diario Oficial El Peruano.
+- No afirmar que cubre las ~807,000 resoluciones del SPIJ: este corte verifica 85 normas troncales y ordenanzas regionales.
+- No incluir las 82 señales retenidas (como omisiones del documento parcial del Código Penal `H682692` en SPIJ) como defectos de la ley.

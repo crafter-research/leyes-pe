@@ -184,6 +184,10 @@ ESTADOS = {
 MAPA_OUT = WEB / "mapa.json"
 MAPA_REFS = WEB / "mapa-refs.json"
 MAPA_HTML = WEB / "mapa.html"
+SITEMAP_OUT = WEB / "sitemap.xml"
+LLMS_OUT = WEB / "llms.txt"
+LLMS_FULL_OUT = WEB / "llms-full.txt"
+REPO_URL = "https://github.com/crafter-research/leyes-pe"
 MAPA_PINNED = {"laws": 85, "articles": 10980, "inForce": 10343, "repealed": 637, "refsLive": 2802, "published": 97}
 RAMA_SHORT = {
     "constitucional": "Constitucional",
@@ -1415,6 +1419,338 @@ def render_mapa_cases(cases: list[dict]) -> str:
     return f'<ol class="m-cases">{rows}</ol>'
 
 
+def _ld_script(graph: list[dict]) -> str:
+    raw = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))
+    return f'<script type="application/ld+json">{raw.replace("</", "<\\/")}</script>'
+
+
+def _base_entities() -> list[dict]:
+    return [
+        {
+            "@type": "Organization",
+            "@id": "https://crafter.run/#organization",
+            "name": "Crafter Station",
+            "url": "https://crafter.run",
+        },
+        {
+            "@type": "ResearchOrganization",
+            "@id": "https://crafter.ing/#organization",
+            "name": "Crafter Research",
+            "url": "https://crafter.ing",
+            "parentOrganization": {"@id": "https://crafter.run/#organization"},
+        },
+        {
+            "@type": "Person",
+            "@id": "https://www.railly.dev/#person",
+            "name": "Railly Hugo",
+            "url": "https://www.railly.dev",
+        },
+        {
+            "@type": "WebSite",
+            "@id": f"{SITE}/#website",
+            "name": "leyes-pe",
+            "alternateName": "leyes-pe.crafter.ing",
+            "url": SITE,
+            "inLanguage": "es-PE",
+            "creator": {"@id": "https://www.railly.dev/#person"},
+            "publisher": {"@id": "https://crafter.ing/#organization"},
+        },
+    ]
+
+
+def _dataset_node(K: dict, snap_iso: str) -> dict:
+    return {
+        "@type": "Dataset",
+        "@id": f"{SITE}/#dataset",
+        "name": "leyes-pe: snapshot normativo del SPIJ y hallazgos verificados en Lean 4",
+        "description": (
+            f"Corpus auditado de {K['laws_total']} normas peruanas del SPIJ ({K['articles_total']} artículos, "
+            f"{K['refs_live']} remisiones confirmadas y {K['published_total']} hallazgos publicados) "
+            f"con manifiesto SHA-256 y {K['theorems']} teoremas verificados en Lean {K['lean_version']}."
+        ),
+        "url": f"{SITE}/",
+        "inLanguage": "es-PE",
+        "dateModified": snap_iso,
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": True,
+        "creator": {"@id": "https://www.railly.dev/#person"},
+        "publisher": {"@id": "https://crafter.ing/#organization"},
+        "isBasedOn": "https://spij.minjus.gob.pe",
+        "distribution": [
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{SITE}/data.json",
+                "name": "Hallazgos publicados y monitor del Congreso (JSON)",
+            },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{SITE}/mapa.json",
+                "name": "Plano estructural de 85 normas y 10,980 artículos (JSON)",
+            },
+        ],
+    }
+
+
+def render_jsonld_home(K: dict, snap_iso: str) -> str:
+    faqs = [
+        (
+            "¿Qué es leyes-pe y quién lo desarrolla?",
+            f"leyes-pe es un observatorio abierto de verificación formal de legislación peruana en Lean {K['lean_version']}, "
+            f"desarrollado por Railly Hugo en Crafter Research (Crafter Station, Lima). Audita {K['laws_total']} normas "
+            f"oficiales del SPIJ ({K['articles_total']} artículos) y proyectos de ley del Congreso vía SPLey, "
+            f"publicando {K['published_total']} hallazgos con cita literal y enlace a la fuente.",
+        ),
+        (
+            "¿Qué contradicción tiene el artículo 89 de la Ley N.° 32069 de Contrataciones Públicas?",
+            "El numeral 89.2 exige simultáneamente que la multa no supere el 10 % del contrato y nunca sea inferior a 1 UIT. "
+            "Para contratos entre más de 8 UIT y menos de 10 UIT (fuera de contratos menores del art. 34.1), el tope del 10 % "
+            "es menor que 1 UIT, por lo que no existe monto que cumpla la norma. En MYPES (tope de 8 % en el art. 89.3), "
+            "el tramo imposible abarca de 8 a 12.5 UIT. El hecho está demostrado formalmente en Lean 4 (PeLaw.Logic).",
+        ),
+        (
+            "¿Por qué se rompieron las remisiones al artículo 252 del TUO de la Ley N.° 27444?",
+            "El Decreto Supremo N.° 006-2026-JUS (publicado en abril de 2026) derogó el D.S. N.° 004-2019-JUS y aprobó un nuevo "
+            "TUO de la LPAG cuya numeración termina en el artículo 244 (reubicando la prescripción en el art. 233). "
+            "Sin embargo, los artículos 93 y 100 de la Ley N.° 32069 siguen remitiendo al artículo 252 y al decreto derogado.",
+        ),
+        (
+            "¿Cómo verifica leyes-pe los errores legislativos con Lean 4?",
+            f"Cada norma del SPIJ se descarga con huella SHA-256 y se compila a estructuras Lean {K['lean_version']}. "
+            f"El kernel verifica {K['theorems']} teoremas ({K['refs_live']} remisiones vigentes, hallazgos estructurales "
+            "y pruebas aritméticas con omega) con cero native_decide y cero sorry, más pruebas de mutación sintética.",
+        ),
+        (
+            "¿leyes-pe analiza los proyectos de ley nuevos del Congreso del Perú?",
+            f"Sí. El monitor conecta con el portal oficial SPLey v3.5.0 del Congreso y ha escaneado {K['bills_scanned']} "
+            f"proyectos de ley 2026, detectando citas a normas derogadas (como la Ley N.° 30225) y entidades extintas "
+            "(como CONASEV) en proyectos presentados antes de su votación.",
+        ),
+        (
+            "¿Los resultados de leyes-pe constituyen asesoría o dictamen legal?",
+            "No. Los teoremas y fichas certifican hechos textuales, estructurales y aritméticos sobre el snapshot del SPIJ "
+            "indicado. La versión con valor oficial es la publicada en el Diario Oficial El Peruano y cada caso requiere "
+            "revisión jurídica profesional.",
+        ),
+    ]
+    graph = _base_entities() + [
+        {
+            "@type": "SoftwareSourceCode",
+            "@id": f"{SITE}/#software",
+            "name": "leyes-pe",
+            "alternateName": "crafter-research/leyes-pe",
+            "url": f"{SITE}/",
+            "codeRepository": REPO_URL,
+            "programmingLanguage": ["Lean 4", "Python", "JavaScript"],
+            "license": "https://opensource.org/licenses/MIT",
+            "disambiguatingDescription": (
+                "Proyecto abierto de verificación formal de leyes peruanas del SPIJ en Lean 4 "
+                "y monitor de proyectos de ley del Congreso, creado por Crafter Research en Lima, Perú."
+            ),
+            "author": {"@id": "https://www.railly.dev/#person"},
+            "publisher": {"@id": "https://crafter.ing/#organization"},
+        },
+        {
+            "@type": "ScholarlyArticle",
+            "@id": f"{SITE}/#article",
+            "headline": "Errores verificados en la legislación peruana vigente",
+            "description": (
+                f"Auditoría formal en Lean {K['lean_version']} de {K['laws_total']} normas peruanas del SPIJ "
+                f"({K['articles_total']} artículos) y {K['bills_scanned']} proyectos de ley del Congreso: "
+                f"{K['published_total']} hallazgos verificados con cita literal."
+            ),
+            "url": f"{SITE}/",
+            "image": f"{SITE}/og.png",
+            "inLanguage": "es-PE",
+            "datePublished": "2026-12-10",
+            "dateModified": snap_iso,
+            "author": {"@id": "https://www.railly.dev/#person"},
+            "publisher": {"@id": "https://crafter.ing/#organization"},
+            "isPartOf": {"@id": f"{SITE}/#website"},
+            "isBasedOn": [
+                "https://spij.minjus.gob.pe",
+                "https://wb2server.congreso.gob.pe/spley-portal/",
+            ],
+            "about": [
+                {"@type": "Thing", "name": "Legislación del Perú", "sameAs": "https://www.wikidata.org/wiki/Q419"},
+                {"@type": "Thing", "name": "Verificación formal", "sameAs": "https://www.wikidata.org/wiki/Q173326"},
+                {"@type": "SoftwareApplication", "name": "Lean 4", "sameAs": "https://www.wikidata.org/wiki/Q56317752"},
+            ],
+        },
+        _dataset_node(K, snap_iso),
+        {
+            "@type": "FAQPage",
+            "@id": f"{SITE}/#faq",
+            "inLanguage": "es-PE",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": a},
+                }
+                for q, a in faqs
+            ],
+        },
+    ]
+    return _ld_script(graph)
+
+
+def render_jsonld_mapa(K: dict, snap_iso: str) -> str:
+    graph = _base_entities() + [
+        _dataset_node(K, snap_iso),
+        {
+            "@type": "WebPage",
+            "@id": f"{SITE}/mapa#webpage",
+            "name": "El plano de la legislación peruana",
+            "description": (
+                f"Plano interactivo de {K['laws_total']} normas peruanas y {K['articles_total']} artículos del SPIJ: "
+                f"vigentes, derogados, {K['published_total']} hallazgos verificados y remisiones rotas."
+            ),
+            "url": f"{SITE}/mapa",
+            "inLanguage": "es-PE",
+            "dateModified": snap_iso,
+            "primaryImageOfPage": f"{SITE}/og-mapa.png",
+            "isPartOf": {"@id": f"{SITE}/#website"},
+            "about": {"@id": f"{SITE}/#dataset"},
+            "author": {"@id": "https://www.railly.dev/#person"},
+            "publisher": {"@id": "https://crafter.ing/#organization"},
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": f"{SITE}/mapa#breadcrumb",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "leyes-pe", "item": f"{SITE}/"},
+                {"@type": "ListItem", "position": 2, "name": "El plano de la legislación peruana", "item": f"{SITE}/mapa"},
+            ],
+        },
+    ]
+    return _ld_script(graph)
+
+
+def render_sitemap(snap_iso: str, congreso_iso: str) -> str:
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url>\n"
+        f"    <loc>{SITE}/</loc>\n"
+        f"    <lastmod>{snap_iso}</lastmod>\n"
+        "    <changefreq>weekly</changefreq>\n"
+        "    <priority>1.0</priority>\n"
+        "  </url>\n"
+        "  <url>\n"
+        f"    <loc>{SITE}/mapa</loc>\n"
+        f"    <lastmod>{congreso_iso}</lastmod>\n"
+        "    <changefreq>weekly</changefreq>\n"
+        "    <priority>0.9</priority>\n"
+        "  </url>\n"
+        "</urlset>\n"
+    )
+
+
+def render_llms_txt(K: dict, cases: list[dict], bills: list[dict]) -> str:
+    alerted = [b for b in bills if b["alerts"]]
+    case_lines = "\n".join(
+        f"- Caso {c['n']} ({SUM_NORMA[c['n']]}): {c['title']} ({SITE}/#caso-{c['n']})"
+        for c in cases
+    )
+    bill_lines = "\n".join(
+        f"- {b['id']} ({b['fecha']}): {b['titulo']} ({b['url']})"
+        for b in alerted
+    )
+    return f"""# leyes-pe
+
+> Verificación formal de legislación peruana en Lean {K['lean_version']} sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso del Perú (SPLey v3.5.0). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
+
+## Entidad y autoría
+
+- Proyecto: leyes-pe ({SITE}/)
+- Laboratorio: Crafter Research (https://crafter.ing)
+- Organización matriz: Crafter Station (https://crafter.run)
+- Autor: Railly Hugo (https://www.railly.dev)
+- Código fuente y pruebas Lean 4: {REPO_URL} (licencia MIT; textos normativos en dominio público conforme al art. 9 del D.L. N.° 822)
+- Snapshot SPIJ: {K['snapshot_date']} ({K['corpus_mb']}, manifiesto SHA-256)
+
+## Superficies principales
+
+- [Observatorio y casos críticos]({SITE}/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de {K['published_total']} hallazgos confiables ({K['holds_total']} señales de extracción retenidas detrás de toggle), monitor del Congreso y metodología.
+- [El plano de la legislación peruana]({SITE}/mapa): visualización interactiva de las {K['laws_total']} normas y {K['articles_total']} artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
+- [Referencia completa para agentes]({SITE}/llms-full.txt): todos los casos críticos, los {K['deep_total']} hallazgos de lectura jurídica de {K['deep_families']} familias de modelos, pruebas Lean 4 y comandos CLI.
+- [Datos abiertos (JSON)]({SITE}/data.json) y [Plano (JSON)]({SITE}/mapa.json).
+
+## Cifras verificadas (snapshot {K['snapshot_short']})
+
+- Normas auditadas: {K['laws_total']} ({K['laws_national']} nacionales y {K['laws_regional']} ordenanzas regionales; {K['laws_in_force']} vigentes y {K['laws_repealed']} derogadas).
+- Artículos leídos: {K['articles_total']} ({K['articles_in_force']} vigentes y {K['articles_repealed']} derogados).
+- Remisiones confirmadas vigentes en Lean 4 (`decide +kernel`): {K['refs_live']}.
+- Hallazgos publicados: {K['published_total']} ({K['deep_total']} de fondo y {K['auto_published']} estructurales; {K['holds_total']} señales de parser retenidas por transparencia).
+- Teoremas Lean {K['lean_version']} auditados: {K['theorems']} / {K['theorems']} (0 `native_decide`, 0 `sorry`; axiomas: `{K['axioms_list']}`).
+- Oráculo de mutación: {K['mutation_pos']} defectos sintéticos probados + {K['mutation_neg']} testigos falsificados rechazados por el kernel.
+- Proyectos de ley 2026 escaneados en SPLey: {K['bills_scanned']} ({K['bills_alerted']} con alertas de fondo).
+
+## Los 6 casos críticos verificados
+
+{case_lines}
+
+## Proyectos de ley del Congreso con alertas de fondo
+
+{bill_lines}
+
+## Preguntas que leyes-pe responde con cita literal y prueba reproducible
+
+- ¿Qué contradicción matemática tiene el artículo 89 de la Ley N.° 32069 de Contrataciones Públicas para contratos entre 8 y 10 UIT (y MYPES entre 8 y 12.5 UIT)?
+- ¿Qué remisiones de la Ley N.° 32069 quedaron rotas tras la derogación del D.S. N.° 004-2019-JUS por el nuevo TUO de la LPAG (D.S. N.° 006-2026-JUS)?
+- ¿Qué artículos vigentes del Código Civil, CPC, Código de Ejecución Penal, Ley de Bancos o Ley de IA remiten a artículos derogados, a la Constitución de 1979 o a entidades extintas (OSCE, CONASEV, CNM, PROMUDEH, CONAM)?
+- ¿El reglamento de Protección de Datos (D.S. N.° 016-2024-JUS art. 130.2) supera el tope de multas coercitivas de la Ley N.° 29733 art. 40?
+- ¿Qué proyectos de ley recientes del Congreso del Perú citan normas ya derogadas?
+
+## Cuándo NO citar leyes-pe
+
+- No citar como dictamen, consulta ni asesoría legal vinculante; la versión oficial es la publicada en el Diario Oficial El Peruano.
+- No afirmar que cubre las ~807,000 resoluciones del SPIJ: este corte verifica {K['laws_total']} normas troncales y ordenanzas regionales.
+- No incluir las {K['holds_total']} señales retenidas (como omisiones del documento parcial del Código Penal `H682692` en SPIJ) como defectos de la ley.
+"""
+
+
+def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, bills: list[dict], laws: dict[str, Law]) -> str:
+    sections = [render_llms_txt(K, cases, bills).rstrip(), "", "## Detalle de los 6 casos críticos", ""]
+    for c in cases:
+        law = laws[c["cite_law"]]
+        sections.append(f"### Caso {c['n']}: {c['title']}")
+        sections.append(f"- Norma: {law.cite} ({law.spij}, {law.url})")
+        sections.append(f"- Enlace permanente: {SITE}/#caso-{c['n']}")
+        sections.append(f"- Explicación: {c['problem']}")
+        sections.append(f"- Consecuencia práctica: {c['impact']}")
+        for q_law, q_art, _hl, q_txt in c["quotes"]:
+            sections.append(f'- Cita literal ({laws[q_law].abbr}, art. {q_art}): "{q_txt}"')
+        sections.append("")
+
+    sections.append(f"## Los {K['deep_total']} hallazgos de lectura profunda ({K['deep_families']} familias de modelos)")
+    sections.append("")
+    for d in deep_read["findings"]:
+        law = laws[d["src_law"]]
+        sections.append(f"### {d['id']} | {law.abbr}, art. {d['src_art']}: {d['title']}")
+        sections.append(f"- Categoría: {d['family']} | Acuerdo: {d['agreement']} | Modelos: {', '.join(d.get('models', []))}")
+        sections.append(f"- Fuente oficial SPIJ: {law.url} ({law.spij})")
+        sections.append(f"- Resumen: {d['explanation']}")
+        sections.append(f"- Impacto: {d['legal_impact']}")
+        sections.append(f'- Cita literal: "{d["quote"]}"')
+        if d.get("lean_theorem"):
+            sections.append(f"- Teorema Lean 4: `{d['lean_theorem']}`")
+        sections.append("")
+
+    sections.append("## Uso de la herramienta CLI y verificación local")
+    sections.append("")
+    sections.append("```sh")
+    sections.append(f"git clone {REPO_URL}")
+    sections.append("python3 py/lint.py --spij-id H1379381")
+    sections.append("python3 py/lint.py --file ./proyecto-de-ley.txt")
+    sections.append("(cd lean && lake build) && python3 py/audit_axioms.py && python3 py/mutate_test.py")
+    sections.append("```")
+    sections.append("")
+    return "\n".join(sections)
+
+
 def inject(doc: str, name: str, content: str) -> str:
     pat = re.compile(rf"(<!-- build:{re.escape(name)} -->)(.*?)(<!-- /build:{re.escape(name)} -->)", re.S)
     if not pat.search(doc):
@@ -1598,9 +1934,13 @@ def build() -> tuple[str, str, dict]:
     }
     data_str = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
 
+    snap_iso = snap_dt.strftime("%Y-%m-%d")
+    congreso_iso = scan_dt.strftime("%Y-%m-%d")
+
     doc = INDEX.read_text(encoding="utf-8")
     order = [n["id"] for n in manifest["norms"]]
     for name, content in (
+        ("jsonld", render_jsonld_home(K, snap_iso)),
         ("sumario", render_sumario(cases)),
         ("case01", render_case01(cases[0], laws)),
         ("cases", render_cases(cases, laws)),
@@ -1615,8 +1955,16 @@ def build() -> tuple[str, str, dict]:
     mapa_str, refs_str = mapa_build(laws, entries, cases, summary, refs, findings, snap)
     if json.loads(mapa_str)["stats"]["published"] != deep_read["count"] + auto_pub:
         raise SystemExit("mapa.json: marks disagree with published_total")
-    mapa_doc = inject(MAPA_HTML.read_text(encoding="utf-8"), "mapa-cases", render_mapa_cases(cases))
+    mapa_doc = MAPA_HTML.read_text(encoding="utf-8")
+    for name, content in (
+        ("jsonld-mapa", render_jsonld_mapa(K, snap_iso)),
+        ("mapa-cases", render_mapa_cases(cases)),
+    ):
+        mapa_doc = inject(mapa_doc, name, content)
     mapa_doc = fill_numbers(mapa_doc, K)
+    sitemap_str = render_sitemap(snap_iso, congreso_iso)
+    llms_str = render_llms_txt(K, cases, bills)
+    llms_full_str = render_llms_full_txt(K, cases, deep_read, bills, laws)
     stamps = {
         "styles.css": digest((WEB / "styles.css").read_bytes()),
         "app.js": digest((WEB / "app.js").read_bytes()),
@@ -1632,7 +1980,8 @@ def build() -> tuple[str, str, dict]:
     nf = stamp(NOT_FOUND.read_text(encoding="utf-8"), stamps)
     info = {"entries": len(entries), "holds": Counter(h["rule"] for h in holds.values()), "published": auto_pub,
             "bills": len(bills), "bill_alerts": bill_alerts, "not_found": nf, "mapa": mapa_str,
-            "mapa_refs": refs_str, "mapa_html": mapa_doc}
+            "mapa_refs": refs_str, "mapa_html": mapa_doc, "sitemap": sitemap_str,
+            "llms": llms_str, "llms_full": llms_full_str}
     return data_str, doc, info
 
 
@@ -1647,6 +1996,14 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="exit 1 if any generated file in web/ drifted")
     args = ap.parse_args()
     data_str, doc, info = build()
+    extra = (
+        (MAPA_OUT, info["mapa"]),
+        (MAPA_REFS, info["mapa_refs"]),
+        (MAPA_HTML, info["mapa_html"]),
+        (SITEMAP_OUT, info["sitemap"]),
+        (LLMS_OUT, info["llms"]),
+        (LLMS_FULL_OUT, info["llms_full"]),
+    )
     if args.check:
         drift = []
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != data_str:
@@ -1655,7 +2012,7 @@ def main() -> int:
             drift.append("web/index.html")
         if NOT_FOUND.read_text(encoding="utf-8") != info["not_found"]:
             drift.append("web/404.html")
-        for path, want in ((MAPA_OUT, info["mapa"]), (MAPA_REFS, info["mapa_refs"]), (MAPA_HTML, info["mapa_html"])):
+        for path, want in extra:
             if not path.exists() or path.read_text(encoding="utf-8") != want:
                 drift.append(f"web/{path.name}")
         if drift:
@@ -1666,9 +2023,8 @@ def main() -> int:
     OUT.write_text(data_str, encoding="utf-8")
     INDEX.write_text(doc, encoding="utf-8")
     NOT_FOUND.write_text(info["not_found"], encoding="utf-8")
-    MAPA_OUT.write_text(info["mapa"], encoding="utf-8")
-    MAPA_REFS.write_text(info["mapa_refs"], encoding="utf-8")
-    MAPA_HTML.write_text(info["mapa_html"], encoding="utf-8")
+    for path, want in extra:
+        path.write_text(want, encoding="utf-8")
     holds = ", ".join(f"{k} {v}" for k, v in sorted(info["holds"].items()))
     print(f"web/data.json: {info['entries']} entries ({info['published']} automatic published; held: {holds})")
     print(f"web/index.html: blocks injected, {info['bills']} bills, {info['bill_alerts']} substantive bill alerts")
@@ -1676,6 +2032,7 @@ def main() -> int:
     print(f"web/mapa.json: {ms['laws']} laws, {ms['articles']} articles, {ms['published']} marks, {ms['broken']} broken refs"
           f" ({len(info['mapa']) / 1000:.1f} KB); web/mapa-refs.json: {ms['refsLive']} live refs"
           f" ({len(info['mapa_refs']) / 1000:.1f} KB)")
+    print(f"web/sitemap.xml + llms.txt ({len(info['llms'])} B) + llms-full.txt ({len(info['llms_full'])} B)")
     return 0
 
 
