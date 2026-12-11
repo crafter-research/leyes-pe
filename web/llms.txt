@@ -1,6 +1,6 @@
 # leyes-pe
 
-> Verificación formal de legislación peruana en Lean 4.36.0 sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso bicameral del Perú 2026-2031 (SPLey v3.5.0). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
+> Verificación formal de legislación peruana en Lean 4.36.0 sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso bicameral del Perú 2026-2031 (Portal de Proyectos de Ley del Congreso (SPLey)). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
 
 ## Entidad y autoría
 
@@ -31,7 +31,7 @@
 
 ## Monitor del Congreso bicameral 2026-2031 (corte 10/12/2026)
 
-- Censo SPLey v3.5.0: 1,155 expedientes (1,103 de la Cámara de Diputados, 45 del Senado y 7 del Congreso de la República).
+- Censo del Portal de Proyectos de Ley del Congreso (SPLey): 1,155 expedientes (1,103 de la Cámara de Diputados, 45 del Senado y 7 del Congreso de la República).
 - Proyectos activos escaneados: 102 (33 en agenda o debate del Pleno, 29 con dictamen, 14 aprobados y 26 en comisión en el Senado o el Congreso).
 - Revisados a fondo por 3 familias de modelos: 16 expedientes; 7 con observaciones y 9 sin choques confirmados.
 - Choques verificados palabra por palabra contra el PDF oficial del SPLey y el texto del SPIJ: 17 (10 de severidad alta y 7 media; 1 con acuerdo 2/2 independiente; 1 colisión entre proyectos de dos bancadas).

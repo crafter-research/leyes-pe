@@ -200,6 +200,24 @@ CG_CAT = {
 }
 CG_CAT_TONE = {"choque_constitucional": "alert", "colision_ley_vigente": "alert", "tecnica_legislativa": "amber",
                "colision_entre_proyectos": "amber"}
+CG_TIER = {
+    "agenda": {"label": "Agenda y debate", "short": "Agenda y debate"},
+    "dictamen": {"label": "Con dictamen", "short": "Con dictamen"},
+    "comision": {"label": "Senado y Congreso en comisión", "short": "En comisión"},
+    "aprobado": {"label": "Aprobados", "short": "Aprobados"},
+}
+CG_LAW_SHORT = {
+    "CON-1993": "Constitución 1993",
+    "DS-006-2026-JUS": "TUO LPAG 2026",
+    "LEY-27446": "Ley SEIA",
+    "LEY-27867": "LOGR 27867",
+    "LEY-27972": "LOM 27972",
+    "DL-1440": "D.L. 1440",
+    "DL-295": "Código Civil",
+    "LEY-28611": "LGA 28611",
+}
+SPLEY_PRESS = "Portal de Proyectos de Ley del Congreso (SPLey)"
+SPLEY_TECH = "SPLey v3.5.0"
 CG_SEV = {"alta": "Alta", "media": "Media"}
 CG_CAMARAS = ["Diputados", "Senado", "Congreso"]
 CG_PROPONENTE = {"PODER EJECUTIVO": "Poder Ejecutivo"}
@@ -1239,9 +1257,12 @@ def cg_law_ref(law: Law, num: str, quote: str) -> dict:
         loc = label
     art = art_label(num)
     art = art[0].upper() + art[1:]
+    if law.id not in CG_LAW_SHORT:
+        raise SystemExit(f"{law.id}: add a collision-map label to CG_LAW_SHORT")
     return {
         "id": law.id,
         "name": law.short,
+        "short": CG_LAW_SHORT[law.id],
         "abbr": law.abbr,
         "spij": law.spij,
         "url": law.url,
@@ -1513,7 +1534,8 @@ def cg_attrs(v: dict) -> str:
     return (f' data-camara="{esc(uniq(slug(b["camara"]) for b in bills))}"'
             f' data-estado="{esc(uniq(slug(b["estadoLabel"]) for b in bills))}"'
             f' data-bancada="{esc(uniq(slug(b["grupo"]) for b in bills))}"'
-            f' data-cat="{v["cat"]}" data-sev="{v["sev"]}" data-pl="{esc(uniq(b["id"] for b in bills))}"')
+            f' data-cat="{v["cat"]}" data-sev="{v["sev"]}" data-ley="{esc(v["law"]["id"])}"'
+            f' data-pl="{esc(uniq(b["id"] for b in bills))}"')
 
 
 def cg_chip(k: str, v: str, cls: str = "", href: str = "") -> str:
@@ -1630,6 +1652,9 @@ def render_cg_filters(CG: dict) -> str:
     sev_c = Counter(v["sev"] for v in views)
     cat = [(k, lbl, cat_c[k]) for k, lbl in CG_CAT.items() if cat_c[k]]
     sev = [(k, lbl, sev_c[k]) for k, lbl in CG_SEV.items() if sev_c[k]]
+    ley_c = Counter(v["law"]["id"] for v in views)
+    ley_l = {v["law"]["id"]: v["law"]["short"] for v in views}
+    ley = sorted(((k, ley_l[k], n) for k, n in ley_c.items()), key=lambda x: (-x[2], x[1]))
 
     def select(name: str, label: str, all_label: str, inner: str) -> str:
         return (f'<div class="f-field"><label class="field-k" for="cg-{name}">{label}</label>'
@@ -1644,6 +1669,7 @@ def render_cg_filters(CG: dict) -> str:
         + select("bancada", "Bancada / Proponente", "Todas", grp)
         + select("cat", "Categoría", "Todas", options(cat))
         + select("sev", "Severidad", "Todas", options(sev))
+        + select("ley", "Norma vigente", "Todas", options(ley))
         + "</form>"
     )
 
@@ -1682,9 +1708,10 @@ def render_cg_lead(CG: dict) -> str:
     )
 
 
-def cg_table(rows: list[str], heads: list[str], caption: str, cls: str = "") -> str:
+def cg_table(rows: list[str], heads: list[str], caption: str, cls: str = "", tid: str = "") -> str:
     th = "".join(f'<th scope="col">{esc(h)}</th>' for h in heads)
-    return (f'<div class="cg-table-wrap{(" " + cls) if cls else ""}"><table class="cg-table"><caption class="sr-only">{esc(caption)}</caption>'
+    idattr = f' id="{tid}"' if tid else ""
+    return (f'<div class="cg-table-wrap{(" " + cls) if cls else ""}"{idattr}><table class="cg-table"><caption class="sr-only">{esc(caption)}</caption>'
             f'<thead><tr>{th}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 
@@ -1701,7 +1728,7 @@ def render_cg_clean(CG: dict) -> str:
         for c in CG["clean"]
     ]
     return cg_table(rows, ["Expediente", "Cámara", "Estado", "Bancada / Proponente", "Documento auditado", "Resultado de la revisión"],
-                    "Expedientes revisados a fondo sin choques confirmados", "cg-table-wrap--clean")
+                    "Expedientes revisados a fondo sin choques confirmados", "cg-table-wrap--clean", "limpios")
 
 
 def render_cg_note(CG: dict) -> str:
@@ -1788,7 +1815,7 @@ def cg_faqs(K: dict, CG: dict) -> list[tuple[str, str]]:
     faqs = [
         (
             "¿Cuántos proyectos de ley tiene el Congreso bicameral 2026-2031?",
-            f"Al corte del {K['congreso_date']} ({K['congreso_time']}, hora de Lima), el portal SPLey v3.5.0 registra "
+            f"Al corte del {K['congreso_date']} ({K['congreso_time']}, hora de Lima), el {SPLEY_PRESS} registra "
             f"{K['cg_census']} expedientes del período 2026-2031: {K['cg_dip']} de la Cámara de Diputados, {K['cg_sen']} del "
             f"Senado y {K['cg_con']} del Congreso de la República. leyes-pe escaneó {K['cg_scanned']} expedientes activos: "
             f"{miles(t['agenda'])} en agenda o debate del Pleno, {miles(t['dictamen'])} con dictamen, {miles(t['aprobado'])} "
@@ -1845,8 +1872,8 @@ def render_cg_meta(K: dict) -> str:
     url = f"{SITE}/congreso"
     og_desc = (f"Monitor bicameral 2026-2031: {K['cg_scanned']} proyectos activos escaneados y {K['cg_findings']} choques "
                "verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ.")
-    alt = (f"leyes-pe, monitor del Congreso 2026-2031: {K['cg_census']} expedientes, {K['cg_scanned']} activos escaneados "
-           f"y {K['cg_findings']} choques verificados.")
+    alt = (f"Mapa de choques de leyes-pe: {K['cg_scanned']} proyectos activos del Congreso 2026-2031 agrupados por etapa; "
+           f"{K['cg_findings']} curvas conectan {K['cg_flagged']} proyectos con {K['cg_norms']} normas vigentes del SPIJ.")
     return "\n".join([
         f"<title>{esc(CG_TITLE)}</title>",
         f'<meta name="description" content="{esc(cg_description(K))}">',
@@ -1873,7 +1900,7 @@ def render_jsonld_congreso(K: dict, faqs: list[tuple[str, str]], iso: str) -> st
             "@id": f"{url}#dataset",
             "name": "Monitor de proyectos de ley del Congreso bicameral 2026-2031",
             "description": (
-                f"Censo de {K['cg_census']} expedientes del período 2026-2031 en el SPLey v3.5.0 ({K['cg_dip']} de la Cámara "
+                f"Censo de {K['cg_census']} expedientes del período 2026-2031 en el {SPLEY_PRESS} ({K['cg_dip']} de la Cámara "
                 f"de Diputados, {K['cg_sen']} del Senado y {K['cg_con']} del Congreso), {K['cg_scanned']} proyectos activos "
                 f"escaneados y {K['cg_findings']} choques verificados palabra por palabra contra la Constitución y las leyes "
                 "vigentes del SPIJ."
@@ -1960,7 +1987,7 @@ def cg_payload(CG: dict, K: dict, scan_utc: str) -> str:
             "byCategory": {k: sum(1 for v in CG["views"] if v["cat"] == k) for k in CG_CAT},
             "tiers": CG["tiers"],
         },
-        "labels": {"category": CG_CAT, "severity": CG_SEV},
+        "labels": {"category": CG_CAT, "severity": CG_SEV, "tone": CG_CAT_TONE, "tier": CG_TIER},
         "lead": {"bill": L["bill"], "name": L["name"], "approved": L["approved"], "findings": L["findings"],
                  "featured": L["featured"]},
         "findings": CG["views"],
@@ -2339,7 +2366,7 @@ def render_jsonld_home(K: dict, snap_iso: str) -> str:
         ),
         (
             "¿leyes-pe analiza los proyectos de ley nuevos del Congreso del Perú?",
-            f"Sí. El monitor del Congreso ({SITE}/congreso) consulta el portal oficial SPLey v3.5.0 del Congreso bicameral: "
+            f"Sí. El monitor del Congreso ({SITE}/congreso) consulta el {SPLEY_PRESS}, la fuente oficial del Congreso bicameral: "
             f"de {K['cg_census']} expedientes del período 2026-2031 escaneó {K['cg_scanned']} proyectos activos y publica "
             f"{K['cg_findings']} choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, "
             "cada uno con la cita del proyecto, la cita de la norma y los enlaces oficiales.",
@@ -2471,7 +2498,8 @@ def render_sitemap(snap_iso: str, congreso_iso: str) -> str:
     )
 
 
-def render_llms_txt(K: dict, cases: list[dict], CG: dict) -> str:
+def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) -> str:
+    spley = SPLEY_TECH if full else SPLEY_PRESS
     case_lines = "\n".join(
         f"- Caso {c['n']} ({SUM_NORMA[c['n']]}): {c['title']} ({SITE}/#caso-{c['n']})"
         for c in cases
@@ -2490,7 +2518,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict) -> str:
     t = CG["tiers"]
     return f"""# leyes-pe
 
-> Verificación formal de legislación peruana en Lean {K['lean_version']} sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso bicameral del Perú 2026-2031 (SPLey v3.5.0). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
+> Verificación formal de legislación peruana en Lean {K['lean_version']} sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso bicameral del Perú 2026-2031 ({spley}). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
 
 ## Entidad y autoría
 
@@ -2521,7 +2549,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict) -> str:
 
 ## Monitor del Congreso bicameral 2026-2031 (corte {K['congreso_short']})
 
-- Censo SPLey v3.5.0: {K['cg_census']} expedientes ({K['cg_dip']} de la Cámara de Diputados, {K['cg_sen']} del Senado y {K['cg_con']} del Congreso de la República).
+- Censo del {spley}: {K['cg_census']} expedientes ({K['cg_dip']} de la Cámara de Diputados, {K['cg_sen']} del Senado y {K['cg_con']} del Congreso de la República).
 - Proyectos activos escaneados: {K['cg_scanned']} ({miles(t['agenda'])} en agenda o debate del Pleno, {miles(t['dictamen'])} con dictamen, {miles(t['aprobado'])} aprobados y {miles(t['comision'])} en comisión en el Senado o el Congreso).
 - Revisados a fondo por {K['cg_families']} familias de modelos: {K['cg_deep']} expedientes; {K['cg_flagged']} con observaciones y {K['cg_clean']} sin choques confirmados.
 - Choques verificados palabra por palabra contra el PDF oficial del SPLey y el texto del SPIJ: {K['cg_findings']} ({K['cg_alta']} de severidad alta y {K['cg_media']} media; {K['cg_independent']} con acuerdo 2/2 independiente; {K['cg_cross_txt']}).
@@ -2562,7 +2590,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict) -> str:
 
 
 def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, CG: dict, laws: dict[str, Law]) -> str:
-    sections = [render_llms_txt(K, cases, CG).rstrip(), "", "## Detalle de los 6 casos críticos", ""]
+    sections = [render_llms_txt(K, cases, CG, full=True).rstrip(), "", "## Detalle de los 6 casos críticos", ""]
     for c in cases:
         law = laws[c["cite_law"]]
         sections.append(f"### Caso {c['n']}: {c['title']}")
@@ -2824,7 +2852,11 @@ def build() -> tuple[str, str, dict]:
         "cg_tier_aprobado": miles(CG["tiers"]["aprobado"]),
         "cg_tier_comision": miles(CG["tiers"]["comision"]),
         "cg_audit_date": fecha_larga(audit_dt.isoformat()),
+        "cg_quiet": miles(len(CG["index"]) - len(CG["flagged"]) - len(CG["clean"])),
+        "cg_norms": miles(len({v["law"]["id"] for v in CG["views"]})),
     })
+    if set(CG["tiers"]) != set(CG_TIER):
+        raise SystemExit("CG_TIER labels must cover every scanned tier")
     if sum(CG["tiers"].values()) != len(CG["index"]):
         raise SystemExit("scanned tiers do not add up to the bills scanned")
 
