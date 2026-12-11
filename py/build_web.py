@@ -2,14 +2,19 @@
 """Build the public static site for leyes-pe.crafter.ing from the audited data.
 
 Inputs: catalog/pilot.json, data/{summary,findings,finding_theorems,deep_read,congreso_ci,
-axioms,mutation,manifest,lean_index,refs}.json, data/parsed/*.json, lean/lean-toolchain,
-lean/PeLaw/Logic.lean and, when present, data/raw/*.json (used to detect segmentation gaps).
+congreso_collisions,axioms,mutation,manifest,lean_index,refs}.json, data/parsed/*.json,
+lean/lean-toolchain, lean/PeLaw/Logic.lean and, when present, data/raw/*.json (used to detect
+segmentation gaps).
 
 Outputs: web/data.json, web/mapa.json (the plano: 85 laws, 10,980 articles, published findings,
 broken references and case pins), web/mapa-refs.json (every live reference as
-[srcLaw, srcArt, dstLaw, dstArt, kind] indices), the generated blocks inside web/index.html and
-web/mapa.html (between <!-- build:NAME --> markers), every data-k number in both pages and the
-cache-busting stamps for styles.css, app.js, theme.js, mapa.css, mapa.js and the JSON files.
+[srcLaw, srcArt, dstLaw, dstArt, kind] indices), web/congreso.json (the bicameral 2026-2031
+monitor: census, scanned bills, verified collisions with verbatim quotes), the generated blocks
+inside web/index.html, web/mapa.html and web/congreso.html (between <!-- build:NAME --> markers),
+every data-k number in those pages, web/sitemap.xml, web/llms.txt, web/llms-full.txt, web/404.html
+and the cache-busting stamps for the CSS, JS and JSON files. Every collision quote is checked:
+bill and law quotes must be non-empty, every law_id must resolve in the catalog and every law
+quote must appear verbatim in the SPIJ article; every proyecto_ley must resolve in congreso_ci.json.
 
     python3 py/build_web.py           build web/
     python3 py/build_web.py --check   exit 1 if web/ drifted from data/
@@ -23,6 +28,7 @@ import html
 import json
 import re
 import sys
+import unicodedata
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -176,14 +182,57 @@ MUTATION_LABELS = {
     "neg_balanced_parens_claimed_unbalanced": "Presentar como desbalanceados unos paréntesis equilibrados",
 }
 ESTADOS = {
+    "EN AGENDA DEL PLENO": "En agenda del Pleno",
+    "EN AGENDA DEL PLENO DEL SENADO": "En agenda del Pleno del Senado",
+    "EN AGENDA DEL PLENO DEL CONGRESO DE LA REPÚBLICA": "En agenda del Pleno del Congreso",
+    "EN DEBATE - PLENO": "En debate en el Pleno",
+    "EN RECONSIDERACIÓN": "En reconsideración",
+    "CON DICTAMEN": "Con dictamen",
+    "APROBADO": "Aprobado",
     "EN COMISIÓN": "En comisión",
     "PRESENTADO": "Presentado",
-    "EN AGENDA DEL PLENO DEL CONGRESO DE LA REPÚBLICA": "En agenda del Pleno",
+}
+CG_CAT = {
+    "choque_constitucional": "Choque constitucional",
+    "colision_ley_vigente": "Colisión con ley vigente",
+    "tecnica_legislativa": "Técnica legislativa",
+    "colision_entre_proyectos": "Colisión entre proyectos",
+}
+CG_CAT_TONE = {"choque_constitucional": "alert", "colision_ley_vigente": "alert", "tecnica_legislativa": "amber",
+               "colision_entre_proyectos": "amber"}
+CG_SEV = {"alta": "Alta", "media": "Media"}
+CG_CAMARAS = ["Diputados", "Senado", "Congreso"]
+CG_PROPONENTE = {"PODER EJECUTIVO": "Poder Ejecutivo"}
+CG_MODELS = {
+    "anthropic/claude-opus-5.5": "Claude Opus 5.5",
+    "openai/gpt-6.2-sol": "GPT-6.2 Sol",
+    "google/gemini-4-hydrogen": "Gemini 4 Hydrogen",
+}
+CG_STAGES = ("Texto sustitutorio", "Dictamen en mayoría", "Proyecto de ley")
+CG_LEAD = "00040-2026-2031-S"
+CG_LEAD_FEATURED = "PL_MAPE_4"
+CG_LEAD_NAME = "Proyecto de Ley de la Pequeña Minería y Minería Artesanal"
+CG_LEAD_TITLE_KEY = "PEQUEÑA MINERÍA Y MINERÍA ARTESANAL"
+CG_HOME = ("PL_MAPE_4", "PL_MED_1", "PL_00721_1")
+CG_NOTE_BILL = "00371-2026-2031-CD"
+CG_SECTIONS = {"exposicion_motivos": "exposición de motivos", "formula_legal": "fórmula legal"}
+CG_LOCATOR = {
+    ("CON-1993", "2", "Nadie será procesado"): ("inc. 24, lit. d)", "24. A la libertad y a la seguridad personales", "d. "),
+    ("CON-1993", "139", "Tampoco puede dejar"): ("inc. 2", "2. La independencia en el ejercicio de la función jurisdiccional", ""),
+    ("DL-1440", "34", "Las disposiciones legales"): ("num. 34.2", "", "34.2 "),
+    ("DS-006-2026-JUS", "230", "4. Tipicidad"): ("num. 4", "", ""),
+    ("DS-006-2026-JUS", "TP-IV", "1.15. Principio"): ("num. 1.15", "", ""),
+    ("DS-006-2026-JUS", "TP-II", "Las leyes que crean"): ("num. 2", "", "2. "),
+    ("DS-006-2026-JUS", "61", "La competencia de las entidades"): ("num. 61.1", "", "61.1 "),
+    ("LEY-27867", "60", "h) Formular"): ("lit. h)", "", ""),
 }
 
 MAPA_OUT = WEB / "mapa.json"
 MAPA_REFS = WEB / "mapa-refs.json"
 MAPA_HTML = WEB / "mapa.html"
+CONGRESO_HTML = WEB / "congreso.html"
+CONGRESO_OUT = WEB / "congreso.json"
+OG_IMAGES = {"og.png": (1200, 630), "og-mapa.png": (1200, 630), "og-congreso.png": (1200, 630)}
 SITEMAP_OUT = WEB / "sitemap.xml"
 LLMS_OUT = WEB / "llms.txt"
 LLMS_FULL_OUT = WEB / "llms-full.txt"
@@ -974,10 +1023,10 @@ def validate_cases(cases: list[dict], laws: dict[str, Law], entry_ids: set[str],
                 raise SystemExit(f"case {c['n']}: theorem {name} not in lean/PeLaw/Logic.lean")
 
 
-def bill_view(b: dict, laws: dict[str, Law]) -> dict:
+def bill_view(b: dict, laws: dict[str, Law], dismissed: dict[str, str]) -> dict:
     alerts: dict[tuple, dict] = {}
     forms: list[dict] = []
-    for i in b["issues"]:
+    for i in ([] if b["proyecto_ley"] in dismissed else b["issues"]):
         k, art = i["kind"], i.get("art", "")
         q = display_quote(i.get("quote", ""), True) if i.get("quote") else ""
         if k in ("repealedLaw", "staleAgency"):
@@ -987,7 +1036,10 @@ def bill_view(b: dict, laws: dict[str, Law]) -> dict:
                 by = f" por {rep.gender} {rep.cite}" if rep else ""
                 text, typ, chip = f"Cita {named(law)}, {derogad(law)}{by}.", "derogada", "Norma derogada"
             else:
-                m = re.match(r"Entidad obsoleta '([^']+)' en Art[íi]culo [^.]+\.\s*(.+)$", i["message"])
+                m = re.match(r"(?:Entidad obsoleta|Menciona la entidad reemplazada) '([^']+)'(?: en Art[íi]culo [^.]+)?\.\s*(.+)$",
+                             i["message"])
+                if not m:
+                    raise SystemExit(f"{b['proyecto_ley']}: unrecognized staleAgency message {i['message']!r}")
                 text, typ, chip = f"Menciona a {m.group(1)}. {m.group(2).rstrip('.')}.", "entidad", "Entidad reemplazada"
             key = (k, art, text)
             cur = alerts.setdefault(key, {"kind": k, "type": typ, "chip": chip, "art": art, "text": text, "quote": q, "n": 0})
@@ -1004,15 +1056,15 @@ def bill_view(b: dict, laws: dict[str, Law]) -> dict:
             forms.append({"kind": k, "art": art, "text": f"Paréntesis desbalanceados en el art. {art}", "quote": ""})
         else:
             forms.append({"kind": k, "art": art, "text": ws(i["message"]), "quote": q})
-    title = ws(b["titulo"])
+    title = no_dash(ws(b["titulo"]))
     if len(title) >= 199 and not ends_closed(title):
         title += "…"
     method = b.get("extraction_method", "")
     m = re.match(r"vision_ocr_(\d+)p", method)
     method_label = (f"OCR ({m.group(1)} pág.)" if m.group(1) == "1" else f"OCR ({m.group(1)} págs.)") if m else "Texto del PDF"
-    return {
+    view = {
         "id": b["proyecto_ley"],
-        "url": SPLEY.format(b["per_par_id"], b["pley_num"]),
+        "url": b.get("portal_url") or SPLEY.format(b["per_par_id"], b["pley_num"]),
         "fecha": b["fecha_presentacion"],
         "fechaCorta": fecha_corta(b["fecha_presentacion"]),
         "estado": ESTADOS.get(b["estado"], b["estado"]),
@@ -1023,6 +1075,9 @@ def bill_view(b: dict, laws: dict[str, Law]) -> dict:
         "alertsRaw": sum(a["n"] for a in alerts.values()),
         "forms": forms,
     }
+    if b["proyecto_ley"] in dismissed:
+        view["dismissed"] = dismissed[b["proyecto_ley"]]
+    return view
 
 
 CHIP = {"contradiccion": "alert", "remision": "alert", "inexistente": "alert", "derogada": "alert",
@@ -1116,58 +1171,808 @@ def render_sumario(cases: list[dict]) -> str:
     return f'<ol class="sumario-list">{rows}</ol>'
 
 
-def render_alert_items(alerts: list[dict]) -> str:
-    out = []
-    for a in alerts:
-        times = f" ({a['n']} menciones)" if a["n"] > 1 else ""
-        quote = f'<blockquote class="b-quote">“{esc(a["quote"])}”</blockquote>' if a["quote"] else ""
-        out.append(f'<li><span class="chip chip--{CHIP[a["type"]]}">{esc(a["chip"])}</span>'
-                   f'<p><span class="mono">Art. {esc(a["art"])} del proyecto{esc(times)}.</span> {esc(a["text"])}</p>{quote}</li>')
-    return "".join(out)
+def no_dash(s: str) -> str:
+    return re.sub(r"\s*[\u2013\u2014]\s*", " - ", s)
 
 
-def render_congreso_alerts(bills: list[dict]) -> str:
-    out = []
-    for b in bills:
-        if not b["alerts"]:
+def cg_title(raw: str) -> str:
+    t = no_dash(ws(raw))
+    if len(t) >= 199 and not ends_closed(t):
+        t += "…"
+    return t
+
+
+def cg_bill(b: dict) -> dict:
+    pl = b["proyecto_ley"]
+    if b["estado"] not in ESTADOS:
+        raise SystemExit(f"{pl}: unmapped SPLey estado {b['estado']!r}; add a label to ESTADOS")
+    if b["camara"] not in CG_CAMARAS:
+        raise SystemExit(f"{pl}: unknown cámara {b['camara']!r}")
+    if b["document_stage"] not in CG_STAGES:
+        raise SystemExit(f"{pl}: unknown document_stage {b['document_stage']!r}")
+    for url in (b["portal_url"], b["pdf_url"]):
+        if not url.startswith(("https://wb2server.congreso.gob.pe/spley-portal/", "https://api.congreso.gob.pe/spley-portal-service/")):
+            raise SystemExit(f"{pl}: unexpected SPLey URL {url!r}")
+    prop = ws(b["proponente"])
+    if b["bancada"]:
+        kind, grupo = "Bancada", ws(b["bancada"])
+    else:
+        if prop.isupper() and prop not in CG_PROPONENTE:
+            raise SystemExit(f"{pl}: proponente {prop!r} needs a display label in CG_PROPONENTE")
+        kind, grupo = "Proponente", CG_PROPONENTE.get(prop, prop)
+    if not grupo:
+        raise SystemExit(f"{pl}: neither bancada nor proponente")
+    return {
+        "id": pl,
+        "camara": b["camara"],
+        "camaraFull": b["camara_full"],
+        "estado": b["estado"],
+        "estadoLabel": ESTADOS[b["estado"]],
+        "grupoKind": kind,
+        "grupo": grupo,
+        "autor": ws(b["autor_principal"]),
+        "stage": b["document_stage"],
+        "fecha": b["fecha_presentacion"],
+        "portal": b["portal_url"],
+        "pdf": b["pdf_url"],
+        "titulo": cg_title(b["titulo"]),
+    }
+
+
+def cg_law_ref(law: Law, num: str, quote: str) -> dict:
+    require_quote(law, num, quote)
+    loc = ""
+    for (lid, art, start), (label, context, prefix) in CG_LOCATOR.items():
+        if lid != law.id or art != num or not quote.startswith(start):
             continue
-        out.append(
-            f'<article class="bill-alert"><header class="ba-head"><span class="mono">Proyecto {esc(b["id"])}</span>'
-            f'<span class="ba-state">{esc(b["estado"])}</span></header>'
-            f'<h3 class="ba-title">{esc(b["titulo"])}</h3>'
-            f'<ul class="alert-list">{render_alert_items(b["alerts"])}</ul>'
-            f'<footer class="ba-foot"><span>Presentado el {esc(b["fechaCorta"])}</span>'
-            f'{ext(b["url"], "Expediente en el SPLey")}</footer></article>'
-        )
+        text = next(norm_text(a["text"]) for a in law.art(num) if norm_text(quote) in norm_text(a["text"]))
+        i = text.find(norm_text(quote))
+        if prefix and text[i - len(prefix):i] != prefix:
+            raise SystemExit(f"{law.id} art. {num}: locator prefix {prefix!r} does not precede the quote")
+        if context and text.rfind(context, 0, i) < 0:
+            raise SystemExit(f"{law.id} art. {num}: locator context {context!r} not found before the quote")
+        loc = label
+    art = art_label(num)
+    art = art[0].upper() + art[1:]
+    return {
+        "id": law.id,
+        "name": law.short,
+        "abbr": law.abbr,
+        "spij": law.spij,
+        "url": law.url,
+        "art": num,
+        "artLabel": f"{art}, {loc}" if loc else art,
+    }
+
+
+def cg_tier(b: dict) -> str:
+    st = b["estado"].upper()
+    if any(k in st for k in ("AGENDA", "DEBATE", "RECONSIDERACIÓN")):
+        return "agenda"
+    if "DICTAMEN" in st:
+        return "dictamen"
+    if "APROBADO" in st:
+        return "aprobado"
+    if b["camara"] in ("Senado", "Congreso") and "COMISIÓN" in st:
+        return "comision"
+    raise SystemExit(f"{b['proyecto_ley']}: estado {b['estado']!r} is outside the scanned tiers")
+
+
+def cg_cite(v: dict, corte: str) -> str:
+    out = [f"leyes-pe · Monitor del Congreso 2026-2031 · Hallazgo {v['n']} ({v['id']})",
+           f"{v['catLabel']} · Severidad {v['sevLabel'].lower()} · Acuerdo {v['agreement']}", "", v["title"], ""]
+    for side in v["sides"]:
+        b = side["bill"]
+        meta = f"{b['grupoKind']}: {b['grupo']}"
+        if b["autor"]:
+            meta += f" · Autor principal: {b['autor']}"
+        out += [f"Expediente {b['id']} ({b['camaraFull']}) · {b['estadoLabel']}",
+                f"{meta} · Documento auditado: {b['stage']}",
+                f"Proyecto de ley, {side['ref']}:", f"“{side['quote']}”"]
+        if side.get("extra"):
+            out += ["Cita complementaria del mismo documento:", f"“{side['extra']}”"]
+        out.append("")
+    law = v["law"]
+    out += [f"Norma vigente: {law['name']}, {law['artLabel']} (SPIJ {law['spij']}):", f"“{v['lawQuote']}”", "",
+            f"Análisis jurídico: {v['explanation']}", f"Consecuencia práctica: {v['impact']}", "", "Fuentes oficiales:"]
+    for side in v["sides"]:
+        b = side["bill"]
+        out += [f"SPLey {b['id']}: {b['portal']}", f"PDF oficial {b['id']}: {b['pdf']}"]
+    out += [f"SPIJ {law['spij']}: {law['url']}", f"Ficha: {SITE}/congreso?id={v['id']}",
+            f"Corte: {corte}. Información técnica; no constituye dictamen ni asesoría legal."]
     return "\n".join(out)
 
 
-def render_congreso_list(bills: list[dict]) -> str:
+def cg_build(col: dict, congreso: dict, laws: dict[str, Law], corte: str) -> dict:
+    raw_bills = congreso["bills"]
+    by = {b["proyecto_ley"]: b for b in raw_bills}
+    if len(by) != len(raw_bills) or congreso["bills_scanned"] != len(raw_bills):
+        raise SystemExit("data/congreso_ci.json: duplicate bills or bills_scanned mismatch")
+    census = congreso["census_2026_2031"]
+    if census["diputados"] + census["senado"] + census["congreso"] != census["total"]:
+        raise SystemExit("data/congreso_ci.json: census chambers do not add up to the total")
+    findings = col["findings"]
+    if col["count"] != len(findings) or len({f["id"] for f in findings}) != len(findings):
+        raise SystemExit("data/congreso_collisions.json: count mismatch or duplicate finding ids")
+    deep = col["bills_deep_reviewed_ids"]
+    if col["bills_deep_reviewed"] != len(deep) or len(set(deep)) != len(deep):
+        raise SystemExit("data/congreso_collisions.json: bills_deep_reviewed mismatch")
+    for pl in deep:
+        if pl not in by:
+            raise SystemExit(f"data/congreso_collisions.json: deep-reviewed {pl} not in data/congreso_ci.json")
+
+    raw_by = {f["id"]: f for f in findings}
+    views: list[dict] = []
+    for idx, f in enumerate(findings):
+        fid = f["id"]
+        for key in ("title", "bill_art", "bill_quote", "law_quote", "explanation", "practical_impact", "self_refutation_check"):
+            if not ws(f.get(key)):
+                raise SystemExit(f"{fid}: empty {key}")
+        for key in ("secondary_bill_quote", "other_bill_quote", "other_proyecto_ley"):
+            if key in f and not ws(f[key]):
+                raise SystemExit(f"{fid}: empty {key}")
+        if ("other_proyecto_ley" in f) != ("other_bill_quote" in f):
+            raise SystemExit(f"{fid}: other_proyecto_ley and other_bill_quote must come together")
+        if f.get("quote_verified") is not True:
+            raise SystemExit(f"{fid}: quote_verified is not true")
+        if f["category"] not in CG_CAT or f["severity"] not in CG_SEV:
+            raise SystemExit(f"{fid}: unknown category or severity")
+        if f["law_id"] not in laws:
+            raise SystemExit(f"{fid}: law_id {f['law_id']} does not resolve in catalog/pilot.json")
+        pls = [f["proyecto_ley"]] + ([f["other_proyecto_ley"]] if f.get("other_proyecto_ley") else [])
+        for pl in pls:
+            if pl not in by:
+                raise SystemExit(f"{fid}: {pl} does not resolve in data/congreso_ci.json")
+            if pl not in deep:
+                raise SystemExit(f"{fid}: {pl} is not listed in bills_deep_reviewed_ids")
+        models = f.get("models") or []
+        if not models or any(m not in CG_MODELS for m in models) or len(set(models)) != len(models):
+            raise SystemExit(f"{fid}: unknown or duplicate models {models}")
+        m = re.fullmatch(r"(\d)/(\d) (independiente|verificado)", f["agreement"])
+        if not m or int(m.group(1)) != len(models) or int(m.group(1)) > int(m.group(2)):
+            raise SystemExit(f"{fid}: agreement {f['agreement']!r} does not match its models")
+        if (f["category"] == "colision_entre_proyectos") != (len(pls) == 2):
+            raise SystemExit(f"{fid}: colision_entre_proyectos requires exactly two bills")
+        law = cg_law_ref(laws[f["law_id"]], f["law_art"], f["law_quote"])
+        bill = cg_bill(by[f["proyecto_ley"]])
+        if len(pls) == 2:
+            refs = [ws(r) for r in f["bill_art"].split(" vs ")]
+            if len(refs) != 2 or any(f"PL {pl[:5]}" not in r for pl, r in zip(pls, refs)):
+                raise SystemExit(f"{fid}: bill_art must read '<ref> (PL nnnnn) vs <ref> (PL nnnnn)'")
+            sides = [{"bill": bill, "ref": refs[0], "quote": display_quote(f["bill_quote"], False)},
+                     {"bill": cg_bill(by[pls[1]]), "ref": refs[1], "quote": display_quote(f["other_bill_quote"], False)}]
+        else:
+            side = {"bill": bill, "ref": ws(f["bill_art"]), "quote": display_quote(f["bill_quote"], False)}
+            if f.get("secondary_bill_quote"):
+                side["extra"] = display_quote(f["secondary_bill_quote"], False)
+            sides = [side]
+        views.append({
+            "id": fid,
+            "idx": idx,
+            "pls": pls,
+            "cat": f["category"],
+            "catLabel": CG_CAT[f["category"]],
+            "sev": f["severity"],
+            "sevLabel": CG_SEV[f["severity"]],
+            "title": ws(f["title"]),
+            "agreement": f["agreement"],
+            "independent": int(m.group(1)) >= 2,
+            "models": [CG_MODELS[x] for x in models],
+            "sides": sides,
+            "law": law,
+            "lawQuote": display_quote(f["law_quote"], False),
+            "explanation": ws(f["explanation"]),
+            "impact": ws(f["practical_impact"]),
+            "check": ws(f["self_refutation_check"]),
+        })
+
+    groups: list[str] = [CG_LEAD]
+    for v in views:
+        if v["pls"][0] not in groups:
+            groups.append(v["pls"][0])
+    cat_order, sev_order = list(CG_CAT), list(CG_SEV)
+    views.sort(key=lambda v: (groups.index(v["pls"][0]), v["id"] != CG_LEAD_FEATURED, sev_order.index(v["sev"]),
+                              cat_order.index(v["cat"]), v["idx"]))
+    for i, v in enumerate(views, 1):
+        v["n"] = f"{i:02d}"
+        del v["idx"]
+        v["cite"] = cg_cite(v, corte)
+
+    flagged = sorted({pl for v in views for pl in v["pls"]}, key=lambda pl: [b["proyecto_ley"] for b in raw_bills].index(pl))
+    clean_raw = col["bills_clean_zero_upheld"]
+    clean_ids = [c["proyecto_ley"] for c in clean_raw]
+    for c in clean_raw:
+        if c["proyecto_ley"] not in by or c["proyecto_ley"] not in deep or not ws(c.get("note")):
+            raise SystemExit(f"bills_clean_zero_upheld: {c['proyecto_ley']} unresolved, not deep-reviewed or without note")
+        if c["proyecto_ley"] in flagged:
+            raise SystemExit(f"bills_clean_zero_upheld: {c['proyecto_ley']} also has upheld findings")
+    if set(flagged) | set(clean_ids) != set(deep) or len(set(clean_ids)) != len(clean_ids):
+        raise SystemExit("every deep-reviewed bill must be either flagged or listed in bills_clean_zero_upheld")
+    clean = [{**cg_bill(by[c["proyecto_ley"]]), "note": ws(c["note"])} for c in clean_raw]
+    dismissed = {c["proyecto_ley"]: ws(c["note"]) for c in clean_raw}
+
+    note_raw = by[CG_NOTE_BILL]
+    if CG_NOTE_BILL in deep:
+        raise SystemExit(f"{CG_NOTE_BILL}: citation note bill must not be deep-reviewed")
+    for b in raw_bills:
+        if b["issues"] and b["proyecto_ley"] not in dismissed and b["proyecto_ley"] != CG_NOTE_BILL:
+            raise SystemExit(f"{b['proyecto_ley']}: automatic signal without editorial review (dismiss or publish it)")
+    issues = [i for i in note_raw["issues"] if i["kind"] == "repealedLaw"]
+    if len(issues) != 1 or len(note_raw["issues"]) != 1:
+        raise SystemExit(f"{CG_NOTE_BILL}: expected exactly one repealedLaw signal")
+    issue = issues[0]
+    old = laws[issue["dst_law"]]
+    if old.status == "inForce" or not old.repealed_by:
+        raise SystemExit(f"{CG_NOTE_BILL}: {old.id} is not a repealed norm")
+    frag = re.search(rf"[^;]*?{re.escape(old.number)}\)?", issue["quote"])
+    if not frag:
+        raise SystemExit(f"{CG_NOTE_BILL}: quote does not mention {old.number}")
+    rep = laws[old.repealed_by]
+    note = {
+        "bill": cg_bill(note_raw),
+        "law": old.cite,
+        "lawUrl": old.url,
+        "lawSpij": old.spij,
+        "repealedBy": rep.cite,
+        "repealedByUrl": rep.url,
+        "repealedBySpij": rep.spij,
+        "section": CG_SECTIONS[issue["section"]],
+        "inFormula": note_raw["formula_issues_count"] > 0,
+        "quote": display_quote(frag.group(0).strip(), True),
+    }
+    note["sentence"] = (
+        f"La {note['section']} del {note['bill']['stage'].lower()} cita {named(old)}, {derogad(old)} por {rep.gender} {rep.cite}. "
+        + ("La señal no figura en la fórmula legal; se registra como nota de cita y no como choque."
+           if not note["inFormula"] else "La cita figura también en la fórmula legal.")
+    )
+
+    count = Counter(pl for v in views for pl in v["pls"])
+    index = []
+    for b in raw_bills:
+        pl = b["proyecto_ley"]
+        review = "flagged" if pl in count else "clean" if pl in dismissed else "note" if pl == CG_NOTE_BILL else "scan"
+        index.append({**cg_bill(b), "tier": cg_tier(b), "review": review, "findings": count.get(pl, 0)})
+    tiers = Counter(r["tier"] for r in index)
+
+    lead_raw = by[CG_LEAD]
+    if CG_LEAD_TITLE_KEY not in lead_raw["titulo"]:
+        raise SystemExit(f"{CG_LEAD}: title no longer matches {CG_LEAD_NAME}")
+    featured = next(v for v in views if v["id"] == CG_LEAD_FEATURED)
+    if featured["pls"] != [CG_LEAD]:
+        raise SystemExit(f"{CG_LEAD_FEATURED} does not belong to {CG_LEAD}")
+    approved = re.search(r"En el texto aprobado por la Cámara de Diputados \(([^)]+)\) y remitido al Pleno del Senado",
+                         raw_by[CG_LEAD_FEATURED]["explanation"])
+    if not approved:
+        raise SystemExit(f"{CG_LEAD_FEATURED}: explanation no longer states the approval date")
+    lead_views = [v for v in views if CG_LEAD in v["pls"]]
+    for fid in CG_HOME:
+        if fid not in raw_by:
+            raise SystemExit(f"CG_HOME: {fid} not in data/congreso_collisions.json")
+
+    fam = sorted({m.split("/", 1)[0] for f in findings for m in f["models"]})
+    return {
+        "census": census,
+        "views": views,
+        "byId": {v["id"]: v for v in views},
+        "flagged": flagged,
+        "clean": clean,
+        "dismissed": dismissed,
+        "note": note,
+        "index": index,
+        "tiers": {k: tiers.get(k, 0) for k in ("agenda", "dictamen", "aprobado", "comision")},
+        "deep": deep,
+        "families": fam,
+        "method": col["method"],
+        "auditedAtUtc": col["audited_at_utc"],
+        "lead": {
+            "bill": cg_bill(lead_raw),
+            "name": CG_LEAD_NAME,
+            "approved": approved.group(1),
+            "findings": [v["id"] for v in lead_views],
+            "featured": CG_LEAD_FEATURED,
+            "byCat": Counter(v["cat"] for v in lead_views),
+            "alta": sum(1 for v in lead_views if v["sev"] == "alta"),
+        },
+    }
+
+
+CG_CAT_WORDS = {
+    "choque_constitucional": ("choque constitucional", "choques constitucionales"),
+    "colision_ley_vigente": ("colisión con ley vigente", "colisiones con leyes vigentes"),
+    "tecnica_legislativa": ("observación de técnica legislativa", "observaciones de técnica legislativa"),
+    "colision_entre_proyectos": ("colisión entre proyectos", "colisiones entre proyectos"),
+}
+CG_REVIEW = {"flagged": "Con choques verificados", "clean": "Sin choques confirmados", "note": "Nota de cita",
+             "scan": "Escaneo automático"}
+
+
+def plural(n: int, one: str, many: str) -> str:
+    return f"{miles(n)} {one if n == 1 else many}"
+
+
+def slug(s: str) -> str:
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def nb(text: str) -> str:
+    return re.sub(r"[\w.°]+(?:-[\w.°]+)+", lambda m: f'<span class="nb">{m.group(0)}</span>', esc(text))
+
+
+def cg_attrs(v: dict) -> str:
+    bills = [s["bill"] for s in v["sides"]]
+
+    def uniq(vals):
+        return "|".join(dict.fromkeys(vals))
+
+    return (f' data-camara="{esc(uniq(slug(b["camara"]) for b in bills))}"'
+            f' data-estado="{esc(uniq(slug(b["estadoLabel"]) for b in bills))}"'
+            f' data-bancada="{esc(uniq(slug(b["grupo"]) for b in bills))}"'
+            f' data-cat="{v["cat"]}" data-sev="{v["sev"]}" data-pl="{esc(uniq(b["id"] for b in bills))}"')
+
+
+def cg_chip(k: str, v: str, cls: str = "", href: str = "") -> str:
+    val = f'<a class="cg-v" href="{esc(href)}">{esc(v)}</a>' if href else f'<span class="cg-v">{esc(v)}</span>'
+    c = f' class="{cls}"' if cls else ""
+    return f'<li{c}><span class="cg-k">{esc(k)}</span> {val}</li>'
+
+
+def cg_bill_chips(b: dict, with_id: bool = True, with_camara: bool = True) -> list[str]:
+    out = [cg_chip("Expediente", b["id"], "cg-chip-id", f"/congreso?pl={b['id']}")] if with_id else []
+    if with_camara:
+        out.append(cg_chip("Cámara", b["camara"]))
+    out += [cg_chip("Estado", b["estadoLabel"]), cg_chip(b["grupoKind"], b["grupo"])]
+    if b["autor"]:
+        out.append(cg_chip("Autor principal", b["autor"]))
+    out.append(cg_chip("Documento auditado", b["stage"]))
+    return out
+
+
+def cg_side_bill(side: dict, cross: bool) -> str:
+    b = side["bill"]
+    chips = (f'<ul class="cg-chips cg-chips--side" aria-label="Ficha de {esc(b["id"])}">'
+             f'{"".join(cg_bill_chips(b, True, False))}</ul>') if cross else ""
+    extra = (f'<p class="cg-extra-k">Cita complementaria del mismo documento</p>'
+             f'<blockquote class="cg-q cg-q--extra"><p>“{esc(side["extra"])}”</p></blockquote>') if side.get("extra") else ""
+    return (f'<section class="cg-side cg-side--bill" aria-label="Proyecto de ley {esc(b["id"])}">'
+            f'<p class="cg-side-k">Proyecto de ley · SPLey</p>{chips}'
+            f'<p class="cg-ref">{nb(side["ref"])}</p>'
+            f'<blockquote class="cg-q"><p>“{esc(side["quote"])}”</p></blockquote>{extra}'
+            f'<p class="cg-links">{ext(b["portal"], "Ver expediente en SPLey")} {ext(b["pdf"], "PDF oficial")}</p></section>')
+
+
+def cg_side_law(v: dict) -> str:
+    law = v["law"]
+    return (f'<section class="cg-side cg-side--law" aria-label="Norma vigente">'
+            f'<p class="cg-side-k">Norma vigente · SPIJ</p>'
+            f'<p class="cg-ref">{nb(law["name"])} · {nb(law["artLabel"])}</p>'
+            f'<blockquote class="cg-q"><p>“{esc(v["lawQuote"])}”</p></blockquote>'
+            f'<p class="cg-links">{ext(law["url"], "Ver en el SPIJ <span>" + esc(law["spij"]) + "</span>")}</p></section>')
+
+
+def cg_proof(v: dict, extra_cls: str = "") -> str:
+    cross = len(v["sides"]) == 2
+    cls = "cg-proof" + (" cg-proof--3" if cross else "") + (f" {extra_cls}" if extra_cls else "")
+    return f'<div class="{cls}">{"".join(cg_side_bill(s, cross) for s in v["sides"])}{cg_side_law(v)}</div>'
+
+
+def cg_body(v: dict) -> str:
+    return (f'<div class="cg-body"><p><span class="lead-in">Análisis jurídico.</span> {esc(v["explanation"])}</p>'
+            f'<p><span class="lead-in">Consecuencia práctica.</span> {esc(v["impact"])}</p></div>')
+
+
+def render_cg_card(v: dict) -> str:
+    sides = v["sides"]
+    if len(sides) == 2:
+        links = " ".join(f'<a class="cg-v" href="/congreso?pl={esc(s["bill"]["id"])}">{esc(s["bill"]["id"])}</a>' for s in sides)
+        chips = [f'<li class="cg-chip-id"><span class="cg-k">Expedientes</span> {links}</li>',
+                 cg_chip("Cámara", " y ".join(dict.fromkeys(s["bill"]["camara"] for s in sides)))]
+    else:
+        chips = cg_bill_chips(sides[0]["bill"])
+    chips.append(cg_chip("Severidad", v["sevLabel"], f"cg-sev cg-sev--{v['sev']}"))
+    chips.append(cg_chip("Acuerdo", v["agreement"], "cg-agree" + (" is-independent" if v["independent"] else "")))
+    fid = v["id"]
+    return (f'<article class="cg-card" id="{fid}"{cg_attrs(v)} aria-labelledby="{fid}-t">'
+            f'<header class="cg-head"><p class="cg-n">Hallazgo {v["n"]} <span class="cg-id">{fid}</span></p>'
+            f'<span class="chip chip--{CG_CAT_TONE[v["cat"]]}">{esc(v["catLabel"])}</span></header>'
+            f'<ul class="cg-chips" aria-label="Ficha del hallazgo">{"".join(chips)}</ul>'
+            f'<h3 class="cg-title" id="{fid}-t">{nb(v["title"])}</h3>'
+            + cg_proof(v) + cg_body(v)
+            + f'<details class="proof cg-check"><summary>Contraprueba de la revisión</summary><p>{esc(v["check"])}</p></details>'
+            f'<footer class="cg-foot"><p class="cg-meta">Revisión: {esc(" + ".join(v["models"]))} · Citas cotejadas con SPLey y SPIJ</p>'
+            f'<div class="cg-actions"><button type="button" class="btn-cite cg-copy" data-f="{fid}">Copiar ficha</button>'
+            f'<button type="button" class="btn-cite cg-png" data-f="{fid}">Descargar PNG (1200×675)</button>'
+            f'<a class="btn-text" href="/congreso?id={fid}">Enlace permanente</a></div></footer></article>')
+
+
+def render_cg_cards(CG: dict) -> str:
+    return "\n".join(render_cg_card(v) for v in CG["views"])
+
+
+def render_cg_filters(CG: dict) -> str:
+    views = CG["views"]
+
+    def per_view(fn):
+        c: Counter = Counter()
+        labels: dict[str, str] = {}
+        for v in views:
+            seen = {}
+            for s in v["sides"]:
+                key, label = fn(s["bill"])
+                seen[key] = label
+            for key, label in seen.items():
+                c[key] += 1
+                labels[key] = label
+        return c, labels
+
+    def options(pairs: list[tuple[str, str, int]]) -> str:
+        return "".join(f'<option value="{esc(k)}" data-label="{esc(lbl)}">{esc(lbl)} ({n})</option>' for k, lbl, n in pairs)
+
+    cam_c, cam_l = per_view(lambda b: (slug(b["camara"]), b["camara"]))
+    cam = [(slug(c), c, cam_c[slug(c)]) for c in CG_CAMARAS if cam_c[slug(c)]]
+    est_c, est_l = per_view(lambda b: (slug(b["estadoLabel"]), b["estadoLabel"]))
+    est = [(slug(lbl), lbl, est_c[slug(lbl)]) for lbl in dict.fromkeys(ESTADOS.values()) if est_c[slug(lbl)]]
+    grp_c, grp_l = per_view(lambda b: (slug(b["grupo"]), b["grupo"]))
+    kinds: dict[str, set] = {"Bancada": set(), "Proponente": set()}
+    for v in views:
+        for s in v["sides"]:
+            kinds[s["bill"]["grupoKind"]].add(slug(s["bill"]["grupo"]))
+    grp = "".join(
+        f'<optgroup label="{kind}">{options(sorted(((k, grp_l[k], grp_c[k]) for k in keys), key=lambda x: x[1]))}</optgroup>'
+        for kind, keys in kinds.items() if keys
+    )
+    cat_c = Counter(v["cat"] for v in views)
+    sev_c = Counter(v["sev"] for v in views)
+    cat = [(k, lbl, cat_c[k]) for k, lbl in CG_CAT.items() if cat_c[k]]
+    sev = [(k, lbl, sev_c[k]) for k, lbl in CG_SEV.items() if sev_c[k]]
+
+    def select(name: str, label: str, all_label: str, inner: str) -> str:
+        return (f'<div class="f-field"><label class="field-k" for="cg-{name}">{label}</label>'
+                f'<select id="cg-{name}" name="{name}"><option value="">{all_label}</option>{inner}</select></div>')
+
+    return (
+        '<form class="cg-filters" id="cg-filters" role="search" aria-label="Filtrar choques verificados">'
+        '<div class="f-field cg-f-q"><label class="field-k" for="cg-q">Búsqueda libre</label>'
+        '<input id="cg-q" name="q" type="search" placeholder="307-A, copago, TIMA, 00410" autocomplete="off" spellcheck="false"></div>'
+        + select("camara", "Cámara", "Todas", options(cam))
+        + select("estado", "Estado", "Todos", options(est))
+        + select("bancada", "Bancada / Proponente", "Todas", grp)
+        + select("cat", "Categoría", "Todas", options(cat))
+        + select("sev", "Severidad", "Todas", options(sev))
+        + "</form>"
+    )
+
+
+def render_cg_lead(CG: dict) -> str:
+    L = CG["lead"]
+    b = L["bill"]
+    v = CG["byId"][L["featured"]]
+    parts = [plural(L["byCat"][k], *CG_CAT_WORDS[k]) for k in CG_CAT if L["byCat"][k]]
+    n = len(L["findings"])
+    items = "".join(
+        f'<li><a href="/congreso?id={fid}"><span class="s-n">{CG["byId"][fid]["n"]}</span>'
+        f'<span class="s-body"><span class="s-norma">{esc(CG["byId"][fid]["catLabel"])} · Severidad '
+        f'{esc(CG["byId"][fid]["sevLabel"].lower())}</span><span class="s-title">{nb(CG["byId"][fid]["title"])}</span></span></a></li>'
+        for fid in L["findings"]
+    )
+    return (
+        f'<article class="cg-lead" id="caso-destacado" aria-labelledby="lead-t">'
+        f'<header class="cg-lead-head"><p class="case-head"><span class="case-n">Caso destacado</span> '
+        f'<span class="case-rama">{esc(b["camaraFull"])} · {esc(b["estadoLabel"])}</span></p>'
+        f'<ul class="cg-chips" aria-label="Ficha del expediente">{"".join(cg_bill_chips(b))}</ul>'
+        f'<h2 class="cg-lead-title" id="lead-t">{esc(L["name"])}: {plural(n, "hallazgo verificado", "hallazgos verificados")} '
+        f'en el texto en agenda del Pleno del Senado</h2>'
+        f'<p class="cg-lead-dek">El texto aprobado por la Cámara de Diputados ({esc(L["approved"])}) y remitido al Pleno del Senado '
+        f'registra {esc(joiner(parts))}; {plural(L["alta"], "es", "son")} de severidad alta. Hallazgo destacado: {nb(v["title"])}.</p>'
+        f'</header>'
+        + cg_proof(v, "cg-proof--lead") +
+        f'<div class="cg-lead-grid">{cg_body(v)}'
+        f'<nav class="cg-lead-list" aria-labelledby="lead-list-t"><p class="sumario-k" id="lead-list-t">Los {n} hallazgos del expediente</p>'
+        f'<ol class="sumario-list">{items}</ol></nav></div>'
+        f'<footer class="cg-lead-foot">'
+        f'{ext(b["portal"], "Ver expediente en SPLey", "btn btn--ink")} {ext(b["pdf"], "PDF oficial", "btn btn--line")} '
+        f'<button type="button" class="btn-cite cg-png" data-f="{v["id"]}">Descargar PNG (1200×675)</button> '
+        f'<button type="button" class="btn-cite cg-copy" data-f="{v["id"]}">Copiar ficha</button> '
+        f'<a class="btn-text" href="/congreso?pl={esc(b["id"])}">Ver los {n} hallazgos en el explorador</a></footer></article>'
+    )
+
+
+def cg_table(rows: list[str], heads: list[str], caption: str, cls: str = "") -> str:
+    th = "".join(f'<th scope="col">{esc(h)}</th>' for h in heads)
+    return (f'<div class="cg-table-wrap{(" " + cls) if cls else ""}"><table class="cg-table"><caption class="sr-only">{esc(caption)}</caption>'
+            f'<thead><tr>{th}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+
+def cg_id_cell(b: dict) -> str:
+    return (f'<td data-label="Expediente"><span class="cg-td-id">{ext(b["portal"], esc(b["id"]))}</span>'
+            f'<span class="cg-td-t">{esc(b["titulo"])}</span></td>')
+
+
+def render_cg_clean(CG: dict) -> str:
+    rows = [
+        f'<tr id="exp-{c["id"]}" data-pl="{c["id"]}">{cg_id_cell(c)}<td data-label="Cámara">{esc(c["camara"])}</td>'
+        f'<td data-label="Estado">{esc(c["estadoLabel"])}</td><td data-label="{esc(c["grupoKind"])}">{esc(c["grupo"])}</td>'
+        f'<td data-label="Documento auditado">{esc(c["stage"])}</td><td data-label="Resultado">{esc(c["note"])}</td></tr>'
+        for c in CG["clean"]
+    ]
+    return cg_table(rows, ["Expediente", "Cámara", "Estado", "Bancada / Proponente", "Documento auditado", "Resultado de la revisión"],
+                    "Expedientes revisados a fondo sin choques confirmados", "cg-table-wrap--clean")
+
+
+def render_cg_note(CG: dict) -> str:
+    N = CG["note"]
+    b = N["bill"]
+    return (f'<aside class="cg-note" id="exp-note" aria-labelledby="note-t"><p class="cg-side-k">Nota de cita</p>'
+            f'<h3 class="cg-note-t" id="note-t">Expediente {esc(b["id"])} · {esc(b["estadoLabel"])} · {esc(b["grupoKind"])}: {esc(b["grupo"])}</h3>'
+            f'<p class="cg-note-p">{esc(N["sentence"])}</p><blockquote class="cg-q"><p>“{esc(N["quote"])}”</p></blockquote>'
+            f'<p class="cg-links">{ext(b["portal"], "Ver expediente en SPLey")} {ext(b["pdf"], "PDF oficial")} '
+            f'{ext(N["lawUrl"], "Norma derogada en el SPIJ <span>" + esc(N["lawSpij"]) + "</span>")} '
+            f'{ext(N["repealedByUrl"], "Norma vigente en el SPIJ <span>" + esc(N["repealedBySpij"]) + "</span>")}</p></aside>')
+
+
+def render_cg_index(CG: dict) -> str:
     rows = []
-    for b in bills:
-        na, nf = len(b["alerts"]), len(b["forms"])
-        sig = (f'<span class="sig sig--alert{" is-zero" if not na else ""}"><b>{na}</b> de fondo</span>'
-               f'<span class="sig{" is-zero" if not nf else ""}"><b>{nf}</b> de forma</span>')
-        body = [f'<p class="b-meta"><span>Artículos revisados: {b["articles"]}</span><span>Extracción: {esc(b["method"])}</span>'
-                f'{ext(b["url"], "Expediente en el SPLey")}</p>']
-        if b["alerts"]:
-            body.append(f'<h4 class="b-h">Alertas de fondo</h4><ul class="alert-list">{render_alert_items(b["alerts"])}</ul>')
-        if b["forms"]:
-            items = "".join(
-                f'<li><span class="mono">Art. {esc(f["art"])}</span> {esc(f["text"])}'
-                + (f' <q>{esc(f["quote"])}</q>' if f["quote"] else "") + "</li>"
-                for f in b["forms"]
-            )
-            body.append(f'<h4 class="b-h">Señales de forma para revisión manual</h4><ul class="form-list">{items}</ul>')
-        if not b["alerts"] and not b["forms"]:
-            body.append('<p class="b-none">Sin señales automáticas en el texto revisado.</p>')
+    for r in CG["index"]:
+        if r["review"] == "flagged":
+            res = f'<a href="/congreso?pl={r["id"]}">{plural(r["findings"], "choque verificado", "choques verificados")}</a>'
+        elif r["review"] == "clean":
+            res = f'<a href="#exp-{r["id"]}">{CG_REVIEW["clean"]}</a>'
+        elif r["review"] == "note":
+            res = f'<a href="#exp-note">{CG_REVIEW["note"]}</a>'
+        else:
+            res = CG_REVIEW["scan"]
         rows.append(
-            f'<li class="bill"><details><summary class="bill-row"><span class="b-id">{esc(b["id"])}</span>'
-            f'<span class="b-date">{esc(b["fechaCorta"])}</span><span class="b-title">{esc(b["titulo"])}</span>'
-            f'<span class="b-state">{esc(b["estado"])}</span><span class="b-sig">{sig}</span></summary>'
-            f'<div class="bill-body">{"".join(body)}</div></details></li>'
+            f'<tr id="idx-{r["id"]}" data-pl="{r["id"]}" class="cg-r--{r["review"]}">{cg_id_cell(r)}'
+            f'<td data-label="Cámara">{esc(r["camara"])}</td><td data-label="Estado">{esc(r["estadoLabel"])}</td>'
+            f'<td data-label="{esc(r["grupoKind"])}">{esc(r["grupo"])}</td><td data-label="Documento">{esc(r["stage"])}</td>'
+            f'<td data-label="Revisión">{res}</td><td data-label="Fuente">{ext(r["portal"], "SPLey")} {ext(r["pdf"], "PDF")}</td></tr>'
         )
-    return '<ul class="bills">' + "\n".join(rows) + "</ul>"
+    return cg_table(rows, ["Expediente", "Cámara", "Estado", "Bancada / Proponente", "Documento", "Revisión", "Fuente"],
+                    "Índice de expedientes activos escaneados", "cg-table-wrap--index")
+
+
+def render_cg_home(CG: dict) -> str:
+    cards = []
+    for fid in CG_HOME:
+        v = CG["byId"][fid]
+        s = v["sides"][0]
+        b = s["bill"]
+        law = v["law"]
+        cards.append(
+            f'<article class="cgh-card"><header class="cgh-head">'
+            f'<span class="chip chip--{CG_CAT_TONE[v["cat"]]}">{esc(v["catLabel"])}</span> '
+            f'<span class="mono">Expediente {esc(b["id"])}</span></header>'
+            f'<p class="cgh-meta">{esc(b["camara"])} · {esc(b["estadoLabel"])} · {esc(b["grupoKind"])}: {esc(b["grupo"])}</p>'
+            f'<h3 class="cgh-title">{nb(v["title"])}</h3>'
+            f'<figure class="cgh-q"><figcaption>Proyecto de ley · {nb(s["ref"])}</figcaption>'
+            f'<blockquote><p>“{esc(s["quote"])}”</p></blockquote></figure>'
+            f'<figure class="cgh-q cgh-q--law"><figcaption>{nb(law["name"])} · {nb(law["artLabel"])}</figcaption>'
+            f'<blockquote><p>“{esc(v["lawQuote"])}”</p></blockquote></figure>'
+            f'<footer class="cgh-foot"><span class="cgh-agree{" is-independent" if v["independent"] else ""}">Acuerdo {esc(v["agreement"])}</span> '
+            f'<a class="btn-text" href="/congreso?id={fid}">Ver ficha completa</a></footer></article>'
+        )
+    return f'<div class="cgh-grid">{"".join(cards)}</div>'
+
+
+CG_TITLE = "Monitor de proyectos del Congreso 2026-2031 · leyes-pe"
+CG_H1 = "Proyectos de ley frente a la normativa vigente"
+
+
+def cg_description(K: dict) -> str:
+    desc = (f"Auditoría de {K['cg_scanned']} proyectos activos del Congreso bicameral 2026-2031 (Diputados y Senado): "
+            f"{K['cg_findings']} choques verificados contra la Constitución y leyes del SPIJ.")
+    if len(CG_TITLE) > 60 or not 120 <= len(desc) <= 160:
+        raise SystemExit(f"/congreso: title ({len(CG_TITLE)}) must be <= 60 and description ({len(desc)}) 120-160 chars")
+    return desc
+
+
+def cg_faqs(K: dict, CG: dict) -> list[tuple[str, str]]:
+    t = CG["tiers"]
+    const: dict[str, list[str]] = {}
+    for v in CG["views"]:
+        if v["cat"] == "choque_constitucional":
+            arts = const.setdefault(v["sides"][0]["bill"]["id"], [])
+            label = v["law"]["artLabel"].replace("Art.", "art.", 1)
+            if label not in arts:
+                arts.append(label)
+    n_const = sum(1 for v in CG["views"] if v["cat"] == "choque_constitucional")
+    items = "; ".join(f"{pl} ({' y '.join(arts)})" for pl, arts in const.items())
+    L = CG["lead"]
+    titles = "; ".join(CG["byId"][fid]["title"] for fid in L["findings"])
+    names = joiner(sorted({m for v in CG["views"] for m in v["models"]}))
+    faqs = [
+        (
+            "¿Cuántos proyectos de ley tiene el Congreso bicameral 2026-2031?",
+            f"Al corte del {K['congreso_date']} ({K['congreso_time']}, hora de Lima), el portal SPLey v3.5.0 registra "
+            f"{K['cg_census']} expedientes del período 2026-2031: {K['cg_dip']} de la Cámara de Diputados, {K['cg_sen']} del "
+            f"Senado y {K['cg_con']} del Congreso de la República. leyes-pe escaneó {K['cg_scanned']} expedientes activos: "
+            f"{miles(t['agenda'])} en agenda o debate del Pleno, {miles(t['dictamen'])} con dictamen, {miles(t['aprobado'])} "
+            f"aprobados y {miles(t['comision'])} en comisión en el Senado o el Congreso.",
+        ),
+        (
+            "¿Qué proyectos de ley 2026-2031 chocan con la Constitución?",
+            f"leyes-pe verificó {plural(n_const, 'choque constitucional', 'choques constitucionales')} en "
+            f"{plural(len(const), 'expediente', 'expedientes')}: {items} de la Constitución Política del Perú. Cada ficha cita "
+            "literalmente el proyecto (SPLey) y la norma constitucional (SPIJ).",
+        ),
+        (
+            f"¿Qué observó leyes-pe en el {L['name']} (expediente {L['bill']['id']})?",
+            f"{plural(len(L['findings']), 'hallazgo verificado', 'hallazgos verificados')} en el texto aprobado por la Cámara "
+            f"de Diputados ({L['approved']}) y remitido al Pleno del Senado: {titles}.",
+        ),
+    ]
+    for v in CG["views"]:
+        if v["cat"] == "colision_entre_proyectos":
+            a, b = (s["bill"] for s in v["sides"])
+            faqs.append((
+                f"¿Por qué chocan los proyectos {a['id']} y {b['id']}?",
+                f"{v['explanation']} {v['impact']}",
+            ))
+    faqs += [
+        (
+            "¿Cómo verifica leyes-pe cada choque entre un proyecto y la ley vigente?",
+            f"Los {K['cg_deep']} expedientes revisados a fondo se analizaron con {K['cg_families']} familias de modelos de "
+            f"lenguaje ({names}), cada hallazgo con una contraprueba de autorrefutación. Solo se publican hallazgos cuya cita "
+            "del proyecto coincide palabra por palabra con el PDF oficial del SPLey y cuya cita de la norma coincide con el "
+            "texto consolidado del SPIJ; la compilación del sitio vuelve a cotejar cada cita de la norma y falla si alguna no "
+            f"aparece. Resultado: {K['cg_flagged']} expedientes con observaciones y {K['cg_clean']} sin choques confirmados.",
+        ),
+        (
+            "¿Un choque verificado equivale a una declaración de inconstitucionalidad?",
+            "No. Las fichas documentan incompatibilidades textuales entre un proyecto y la normativa vigente para informar el "
+            "debate. Solo el Tribunal Constitucional declara la inconstitucionalidad de una ley y el Poder Judicial puede "
+            "inaplicarla en un caso concreto. Es información técnica, no dictamen ni asesoría legal.",
+        ),
+    ]
+    return faqs
+
+
+def render_cg_faq(faqs: list[tuple[str, str]]) -> str:
+    items = "".join(
+        f'<details class="m-item"{" open" if i == 0 else ""}><summary><span class="m-n">{i + 1:02d}</span>'
+        f'<span class="m-t">{esc(q)}</span></summary><div class="m-body"><p>{esc(a)}</p></div></details>'
+        for i, (q, a) in enumerate(faqs)
+    )
+    return f'<div class="method cg-faq">{items}</div>'
+
+
+def render_cg_meta(K: dict) -> str:
+    url = f"{SITE}/congreso"
+    og_desc = (f"Monitor bicameral 2026-2031: {K['cg_scanned']} proyectos activos escaneados y {K['cg_findings']} choques "
+               "verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ.")
+    alt = (f"leyes-pe, monitor del Congreso 2026-2031: {K['cg_census']} expedientes, {K['cg_scanned']} activos escaneados "
+           f"y {K['cg_findings']} choques verificados.")
+    return "\n".join([
+        f"<title>{esc(CG_TITLE)}</title>",
+        f'<meta name="description" content="{esc(cg_description(K))}">',
+        f'<link rel="canonical" href="{url}">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:locale" content="es_PE">',
+        '<meta property="og:site_name" content="leyes-pe · Crafter Research">',
+        f'<meta property="og:title" content="{esc(CG_H1)}">',
+        f'<meta property="og:description" content="{esc(og_desc)}">',
+        f'<meta property="og:url" content="{url}">',
+        f'<meta property="og:image" content="{SITE}/og-congreso.png">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:image:alt" content="{esc(alt)}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ])
+
+
+def render_jsonld_congreso(K: dict, faqs: list[tuple[str, str]], iso: str) -> str:
+    url = f"{SITE}/congreso"
+    graph = _base_entities() + [
+        {
+            "@type": "Dataset",
+            "@id": f"{url}#dataset",
+            "name": "Monitor de proyectos de ley del Congreso bicameral 2026-2031",
+            "description": (
+                f"Censo de {K['cg_census']} expedientes del período 2026-2031 en el SPLey v3.5.0 ({K['cg_dip']} de la Cámara "
+                f"de Diputados, {K['cg_sen']} del Senado y {K['cg_con']} del Congreso), {K['cg_scanned']} proyectos activos "
+                f"escaneados y {K['cg_findings']} choques verificados palabra por palabra contra la Constitución y las leyes "
+                "vigentes del SPIJ."
+            ),
+            "url": url,
+            "inLanguage": "es-PE",
+            "dateModified": iso,
+            "license": "https://opensource.org/licenses/MIT",
+            "isAccessibleForFree": True,
+            "creator": {"@id": "https://www.railly.dev/#person"},
+            "publisher": {"@id": "https://crafter.ing/#organization"},
+            "isPartOf": {"@id": f"{SITE}/#website"},
+            "isBasedOn": ["https://wb2server.congreso.gob.pe/spley-portal/", "https://spij.minjus.gob.pe"],
+            "distribution": [{
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{SITE}/congreso.json",
+                "name": "Monitor del Congreso 2026-2031 (JSON)",
+            }],
+        },
+        {
+            "@type": "WebPage",
+            "@id": f"{url}#webpage",
+            "name": CG_H1,
+            "description": cg_description(K),
+            "url": url,
+            "inLanguage": "es-PE",
+            "dateModified": iso,
+            "primaryImageOfPage": f"{SITE}/og-congreso.png",
+            "isPartOf": {"@id": f"{SITE}/#website"},
+            "about": {"@id": f"{url}#dataset"},
+            "breadcrumb": {"@id": f"{url}#breadcrumb"},
+            "author": {"@id": "https://www.railly.dev/#person"},
+            "publisher": {"@id": "https://crafter.ing/#organization"},
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": f"{url}#breadcrumb",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "leyes-pe", "item": f"{SITE}/"},
+                {"@type": "ListItem", "position": 2, "name": "Monitor del Congreso 2026-2031", "item": url},
+            ],
+        },
+        {
+            "@type": "FAQPage",
+            "@id": f"{url}#faq",
+            "inLanguage": "es-PE",
+            "isPartOf": {"@id": f"{url}#webpage"},
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs
+            ],
+        },
+    ]
+    return _ld_script(graph)
+
+
+def cg_payload(CG: dict, K: dict, scan_utc: str) -> str:
+    L = CG["lead"]
+    payload = {
+        "meta": {
+            "site": SITE,
+            "page": f"{SITE}/congreso",
+            "periodo": "2026-2031",
+            "scannedAtUtc": scan_utc,
+            "auditedAtUtc": CG["auditedAtUtc"],
+            "corte": f"{K['congreso_date']}, {K['congreso_time']} (hora de Lima)",
+            "corteCorto": K["congreso_short"],
+            "method": CG["method"],
+            "sources": ["data/congreso_ci.json", "data/congreso_collisions.json", "catalog/pilot.json",
+                        "data/manifest.json", "data/parsed/*.json"],
+            "disclaimer": "Información técnica. No constituye dictamen ni asesoría legal.",
+        },
+        "census": {k: CG["census"][k] for k in ("total", "diputados", "senado", "congreso", "top_estados")},
+        "stats": {
+            "scanned": len(CG["index"]),
+            "deepReviewed": len(CG["deep"]),
+            "findings": len(CG["views"]),
+            "flagged": len(CG["flagged"]),
+            "clean": len(CG["clean"]),
+            "cross": sum(1 for v in CG["views"] if v["cat"] == "colision_entre_proyectos"),
+            "independent": sum(1 for v in CG["views"] if v["independent"]),
+            "families": CG["families"],
+            "bySeverity": {k: sum(1 for v in CG["views"] if v["sev"] == k) for k in CG_SEV},
+            "byCategory": {k: sum(1 for v in CG["views"] if v["cat"] == k) for k in CG_CAT},
+            "tiers": CG["tiers"],
+        },
+        "labels": {"category": CG_CAT, "severity": CG_SEV},
+        "lead": {"bill": L["bill"], "name": L["name"], "approved": L["approved"], "findings": L["findings"],
+                 "featured": L["featured"]},
+        "findings": CG["views"],
+        "flagged": CG["flagged"],
+        "clean": CG["clean"],
+        "note": CG["note"],
+        "bills": CG["index"],
+    }
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
+def png_size(path: Path) -> tuple[int, int]:
+    head = path.read_bytes()[:24]
+    if head[:8] != b"\x89PNG\r\n\x1a\n" or head[12:16] != b"IHDR":
+        raise SystemExit(f"{path.relative_to(ROOT)} is not a PNG")
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
 
 
 def render_manifest(laws: dict[str, Law], order: list[str]) -> str:
@@ -1489,6 +2294,12 @@ def _dataset_node(K: dict, snap_iso: str) -> dict:
                 "contentUrl": f"{SITE}/mapa.json",
                 "name": "Plano estructural de 85 normas y 10,980 artículos (JSON)",
             },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{SITE}/congreso.json",
+                "name": "Monitor del Congreso bicameral 2026-2031 (JSON)",
+            },
         ],
     }
 
@@ -1523,9 +2334,10 @@ def render_jsonld_home(K: dict, snap_iso: str) -> str:
         ),
         (
             "¿leyes-pe analiza los proyectos de ley nuevos del Congreso del Perú?",
-            f"Sí. El monitor conecta con el portal oficial SPLey v3.5.0 del Congreso y ha escaneado {K['bills_scanned']} "
-            f"proyectos de ley 2026, detectando citas a normas derogadas (como la Ley N.° 30225) y entidades extintas "
-            "(como CONASEV) en proyectos presentados antes de su votación.",
+            f"Sí. El monitor del Congreso ({SITE}/congreso) consulta el portal oficial SPLey v3.5.0 del Congreso bicameral: "
+            f"de {K['cg_census']} expedientes del período 2026-2031 escaneó {K['cg_scanned']} proyectos activos y publica "
+            f"{K['cg_findings']} choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, "
+            "cada uno con la cita del proyecto, la cita de la norma y los enlaces oficiales.",
         ),
         (
             "¿Los resultados de leyes-pe constituyen asesoría o dictamen legal?",
@@ -1557,8 +2369,8 @@ def render_jsonld_home(K: dict, snap_iso: str) -> str:
             "headline": "Errores verificados en la legislación peruana vigente",
             "description": (
                 f"Auditoría formal en Lean {K['lean_version']} de {K['laws_total']} normas peruanas del SPIJ "
-                f"({K['articles_total']} artículos) y {K['bills_scanned']} proyectos de ley del Congreso: "
-                f"{K['published_total']} hallazgos verificados con cita literal."
+                f"({K['articles_total']} artículos) y {K['cg_scanned']} proyectos de ley activos del Congreso 2026-2031: "
+                f"{K['published_total']} hallazgos verificados con cita literal y {K['cg_findings']} choques de proyectos verificados."
             ),
             "url": f"{SITE}/",
             "image": f"{SITE}/og.png",
@@ -1640,27 +2452,40 @@ def render_sitemap(snap_iso: str, congreso_iso: str) -> str:
         "  </url>\n"
         "  <url>\n"
         f"    <loc>{SITE}/mapa</loc>\n"
-        f"    <lastmod>{congreso_iso}</lastmod>\n"
+        f"    <lastmod>{snap_iso}</lastmod>\n"
         "    <changefreq>weekly</changefreq>\n"
+        "    <priority>0.9</priority>\n"
+        "  </url>\n"
+        "  <url>\n"
+        f"    <loc>{SITE}/congreso</loc>\n"
+        f"    <lastmod>{congreso_iso}</lastmod>\n"
+        "    <changefreq>daily</changefreq>\n"
         "    <priority>0.9</priority>\n"
         "  </url>\n"
         "</urlset>\n"
     )
 
 
-def render_llms_txt(K: dict, cases: list[dict], bills: list[dict]) -> str:
-    alerted = [b for b in bills if b["alerts"]]
+def render_llms_txt(K: dict, cases: list[dict], CG: dict) -> str:
     case_lines = "\n".join(
         f"- Caso {c['n']} ({SUM_NORMA[c['n']]}): {c['title']} ({SITE}/#caso-{c['n']})"
         for c in cases
     )
-    bill_lines = "\n".join(
-        f"- {b['id']} ({b['fecha']}): {b['titulo']} ({b['url']})"
-        for b in alerted
+    cg_lines = "\n".join(
+        f"- {v['id']} · {' y '.join(s['bill']['id'] for s in v['sides'])} "
+        f"({' / '.join(dict.fromkeys(s['bill']['camara'] for s in v['sides']))}; "
+        f"{'; '.join(s['bill']['estadoLabel'] + ', ' + s['bill']['grupoKind'].lower() + ': ' + s['bill']['grupo'] for s in v['sides'])}) · "
+        f"{v['catLabel']}, severidad {v['sevLabel'].lower()}, acuerdo {v['agreement']}: {v['title']} "
+        f"[{v['law']['abbr']}, {v['law']['artLabel']}] ({SITE}/congreso?id={v['id']})"
+        for v in CG["views"]
     )
+    clean_lines = "\n".join(f"- {c['id']} ({c['camara']}, {c['estadoLabel']}): {c['note']}" for c in CG["clean"])
+    N = CG["note"]
+    L = CG["lead"]
+    t = CG["tiers"]
     return f"""# leyes-pe
 
-> Verificación formal de legislación peruana en Lean {K['lean_version']} sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso del Perú (SPLey v3.5.0). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
+> Verificación formal de legislación peruana en Lean {K['lean_version']} sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso bicameral del Perú 2026-2031 (SPLey v3.5.0). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
 
 ## Entidad y autoría
 
@@ -1670,13 +2495,15 @@ def render_llms_txt(K: dict, cases: list[dict], bills: list[dict]) -> str:
 - Autor: Railly Hugo (https://www.railly.dev)
 - Código fuente y pruebas Lean 4: {REPO_URL} (licencia MIT; textos normativos en dominio público conforme al art. 9 del D.L. N.° 822)
 - Snapshot SPIJ: {K['snapshot_date']} ({K['corpus_mb']}, manifiesto SHA-256)
+- Corte SPLey del monitor del Congreso: {K['congreso_date']}, {K['congreso_time']} (hora de Lima)
 
 ## Superficies principales
 
-- [Observatorio y casos críticos]({SITE}/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de {K['published_total']} hallazgos confiables ({K['holds_total']} señales de extracción retenidas detrás de toggle), monitor del Congreso y metodología.
+- [Observatorio y casos críticos]({SITE}/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de {K['published_total']} hallazgos confiables ({K['holds_total']} señales de extracción retenidas detrás de toggle), resumen del monitor del Congreso y metodología.
 - [El plano de la legislación peruana]({SITE}/mapa): visualización interactiva de las {K['laws_total']} normas y {K['articles_total']} artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
-- [Referencia completa para agentes]({SITE}/llms-full.txt): todos los casos críticos, los {K['deep_total']} hallazgos de lectura jurídica de {K['deep_families']} familias de modelos, pruebas Lean 4 y comandos CLI.
-- [Datos abiertos (JSON)]({SITE}/data.json) y [Plano (JSON)]({SITE}/mapa.json).
+- [Monitor del Congreso 2026-2031]({SITE}/congreso): censo bicameral de {K['cg_census']} expedientes, {K['cg_scanned']} proyectos activos escaneados y {K['cg_findings']} choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, con fichas citables, filtros por cámara, estado, bancada, categoría y severidad, y tarjetas PNG 1200x675.
+- [Referencia completa para agentes]({SITE}/llms-full.txt): todos los casos críticos, los {K['deep_total']} hallazgos de lectura jurídica de {K['deep_families']} familias de modelos, los {K['cg_findings']} choques del Congreso con sus citas literales, pruebas Lean 4 y comandos CLI.
+- Datos abiertos (JSON): [hallazgos]({SITE}/data.json), [plano]({SITE}/mapa.json) y [monitor del Congreso]({SITE}/congreso.json).
 
 ## Cifras verificadas (snapshot {K['snapshot_short']})
 
@@ -1686,15 +2513,30 @@ def render_llms_txt(K: dict, cases: list[dict], bills: list[dict]) -> str:
 - Hallazgos publicados: {K['published_total']} ({K['deep_total']} de fondo y {K['auto_published']} estructurales; {K['holds_total']} señales de parser retenidas por transparencia).
 - Teoremas Lean {K['lean_version']} auditados: {K['theorems']} / {K['theorems']} (0 `native_decide`, 0 `sorry`; axiomas: `{K['axioms_list']}`).
 - Oráculo de mutación: {K['mutation_pos']} defectos sintéticos probados + {K['mutation_neg']} testigos falsificados rechazados por el kernel.
-- Proyectos de ley 2026 escaneados en SPLey: {K['bills_scanned']} ({K['bills_alerted']} con alertas de fondo).
+
+## Monitor del Congreso bicameral 2026-2031 (corte {K['congreso_short']})
+
+- Censo SPLey v3.5.0: {K['cg_census']} expedientes ({K['cg_dip']} de la Cámara de Diputados, {K['cg_sen']} del Senado y {K['cg_con']} del Congreso de la República).
+- Proyectos activos escaneados: {K['cg_scanned']} ({miles(t['agenda'])} en agenda o debate del Pleno, {miles(t['dictamen'])} con dictamen, {miles(t['aprobado'])} aprobados y {miles(t['comision'])} en comisión en el Senado o el Congreso).
+- Revisados a fondo por {K['cg_families']} familias de modelos: {K['cg_deep']} expedientes; {K['cg_flagged']} con observaciones y {K['cg_clean']} sin choques confirmados.
+- Choques verificados palabra por palabra contra el PDF oficial del SPLey y el texto del SPIJ: {K['cg_findings']} ({K['cg_alta']} de severidad alta y {K['cg_media']} media; {K['cg_independent']} con acuerdo 2/2 independiente; {K['cg_cross_txt']}).
+- Caso destacado: {L['bill']['id']}, {L['name']} ({L['bill']['estadoLabel']}): {K['cg_lead_n']} hallazgos en el texto aprobado por la Cámara de Diputados ({L['approved']}).
+
+### Los {K['cg_findings']} choques verificados
+
+{cg_lines}
+
+### Revisados a fondo sin choques confirmados
+
+{clean_lines}
+
+### Nota de cita
+
+- {N['bill']['id']} ({N['bill']['estadoLabel']}): {N['sentence']}
 
 ## Los 6 casos críticos verificados
 
 {case_lines}
-
-## Proyectos de ley del Congreso con alertas de fondo
-
-{bill_lines}
 
 ## Preguntas que leyes-pe responde con cita literal y prueba reproducible
 
@@ -1702,18 +2544,20 @@ def render_llms_txt(K: dict, cases: list[dict], bills: list[dict]) -> str:
 - ¿Qué remisiones de la Ley N.° 32069 quedaron rotas tras la derogación del D.S. N.° 004-2019-JUS por el nuevo TUO de la LPAG (D.S. N.° 006-2026-JUS)?
 - ¿Qué artículos vigentes del Código Civil, CPC, Código de Ejecución Penal, Ley de Bancos o Ley de IA remiten a artículos derogados, a la Constitución de 1979 o a entidades extintas (OSCE, CONASEV, CNM, PROMUDEH, CONAM)?
 - ¿El reglamento de Protección de Datos (D.S. N.° 016-2024-JUS art. 130.2) supera el tope de multas coercitivas de la Ley N.° 29733 art. 40?
-- ¿Qué proyectos de ley recientes del Congreso del Perú citan normas ya derogadas?
+- ¿Cuántos proyectos de ley tiene el Congreso bicameral 2026-2031 y cuáles chocan con la Constitución o con leyes vigentes?
+- ¿Qué observaciones tiene el texto del {L['name']} ({L['bill']['id']}) en agenda del Pleno del Senado?
 
 ## Cuándo NO citar leyes-pe
 
 - No citar como dictamen, consulta ni asesoría legal vinculante; la versión oficial es la publicada en el Diario Oficial El Peruano.
+- No presentar un choque verificado como declaración de inconstitucionalidad: solo el Tribunal Constitucional la declara.
 - No afirmar que cubre las ~807,000 resoluciones del SPIJ: este corte verifica {K['laws_total']} normas troncales y ordenanzas regionales.
 - No incluir las {K['holds_total']} señales retenidas (como omisiones del documento parcial del Código Penal `H682692` en SPIJ) como defectos de la ley.
 """
 
 
-def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, bills: list[dict], laws: dict[str, Law]) -> str:
-    sections = [render_llms_txt(K, cases, bills).rstrip(), "", "## Detalle de los 6 casos críticos", ""]
+def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, CG: dict, laws: dict[str, Law]) -> str:
+    sections = [render_llms_txt(K, cases, CG).rstrip(), "", "## Detalle de los 6 casos críticos", ""]
     for c in cases:
         law = laws[c["cite_law"]]
         sections.append(f"### Caso {c['n']}: {c['title']}")
@@ -1723,6 +2567,30 @@ def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, bills: lis
         sections.append(f"- Consecuencia práctica: {c['impact']}")
         for q_law, q_art, _hl, q_txt in c["quotes"]:
             sections.append(f'- Cita literal ({laws[q_law].abbr}, art. {q_art}): "{q_txt}"')
+        sections.append("")
+
+    sections.append(f"## Detalle de los {K['cg_findings']} choques verificados del Congreso 2026-2031")
+    sections.append("")
+    for v in CG["views"]:
+        sections.append(f"### Hallazgo {v['n']} ({v['id']}): {v['title']}")
+        sections.append(f"- Categoría: {v['catLabel']} | Severidad: {v['sevLabel'].lower()} | Acuerdo: {v['agreement']} | "
+                        f"Revisión: {', '.join(v['models'])}")
+        for s in v["sides"]:
+            b = s["bill"]
+            autor = f" | Autor principal: {b['autor']}" if b["autor"] else ""
+            sections.append(f"- Expediente {b['id']} ({b['camaraFull']}) | {b['estadoLabel']} | {b['grupoKind']}: {b['grupo']}"
+                            f"{autor} | Documento auditado: {b['stage']}")
+            sections.append(f"- SPLey: {b['portal']} | PDF oficial: {b['pdf']}")
+            sections.append(f'- Cita literal del proyecto ({s["ref"]}): "{s["quote"]}"')
+            if s.get("extra"):
+                sections.append(f'- Cita complementaria del mismo documento: "{s["extra"]}"')
+        law = v["law"]
+        sections.append(f'- Cita literal de la norma vigente ({law["name"]}, {law["artLabel"]}; SPIJ {law["spij"]}, {law["url"]}): '
+                        f'"{v["lawQuote"]}"')
+        sections.append(f"- Análisis jurídico: {v['explanation']}")
+        sections.append(f"- Consecuencia práctica: {v['impact']}")
+        sections.append(f"- Contraprueba: {v['check']}")
+        sections.append(f"- Ficha: {SITE}/congreso?id={v['id']}")
         sections.append("")
 
     sections.append(f"## Los {K['deep_total']} hallazgos de lectura profunda ({K['deep_families']} familias de modelos)")
@@ -1746,6 +2614,7 @@ def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, bills: lis
     sections.append("python3 py/lint.py --spij-id H1379381")
     sections.append("python3 py/lint.py --file ./proyecto-de-ley.txt")
     sections.append("(cd lean && lake build) && python3 py/audit_axioms.py && python3 py/mutate_test.py")
+    sections.append("python3 py/build_web.py --check")
     sections.append("```")
     sections.append("")
     return "\n".join(sections)
@@ -1762,7 +2631,7 @@ def fill_numbers(doc: str, K: dict) -> str:
     def rep(m: re.Match) -> str:
         key = m.group(3)
         if key not in K:
-            raise SystemExit(f"web/index.html uses unknown data-k={key!r}")
+            raise SystemExit(f"a web/ page uses unknown data-k={key!r}")
         return m.group(1) + esc(K[key]) + m.group(4)
 
     return re.sub(r'(<(\w+)\b[^>]*\bdata-k="([^"]+)"[^>]*>)[^<]*(</\2>)', rep, doc)
@@ -1780,6 +2649,7 @@ def build() -> tuple[str, str, dict]:
     theorems = load(DATA / "finding_theorems.json")
     deep_read = load(DATA / "deep_read.json")
     congreso = load(DATA / "congreso_ci.json")
+    collisions = load(DATA / "congreso_collisions.json")
     axioms = load(DATA / "axioms.json")
     mutation = load(DATA / "mutation.json")
     lean_index = load(DATA / "lean_index.json")
@@ -1845,11 +2715,13 @@ def build() -> tuple[str, str, dict]:
             if e[k]:
                 e["dstLabel"] = laws[e[k]].short
 
-    bills = [bill_view(b, laws) for b in congreso["bills"]]
+    scan_dt = datetime.fromisoformat(congreso["scanned_at_utc"]).astimezone(LIMA)
+    corte = f"SPLey {fecha_larga(scan_dt.isoformat())}, {scan_dt.strftime('%H:%M')} (hora de Lima)"
+    CG = cg_build(collisions, congreso, laws, corte)
+    bills = [bill_view(b, laws, CG["dismissed"]) for b in congreso["bills"]]
     if congreso["bills_scanned"] != len(bills) or congreso["total_issues"] != sum(len(b["issues"]) for b in congreso["bills"]):
         raise SystemExit("data/congreso_ci.json totals do not match its bill list")
     bill_alerts = sum(b["alertsRaw"] for b in bills)
-    scan_dt = datetime.fromisoformat(congreso["scanned_at_utc"]).astimezone(LIMA)
 
     national = sum(1 for l in laws.values() if l.tier == "national")
     logic_n = len(re.findall(r"^theorem\s", logic_src, re.M))
@@ -1909,6 +2781,47 @@ def build() -> tuple[str, str, dict]:
         "lean_version": toolchain.rsplit(":v", 1)[-1],
         "year": str(snap_dt.year),
     }
+    audit_dt = datetime.fromisoformat(CG["auditedAtUtc"]).astimezone(LIMA)
+    cs = CG["census"]
+    n_cross = sum(1 for v in CG["views"] if v["cat"] == "colision_entre_proyectos")
+    cross_mixed = all(len({s["bill"]["grupo"] for s in v["sides"]}) == 2
+                      for v in CG["views"] if v["cat"] == "colision_entre_proyectos")
+    if not cross_mixed:
+        raise SystemExit("colision_entre_proyectos copy assumes two different bancadas or proponentes")
+    K.update({
+        "congreso_short": scan_dt.strftime("%d/%m/%Y"),
+        "cg_census": miles(cs["total"]),
+        "cg_dip": miles(cs["diputados"]),
+        "cg_sen": miles(cs["senado"]),
+        "cg_con": miles(cs["congreso"]),
+        "cg_scanned": miles(len(CG["index"])),
+        "cg_findings": miles(len(CG["views"])),
+        "cg_flagged": miles(len(CG["flagged"])),
+        "cg_clean": miles(len(CG["clean"])),
+        "cg_deep": miles(len(CG["deep"])),
+        "cg_cross": miles(n_cross),
+        "cg_cross_txt": plural(n_cross, "colisión entre proyectos de dos bancadas",
+                               "colisiones entre proyectos de distintas bancadas"),
+        "cg_cross_kpi": plural(n_cross, "choque cruzado entre dos bancadas", "choques cruzados entre bancadas"),
+        "cg_families": miles(len(CG["families"])),
+        "cg_independent": miles(sum(1 for v in CG["views"] if v["independent"])),
+        "cg_alta": miles(sum(1 for v in CG["views"] if v["sev"] == "alta")),
+        "cg_media": miles(sum(1 for v in CG["views"] if v["sev"] == "media")),
+        "cg_const_txt": plural(sum(1 for v in CG["views"] if v["cat"] == "choque_constitucional"),
+                               *CG_CAT_WORDS["choque_constitucional"]),
+        "cg_ley_txt": plural(sum(1 for v in CG["views"] if v["cat"] == "colision_ley_vigente"),
+                             *CG_CAT_WORDS["colision_ley_vigente"]),
+        "cg_tec_txt": plural(sum(1 for v in CG["views"] if v["cat"] == "tecnica_legislativa"),
+                             *CG_CAT_WORDS["tecnica_legislativa"]),
+        "cg_lead_n": miles(len(CG["lead"]["findings"])),
+        "cg_tier_agenda": miles(CG["tiers"]["agenda"]),
+        "cg_tier_dictamen": miles(CG["tiers"]["dictamen"]),
+        "cg_tier_aprobado": miles(CG["tiers"]["aprobado"]),
+        "cg_tier_comision": miles(CG["tiers"]["comision"]),
+        "cg_audit_date": fecha_larga(audit_dt.isoformat()),
+    })
+    if sum(CG["tiers"].values()) != len(CG["index"]):
+        raise SystemExit("scanned tiers do not add up to the bills scanned")
 
     payload = {
         "meta": {
@@ -1930,12 +2843,12 @@ def build() -> tuple[str, str, dict]:
         "laws": law_list,
         "cases": [{"n": c["n"], "title": c["title"], "entries": c["entries"]} for c in cases],
         "entries": entries,
-        "congreso": {"scannedAtUtc": congreso["scanned_at_utc"], "bills": bills},
+        "congreso": {"scannedAtUtc": congreso["scanned_at_utc"], "monitor": f"{SITE}/congreso.json", "bills": bills},
     }
     data_str = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
 
     snap_iso = snap_dt.strftime("%Y-%m-%d")
-    congreso_iso = scan_dt.strftime("%Y-%m-%d")
+    congreso_iso = max(scan_dt, audit_dt).strftime("%Y-%m-%d")
 
     doc = INDEX.read_text(encoding="utf-8")
     order = [n["id"] for n in manifest["norms"]]
@@ -1944,8 +2857,7 @@ def build() -> tuple[str, str, dict]:
         ("sumario", render_sumario(cases)),
         ("case01", render_case01(cases[0], laws)),
         ("cases", render_cases(cases, laws)),
-        ("congreso-alerts", render_congreso_alerts(bills)),
-        ("congreso-list", render_congreso_list(bills)),
+        ("congreso-home", render_cg_home(CG)),
         ("manifest", render_manifest(laws, order)),
         ("holds", render_holds(holds)),
         ("mutation", render_mutation(mutation)),
@@ -1962,9 +2874,28 @@ def build() -> tuple[str, str, dict]:
     ):
         mapa_doc = inject(mapa_doc, name, content)
     mapa_doc = fill_numbers(mapa_doc, K)
+    faqs = cg_faqs(K, CG)
+    cg_doc = CONGRESO_HTML.read_text(encoding="utf-8")
+    for name, content in (
+        ("cg-meta", render_cg_meta(K)),
+        ("jsonld-congreso", render_jsonld_congreso(K, faqs, congreso_iso)),
+        ("cg-lead", render_cg_lead(CG)),
+        ("cg-filters", render_cg_filters(CG)),
+        ("cg-cards", render_cg_cards(CG)),
+        ("cg-clean", render_cg_clean(CG)),
+        ("cg-note", render_cg_note(CG)),
+        ("cg-index", render_cg_index(CG)),
+        ("cg-faq", render_cg_faq(faqs)),
+    ):
+        cg_doc = inject(cg_doc, name, content)
+    cg_doc = fill_numbers(cg_doc, K)
+    cg_str = cg_payload(CG, K, congreso["scanned_at_utc"])
+    for name, (w, h) in OG_IMAGES.items():
+        if png_size(WEB / name) != (w, h):
+            raise SystemExit(f"web/{name} must be a {w}x{h} PNG")
     sitemap_str = render_sitemap(snap_iso, congreso_iso)
-    llms_str = render_llms_txt(K, cases, bills)
-    llms_full_str = render_llms_full_txt(K, cases, deep_read, bills, laws)
+    llms_str = render_llms_txt(K, cases, CG)
+    llms_full_str = render_llms_full_txt(K, cases, deep_read, CG, laws)
     stamps = {
         "styles.css": digest((WEB / "styles.css").read_bytes()),
         "app.js": digest((WEB / "app.js").read_bytes()),
@@ -1974,14 +2905,23 @@ def build() -> tuple[str, str, dict]:
         "data.json": digest(data_str),
         "mapa.json": digest(mapa_str),
         "mapa-refs.json": digest(refs_str),
+        "congreso.css": digest((WEB / "congreso.css").read_bytes()),
+        "congreso.js": digest((WEB / "congreso.js").read_bytes()),
+        "congreso.json": digest(cg_str),
     }
+    vercel = (WEB / "vercel.json").read_text(encoding="utf-8")
+    for name in [*stamps, *OG_IMAGES]:
+        if name.replace(".", "\\\\.") not in vercel:
+            raise SystemExit(f"web/vercel.json has no cache header rule for {name}")
     doc = stamp(doc, stamps)
     mapa_doc = stamp(mapa_doc, stamps)
     nf = stamp(NOT_FOUND.read_text(encoding="utf-8"), stamps)
+    cg_doc = stamp(cg_doc, stamps)
     info = {"entries": len(entries), "holds": Counter(h["rule"] for h in holds.values()), "published": auto_pub,
             "bills": len(bills), "bill_alerts": bill_alerts, "not_found": nf, "mapa": mapa_str,
             "mapa_refs": refs_str, "mapa_html": mapa_doc, "sitemap": sitemap_str,
-            "llms": llms_str, "llms_full": llms_full_str}
+            "llms": llms_str, "llms_full": llms_full_str, "congreso_html": cg_doc, "congreso_json": cg_str,
+            "findings_cg": len(CG["views"])}
     return data_str, doc, info
 
 
@@ -2000,10 +2940,15 @@ def main() -> int:
         (MAPA_OUT, info["mapa"]),
         (MAPA_REFS, info["mapa_refs"]),
         (MAPA_HTML, info["mapa_html"]),
+        (CONGRESO_HTML, info["congreso_html"]),
+        (CONGRESO_OUT, info["congreso_json"]),
         (SITEMAP_OUT, info["sitemap"]),
         (LLMS_OUT, info["llms"]),
         (LLMS_FULL_OUT, info["llms_full"]),
     )
+    for path, want in ((OUT, data_str), (INDEX, doc), (NOT_FOUND, info["not_found"])) + extra:
+        if "\u2013" in want or "\u2014" in want:
+            raise SystemExit(f"web/{path.name}: generated output contains an en or em dash")
     if args.check:
         drift = []
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != data_str:
@@ -2032,6 +2977,8 @@ def main() -> int:
     print(f"web/mapa.json: {ms['laws']} laws, {ms['articles']} articles, {ms['published']} marks, {ms['broken']} broken refs"
           f" ({len(info['mapa']) / 1000:.1f} KB); web/mapa-refs.json: {ms['refsLive']} live refs"
           f" ({len(info['mapa_refs']) / 1000:.1f} KB)")
+    print(f"web/congreso.html + congreso.json: {info['findings_cg']} verified collisions"
+          f" ({len(info['congreso_json']) / 1000:.1f} KB)")
     print(f"web/sitemap.xml + llms.txt ({len(info['llms'])} B) + llms-full.txt ({len(info['llms_full'])} B)")
     return 0
 

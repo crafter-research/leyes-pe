@@ -39,15 +39,15 @@
       ]
     },
     {
-      "source": "/(styles\\.css|app\\.js|theme\\.js|mapa\\.css|mapa\\.js)",
+      "source": "/(styles\\.css|app\\.js|theme\\.js|mapa\\.css|mapa\\.js|congreso\\.css|congreso\\.js)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/(data\\.json|mapa\\.json|mapa-refs\\.json)",
+      "source": "/(data\\.json|mapa\\.json|mapa-refs\\.json|congreso\\.json)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }]
     },
     {
-      "source": "/(favicon\\.svg|favicon\\.ico|icon\\.png|apple-touch-icon\\.png|og\\.png|og-mapa\\.png|og\\.svg)",
+      "source": "/(favicon\\.svg|favicon\\.ico|icon\\.png|apple-touch-icon\\.png|og\\.png|og-mapa\\.png|og-congreso\\.png|og\\.svg)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
     }
   ]

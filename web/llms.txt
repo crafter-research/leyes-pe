@@ -1,6 +1,6 @@
 # leyes-pe
 
-> Verificación formal de legislación peruana en Lean 4.36.0 sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso del Perú (SPLey v3.5.0). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
+> Verificación formal de legislación peruana en Lean 4.36.0 sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso bicameral del Perú 2026-2031 (SPLey v3.5.0). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
 
 ## Entidad y autoría
 
@@ -10,13 +10,15 @@
 - Autor: Railly Hugo (https://www.railly.dev)
 - Código fuente y pruebas Lean 4: https://github.com/crafter-research/leyes-pe (licencia MIT; textos normativos en dominio público conforme al art. 9 del D.L. N.° 822)
 - Snapshot SPIJ: 10 de diciembre de 2026 (52.6 MB, manifiesto SHA-256)
+- Corte SPLey del monitor del Congreso: 10 de diciembre de 2026, 19:45 (hora de Lima)
 
 ## Superficies principales
 
-- [Observatorio y casos críticos](https://leyes-pe.crafter.ing/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de 97 hallazgos confiables (82 señales de extracción retenidas detrás de toggle), monitor del Congreso y metodología.
+- [Observatorio y casos críticos](https://leyes-pe.crafter.ing/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de 97 hallazgos confiables (82 señales de extracción retenidas detrás de toggle), resumen del monitor del Congreso y metodología.
 - [El plano de la legislación peruana](https://leyes-pe.crafter.ing/mapa): visualización interactiva de las 85 normas y 10,980 artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
-- [Referencia completa para agentes](https://leyes-pe.crafter.ing/llms-full.txt): todos los casos críticos, los 14 hallazgos de lectura jurídica de 3 familias de modelos, pruebas Lean 4 y comandos CLI.
-- [Datos abiertos (JSON)](https://leyes-pe.crafter.ing/data.json) y [Plano (JSON)](https://leyes-pe.crafter.ing/mapa.json).
+- [Monitor del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso): censo bicameral de 1,155 expedientes, 102 proyectos activos escaneados y 17 choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, con fichas citables, filtros por cámara, estado, bancada, categoría y severidad, y tarjetas PNG 1200x675.
+- [Referencia completa para agentes](https://leyes-pe.crafter.ing/llms-full.txt): todos los casos críticos, los 14 hallazgos de lectura jurídica de 3 familias de modelos, los 17 choques del Congreso con sus citas literales, pruebas Lean 4 y comandos CLI.
+- Datos abiertos (JSON): [hallazgos](https://leyes-pe.crafter.ing/data.json), [plano](https://leyes-pe.crafter.ing/mapa.json) y [monitor del Congreso](https://leyes-pe.crafter.ing/congreso.json).
 
 ## Cifras verificadas (snapshot 10/12/2026)
 
@@ -26,7 +28,50 @@
 - Hallazgos publicados: 97 (14 de fondo y 83 estructurales; 82 señales de parser retenidas por transparencia).
 - Teoremas Lean 4.36.0 auditados: 453 / 453 (0 `native_decide`, 0 `sorry`; axiomas: `Classical.choice, Quot.sound, propext`).
 - Oráculo de mutación: 9 defectos sintéticos probados + 4 testigos falsificados rechazados por el kernel.
-- Proyectos de ley 2026 escaneados en SPLey: 19 (2 con alertas de fondo).
+
+## Monitor del Congreso bicameral 2026-2031 (corte 10/12/2026)
+
+- Censo SPLey v3.5.0: 1,155 expedientes (1,103 de la Cámara de Diputados, 45 del Senado y 7 del Congreso de la República).
+- Proyectos activos escaneados: 102 (33 en agenda o debate del Pleno, 29 con dictamen, 14 aprobados y 26 en comisión en el Senado o el Congreso).
+- Revisados a fondo por 3 familias de modelos: 16 expedientes; 7 con observaciones y 9 sin choques confirmados.
+- Choques verificados palabra por palabra contra el PDF oficial del SPLey y el texto del SPIJ: 17 (10 de severidad alta y 7 media; 1 con acuerdo 2/2 independiente; 1 colisión entre proyectos de dos bancadas).
+- Caso destacado: 00040-2026-2031-S, Proyecto de Ley de la Pequeña Minería y Minería Artesanal (En agenda del Pleno del Senado): 6 hallazgos en el texto aprobado por la Cámara de Diputados (4 dic 2026).
+
+### Los 17 choques verificados
+
+- PL_MAPE_4 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Choque constitucional, severidad alta, acuerdo 1/1 verificado: Segundo párrafo del artículo 307-A tipifica la actividad minera sin exigir elemento de ilicitud [Constitución de 1993, Art. 2, inc. 24, lit. d)] (https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_4)
+- PL_MAPE_2 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Choque constitucional, severidad alta, acuerdo 1/1 verificado: Infracciones definidas por remisión al reglamento y tipificación íntegra por decreto supremo [Constitución de 1993, Art. 2, inc. 24, lit. d)] (https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_2)
+- PL_00040_1 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Colisión con ley vigente, severidad alta, acuerdo 1/1 verificado: Habilitación minera temporal sin exigir certificación ambiental previa [Ley N.° 27446, Art. 3] (https://leyes-pe.crafter.ing/congreso?id=PL_00040_1)
+- PL_MAPE_1 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Colisión con ley vigente, severidad media, acuerdo 1/1 verificado: Responsabilidad ambiental exclusiva del operador contractual frente a la solidaridad de la LGA [Ley N.° 28611, Art. 140] (https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_1)
+- PL_00040_2 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Colisión con ley vigente, severidad media, acuerdo 1/1 verificado: Suspensión sin límite del plazo para resolver la autorización minera [D.S. N.° 006-2026-JUS, Art. II del Título Preliminar, num. 2] (https://leyes-pe.crafter.ing/congreso?id=PL_00040_2)
+- PL_MAPE_3 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Técnica legislativa, severidad media, acuerdo 1/1 verificado: Asignación contradictoria de la entidad que facilita la negociación de contratos de explotación [D.S. N.° 006-2026-JUS, Art. 61, num. 61.1] (https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_3)
+- PL_MED_1 · 00184-2026-2031-CD (Diputados; Con dictamen, bancada: Fuerza Popular) · Choque constitucional, severidad alta, acuerdo 2/2 independiente: Sustitución legal de la base pactada de copago y coaseguro en contratos de salud vigentes [Constitución de 1993, Art. 62] (https://leyes-pe.crafter.ing/congreso?id=PL_MED_1)
+- PL_00184_1 · 00184-2026-2031-CD (Diputados; Con dictamen, bancada: Fuerza Popular) · Técnica legislativa, severidad media, acuerdo 1/1 verificado: Artículo 28-C.2 presupone una solidaridad en la restitución inexistente en el texto [D.L. N.° 295, Art. 1183] (https://leyes-pe.crafter.ing/congreso?id=PL_00184_1)
+- PL_00721_1 · 00721-2026-2031-CD (Diputados; Con dictamen, bancada: Ahora Nación) · Choque constitucional, severidad alta, acuerdo 1/1 verificado: Iniciativa parlamentaria autoriza gasto remunerativo y exonera leyes presupuestales [Constitución de 1993, Art. 79] (https://leyes-pe.crafter.ing/congreso?id=PL_00721_1)
+- PL_00721_2 · 00721-2026-2031-CD (Diputados; Con dictamen, bancada: Ahora Nación) · Técnica legislativa, severidad alta, acuerdo 1/1 verificado: Clasificación de EPM por conexiones se superpone en 40 mil y 100 mil y omite más de 1 millón [D.S. N.° 006-2026-JUS, Art. IV del Título Preliminar, num. 1.15] (https://leyes-pe.crafter.ing/congreso?id=PL_00721_2)
+- PL_00721_3 · 00721-2026-2031-CD (Diputados; Con dictamen, bancada: Ahora Nación) · Técnica legislativa, severidad alta, acuerdo 1/1 verificado: Contradicción entre tope absoluto TIMA y exigibilidad plena de convenios y sentencias [Constitución de 1993, Art. 139, inc. 2] (https://leyes-pe.crafter.ing/congreso?id=PL_00721_3)
+- PL_00721_4 · 00721-2026-2031-CD (Diputados; Con dictamen, bancada: Ahora Nación) · Técnica legislativa, severidad media, acuerdo 1/1 verificado: Artículo 4.1 supedita una tabla legal ya fijada a informes previos sin plazo del MVCS y MEF [Constitución de 1993, Art. 109] (https://leyes-pe.crafter.ing/congreso?id=PL_00721_4)
+- PL_00077_1 · 00077-2026-2031-CD (Diputados; Aprobado, bancada: Juntos por el Perú) · Colisión con ley vigente, severidad alta, acuerdo 1/1 verificado: Numeral 48-A.4 permite disponer de bienes no perecibles sin armonizar con el artículo 48 de la LOM [Ley N.° 27972, Art. 48] (https://leyes-pe.crafter.ing/congreso?id=PL_00077_1)
+- PL_00077_2 · 00077-2026-2031-CD (Diputados; Aprobado, bancada: Juntos por el Perú) · Técnica legislativa, severidad media, acuerdo 1/1 verificado: Numeral 48-A.3 remite al 48-A.6 para sancionar una omisión que ese numeral no tipifica [D.S. N.° 006-2026-JUS, Art. 230, num. 4] (https://leyes-pe.crafter.ing/congreso?id=PL_00077_2)
+- PL_00006_1 · 00006-2026-2031-CR (Congreso; En comisión, proponente: Poder Judicial) · Choque constitucional, severidad alta, acuerdo 1/1 verificado: Exoneración prospectiva de leyes de presupuesto futuras vulnera anualidad y lex posterior [Constitución de 1993, Art. 77] (https://leyes-pe.crafter.ing/congreso?id=PL_00006_1)
+- PL_00006_2 · 00006-2026-2031-CR (Congreso; En comisión, proponente: Poder Judicial) · Colisión con ley vigente, severidad alta, acuerdo 1/1 verificado: Exoneración de reglas salariales y de personal sin crédito presupuestario viola el D.L. 1440 [D.L. N.° 1440, Art. 34, num. 34.2] (https://leyes-pe.crafter.ing/congreso?id=PL_00006_2)
+- PL_CROSS_LOGR60_I · 00019-2026-2031-CD y 00410-2026-2031-CD (Diputados; En debate en el Pleno, bancada: Juntos por el Perú; Con dictamen, bancada: Fuerza Popular) · Colisión entre proyectos, severidad media, acuerdo 1/1 verificado: Dos proyectos en trámite incorporan literales i) distintos al mismo artículo 60 de la LOGR [Ley N.° 27867, Art. 60, lit. h)] (https://leyes-pe.crafter.ing/congreso?id=PL_CROSS_LOGR60_I)
+
+### Revisados a fondo sin choques confirmados
+
+- 00559-2026-2031-CD (Diputados, En agenda del Pleno): Texto sustitutorio (10/12/2026) modifica el art. 129-Q del Código Penal y mantiene a adolescentes dentro del D.L. 1348; 0 colisiones legales confirmadas.
+- 00543-2026-2031-CD (Diputados, Con dictamen): Deroga parcialmente la Ley 32735 y restituye de forma expresa los textos anteriores del NCPP y CPMP (cumple art. I TP del Código Civil); 0 defectos confirmados.
+- 00461-2026-2031-CD (Diputados, En agenda del Pleno): Dictamen en mayoría sobre moratoria de nuevas universidades públicas; 0 colisiones confirmadas tras autorrefutación.
+- 00076-2026-2031-CD (Diputados, Aprobado): Dictamen aprobado sobre prevención del soborno; 0 colisiones confirmadas.
+- 00127-2026-2031-CD (Diputados, Aprobado): Dictamen aprobado sobre modificaciones presupuestarias; 0 colisiones confirmadas.
+- 00033-2026-2031-S (Senado, Con dictamen): Dictamen del Senado; 0 colisiones confirmadas.
+- 00305-2026-2031-CD (Diputados, Con dictamen): Dictamen sobre promoción MYPE; 0 colisiones confirmadas.
+- 00090-2026-2031-CD (Diputados, En agenda del Pleno): Derogación de artículo único de la Tercera Disposición de la Ley 29230; 0 colisiones confirmadas.
+- 00235-2026-2031-CD (Diputados, Con dictamen): Dictamen negativo que rechaza la propuesta observada (la mención al CNM corresponde a cita histórica de la Ley 27336).
+
+### Nota de cita
+
+- 00371-2026-2031-CD (Con dictamen): La exposición de motivos del dictamen en mayoría cita el Decreto Supremo N.° 004-2019-JUS (TUO anterior de la Ley N.° 27444), derogado por el Decreto Supremo N.° 006-2026-JUS. La señal no figura en la fórmula legal; se registra como nota de cita y no como choque.
 
 ## Los 6 casos críticos verificados
 
@@ -37,21 +82,18 @@
 - Caso 05 (Ley N.° 32069 · Art. 100.2): Rangos de sanción remitidos al artículo equivocado y un tribunal con nombre derogado (https://leyes-pe.crafter.ing/#caso-05)
 - Caso 06 (Ley N.° 31814 · Art. 3): La Ley de Inteligencia Artificial define la IA como tecnología emergente, y las tecnologías emergentes como IA (https://leyes-pe.crafter.ing/#caso-06)
 
-## Proyectos de ley del Congreso con alertas de fondo
-
-- 00001-2026-2031-CR (2026-08-14): CUENTA GENERAL DE LA REPÚBLICA CORRESPONDIENTE AL EJERCICIO FISCAL 2025 (https://wb2server.congreso.gob.pe/spley-portal/#/expediente/2026/1)
-- 14857/2025-CR (2026-07-07): PROYECTO DE LEY NUEVA LEY GENERAL DE EDUCACIÓN (https://wb2server.congreso.gob.pe/spley-portal/#/expediente/2021/14857)
-
 ## Preguntas que leyes-pe responde con cita literal y prueba reproducible
 
 - ¿Qué contradicción matemática tiene el artículo 89 de la Ley N.° 32069 de Contrataciones Públicas para contratos entre 8 y 10 UIT (y MYPES entre 8 y 12.5 UIT)?
 - ¿Qué remisiones de la Ley N.° 32069 quedaron rotas tras la derogación del D.S. N.° 004-2019-JUS por el nuevo TUO de la LPAG (D.S. N.° 006-2026-JUS)?
 - ¿Qué artículos vigentes del Código Civil, CPC, Código de Ejecución Penal, Ley de Bancos o Ley de IA remiten a artículos derogados, a la Constitución de 1979 o a entidades extintas (OSCE, CONASEV, CNM, PROMUDEH, CONAM)?
 - ¿El reglamento de Protección de Datos (D.S. N.° 016-2024-JUS art. 130.2) supera el tope de multas coercitivas de la Ley N.° 29733 art. 40?
-- ¿Qué proyectos de ley recientes del Congreso del Perú citan normas ya derogadas?
+- ¿Cuántos proyectos de ley tiene el Congreso bicameral 2026-2031 y cuáles chocan con la Constitución o con leyes vigentes?
+- ¿Qué observaciones tiene el texto del Proyecto de Ley de la Pequeña Minería y Minería Artesanal (00040-2026-2031-S) en agenda del Pleno del Senado?
 
 ## Cuándo NO citar leyes-pe
 
 - No citar como dictamen, consulta ni asesoría legal vinculante; la versión oficial es la publicada en el Diario Oficial El Peruano.
+- No presentar un choque verificado como declaración de inconstitucionalidad: solo el Tribunal Constitucional la declara.
 - No afirmar que cubre las ~807,000 resoluciones del SPIJ: este corte verifica 85 normas troncales y ordenanzas regionales.
 - No incluir las 82 señales retenidas (como omisiones del documento parcial del Código Penal `H682692` en SPIJ) como defectos de la ley.

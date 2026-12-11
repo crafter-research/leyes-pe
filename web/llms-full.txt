@@ -1,6 +1,6 @@
 # leyes-pe
 
-> Verificación formal de legislación peruana en Lean 4.36.0 sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso del Perú (SPLey v3.5.0). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
+> Verificación formal de legislación peruana en Lean 4.36.0 sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso bicameral del Perú 2026-2031 (SPLey v3.5.0). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
 
 ## Entidad y autoría
 
@@ -10,13 +10,15 @@
 - Autor: Railly Hugo (https://www.railly.dev)
 - Código fuente y pruebas Lean 4: https://github.com/crafter-research/leyes-pe (licencia MIT; textos normativos en dominio público conforme al art. 9 del D.L. N.° 822)
 - Snapshot SPIJ: 10 de diciembre de 2026 (52.6 MB, manifiesto SHA-256)
+- Corte SPLey del monitor del Congreso: 10 de diciembre de 2026, 19:45 (hora de Lima)
 
 ## Superficies principales
 
-- [Observatorio y casos críticos](https://leyes-pe.crafter.ing/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de 97 hallazgos confiables (82 señales de extracción retenidas detrás de toggle), monitor del Congreso y metodología.
+- [Observatorio y casos críticos](https://leyes-pe.crafter.ing/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de 97 hallazgos confiables (82 señales de extracción retenidas detrás de toggle), resumen del monitor del Congreso y metodología.
 - [El plano de la legislación peruana](https://leyes-pe.crafter.ing/mapa): visualización interactiva de las 85 normas y 10,980 artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
-- [Referencia completa para agentes](https://leyes-pe.crafter.ing/llms-full.txt): todos los casos críticos, los 14 hallazgos de lectura jurídica de 3 familias de modelos, pruebas Lean 4 y comandos CLI.
-- [Datos abiertos (JSON)](https://leyes-pe.crafter.ing/data.json) y [Plano (JSON)](https://leyes-pe.crafter.ing/mapa.json).
+- [Monitor del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso): censo bicameral de 1,155 expedientes, 102 proyectos activos escaneados y 17 choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, con fichas citables, filtros por cámara, estado, bancada, categoría y severidad, y tarjetas PNG 1200x675.
+- [Referencia completa para agentes](https://leyes-pe.crafter.ing/llms-full.txt): todos los casos críticos, los 14 hallazgos de lectura jurídica de 3 familias de modelos, los 17 choques del Congreso con sus citas literales, pruebas Lean 4 y comandos CLI.
+- Datos abiertos (JSON): [hallazgos](https://leyes-pe.crafter.ing/data.json), [plano](https://leyes-pe.crafter.ing/mapa.json) y [monitor del Congreso](https://leyes-pe.crafter.ing/congreso.json).
 
 ## Cifras verificadas (snapshot 10/12/2026)
 
@@ -26,7 +28,50 @@
 - Hallazgos publicados: 97 (14 de fondo y 83 estructurales; 82 señales de parser retenidas por transparencia).
 - Teoremas Lean 4.36.0 auditados: 453 / 453 (0 `native_decide`, 0 `sorry`; axiomas: `Classical.choice, Quot.sound, propext`).
 - Oráculo de mutación: 9 defectos sintéticos probados + 4 testigos falsificados rechazados por el kernel.
-- Proyectos de ley 2026 escaneados en SPLey: 19 (2 con alertas de fondo).
+
+## Monitor del Congreso bicameral 2026-2031 (corte 10/12/2026)
+
+- Censo SPLey v3.5.0: 1,155 expedientes (1,103 de la Cámara de Diputados, 45 del Senado y 7 del Congreso de la República).
+- Proyectos activos escaneados: 102 (33 en agenda o debate del Pleno, 29 con dictamen, 14 aprobados y 26 en comisión en el Senado o el Congreso).
+- Revisados a fondo por 3 familias de modelos: 16 expedientes; 7 con observaciones y 9 sin choques confirmados.
+- Choques verificados palabra por palabra contra el PDF oficial del SPLey y el texto del SPIJ: 17 (10 de severidad alta y 7 media; 1 con acuerdo 2/2 independiente; 1 colisión entre proyectos de dos bancadas).
+- Caso destacado: 00040-2026-2031-S, Proyecto de Ley de la Pequeña Minería y Minería Artesanal (En agenda del Pleno del Senado): 6 hallazgos en el texto aprobado por la Cámara de Diputados (4 dic 2026).
+
+### Los 17 choques verificados
+
+- PL_MAPE_4 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Choque constitucional, severidad alta, acuerdo 1/1 verificado: Segundo párrafo del artículo 307-A tipifica la actividad minera sin exigir elemento de ilicitud [Constitución de 1993, Art. 2, inc. 24, lit. d)] (https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_4)
+- PL_MAPE_2 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Choque constitucional, severidad alta, acuerdo 1/1 verificado: Infracciones definidas por remisión al reglamento y tipificación íntegra por decreto supremo [Constitución de 1993, Art. 2, inc. 24, lit. d)] (https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_2)
+- PL_00040_1 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Colisión con ley vigente, severidad alta, acuerdo 1/1 verificado: Habilitación minera temporal sin exigir certificación ambiental previa [Ley N.° 27446, Art. 3] (https://leyes-pe.crafter.ing/congreso?id=PL_00040_1)
+- PL_MAPE_1 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Colisión con ley vigente, severidad media, acuerdo 1/1 verificado: Responsabilidad ambiental exclusiva del operador contractual frente a la solidaridad de la LGA [Ley N.° 28611, Art. 140] (https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_1)
+- PL_00040_2 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Colisión con ley vigente, severidad media, acuerdo 1/1 verificado: Suspensión sin límite del plazo para resolver la autorización minera [D.S. N.° 006-2026-JUS, Art. II del Título Preliminar, num. 2] (https://leyes-pe.crafter.ing/congreso?id=PL_00040_2)
+- PL_MAPE_3 · 00040-2026-2031-S (Senado; En agenda del Pleno del Senado, proponente: Cámara de Diputados) · Técnica legislativa, severidad media, acuerdo 1/1 verificado: Asignación contradictoria de la entidad que facilita la negociación de contratos de explotación [D.S. N.° 006-2026-JUS, Art. 61, num. 61.1] (https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_3)
+- PL_MED_1 · 00184-2026-2031-CD (Diputados; Con dictamen, bancada: Fuerza Popular) · Choque constitucional, severidad alta, acuerdo 2/2 independiente: Sustitución legal de la base pactada de copago y coaseguro en contratos de salud vigentes [Constitución de 1993, Art. 62] (https://leyes-pe.crafter.ing/congreso?id=PL_MED_1)
+- PL_00184_1 · 00184-2026-2031-CD (Diputados; Con dictamen, bancada: Fuerza Popular) · Técnica legislativa, severidad media, acuerdo 1/1 verificado: Artículo 28-C.2 presupone una solidaridad en la restitución inexistente en el texto [D.L. N.° 295, Art. 1183] (https://leyes-pe.crafter.ing/congreso?id=PL_00184_1)
+- PL_00721_1 · 00721-2026-2031-CD (Diputados; Con dictamen, bancada: Ahora Nación) · Choque constitucional, severidad alta, acuerdo 1/1 verificado: Iniciativa parlamentaria autoriza gasto remunerativo y exonera leyes presupuestales [Constitución de 1993, Art. 79] (https://leyes-pe.crafter.ing/congreso?id=PL_00721_1)
+- PL_00721_2 · 00721-2026-2031-CD (Diputados; Con dictamen, bancada: Ahora Nación) · Técnica legislativa, severidad alta, acuerdo 1/1 verificado: Clasificación de EPM por conexiones se superpone en 40 mil y 100 mil y omite más de 1 millón [D.S. N.° 006-2026-JUS, Art. IV del Título Preliminar, num. 1.15] (https://leyes-pe.crafter.ing/congreso?id=PL_00721_2)
+- PL_00721_3 · 00721-2026-2031-CD (Diputados; Con dictamen, bancada: Ahora Nación) · Técnica legislativa, severidad alta, acuerdo 1/1 verificado: Contradicción entre tope absoluto TIMA y exigibilidad plena de convenios y sentencias [Constitución de 1993, Art. 139, inc. 2] (https://leyes-pe.crafter.ing/congreso?id=PL_00721_3)
+- PL_00721_4 · 00721-2026-2031-CD (Diputados; Con dictamen, bancada: Ahora Nación) · Técnica legislativa, severidad media, acuerdo 1/1 verificado: Artículo 4.1 supedita una tabla legal ya fijada a informes previos sin plazo del MVCS y MEF [Constitución de 1993, Art. 109] (https://leyes-pe.crafter.ing/congreso?id=PL_00721_4)
+- PL_00077_1 · 00077-2026-2031-CD (Diputados; Aprobado, bancada: Juntos por el Perú) · Colisión con ley vigente, severidad alta, acuerdo 1/1 verificado: Numeral 48-A.4 permite disponer de bienes no perecibles sin armonizar con el artículo 48 de la LOM [Ley N.° 27972, Art. 48] (https://leyes-pe.crafter.ing/congreso?id=PL_00077_1)
+- PL_00077_2 · 00077-2026-2031-CD (Diputados; Aprobado, bancada: Juntos por el Perú) · Técnica legislativa, severidad media, acuerdo 1/1 verificado: Numeral 48-A.3 remite al 48-A.6 para sancionar una omisión que ese numeral no tipifica [D.S. N.° 006-2026-JUS, Art. 230, num. 4] (https://leyes-pe.crafter.ing/congreso?id=PL_00077_2)
+- PL_00006_1 · 00006-2026-2031-CR (Congreso; En comisión, proponente: Poder Judicial) · Choque constitucional, severidad alta, acuerdo 1/1 verificado: Exoneración prospectiva de leyes de presupuesto futuras vulnera anualidad y lex posterior [Constitución de 1993, Art. 77] (https://leyes-pe.crafter.ing/congreso?id=PL_00006_1)
+- PL_00006_2 · 00006-2026-2031-CR (Congreso; En comisión, proponente: Poder Judicial) · Colisión con ley vigente, severidad alta, acuerdo 1/1 verificado: Exoneración de reglas salariales y de personal sin crédito presupuestario viola el D.L. 1440 [D.L. N.° 1440, Art. 34, num. 34.2] (https://leyes-pe.crafter.ing/congreso?id=PL_00006_2)
+- PL_CROSS_LOGR60_I · 00019-2026-2031-CD y 00410-2026-2031-CD (Diputados; En debate en el Pleno, bancada: Juntos por el Perú; Con dictamen, bancada: Fuerza Popular) · Colisión entre proyectos, severidad media, acuerdo 1/1 verificado: Dos proyectos en trámite incorporan literales i) distintos al mismo artículo 60 de la LOGR [Ley N.° 27867, Art. 60, lit. h)] (https://leyes-pe.crafter.ing/congreso?id=PL_CROSS_LOGR60_I)
+
+### Revisados a fondo sin choques confirmados
+
+- 00559-2026-2031-CD (Diputados, En agenda del Pleno): Texto sustitutorio (10/12/2026) modifica el art. 129-Q del Código Penal y mantiene a adolescentes dentro del D.L. 1348; 0 colisiones legales confirmadas.
+- 00543-2026-2031-CD (Diputados, Con dictamen): Deroga parcialmente la Ley 32735 y restituye de forma expresa los textos anteriores del NCPP y CPMP (cumple art. I TP del Código Civil); 0 defectos confirmados.
+- 00461-2026-2031-CD (Diputados, En agenda del Pleno): Dictamen en mayoría sobre moratoria de nuevas universidades públicas; 0 colisiones confirmadas tras autorrefutación.
+- 00076-2026-2031-CD (Diputados, Aprobado): Dictamen aprobado sobre prevención del soborno; 0 colisiones confirmadas.
+- 00127-2026-2031-CD (Diputados, Aprobado): Dictamen aprobado sobre modificaciones presupuestarias; 0 colisiones confirmadas.
+- 00033-2026-2031-S (Senado, Con dictamen): Dictamen del Senado; 0 colisiones confirmadas.
+- 00305-2026-2031-CD (Diputados, Con dictamen): Dictamen sobre promoción MYPE; 0 colisiones confirmadas.
+- 00090-2026-2031-CD (Diputados, En agenda del Pleno): Derogación de artículo único de la Tercera Disposición de la Ley 29230; 0 colisiones confirmadas.
+- 00235-2026-2031-CD (Diputados, Con dictamen): Dictamen negativo que rechaza la propuesta observada (la mención al CNM corresponde a cita histórica de la Ley 27336).
+
+### Nota de cita
+
+- 00371-2026-2031-CD (Con dictamen): La exposición de motivos del dictamen en mayoría cita el Decreto Supremo N.° 004-2019-JUS (TUO anterior de la Ley N.° 27444), derogado por el Decreto Supremo N.° 006-2026-JUS. La señal no figura en la fórmula legal; se registra como nota de cita y no como choque.
 
 ## Los 6 casos críticos verificados
 
@@ -37,22 +82,19 @@
 - Caso 05 (Ley N.° 32069 · Art. 100.2): Rangos de sanción remitidos al artículo equivocado y un tribunal con nombre derogado (https://leyes-pe.crafter.ing/#caso-05)
 - Caso 06 (Ley N.° 31814 · Art. 3): La Ley de Inteligencia Artificial define la IA como tecnología emergente, y las tecnologías emergentes como IA (https://leyes-pe.crafter.ing/#caso-06)
 
-## Proyectos de ley del Congreso con alertas de fondo
-
-- 00001-2026-2031-CR (2026-08-14): CUENTA GENERAL DE LA REPÚBLICA CORRESPONDIENTE AL EJERCICIO FISCAL 2025 (https://wb2server.congreso.gob.pe/spley-portal/#/expediente/2026/1)
-- 14857/2025-CR (2026-07-07): PROYECTO DE LEY NUEVA LEY GENERAL DE EDUCACIÓN (https://wb2server.congreso.gob.pe/spley-portal/#/expediente/2021/14857)
-
 ## Preguntas que leyes-pe responde con cita literal y prueba reproducible
 
 - ¿Qué contradicción matemática tiene el artículo 89 de la Ley N.° 32069 de Contrataciones Públicas para contratos entre 8 y 10 UIT (y MYPES entre 8 y 12.5 UIT)?
 - ¿Qué remisiones de la Ley N.° 32069 quedaron rotas tras la derogación del D.S. N.° 004-2019-JUS por el nuevo TUO de la LPAG (D.S. N.° 006-2026-JUS)?
 - ¿Qué artículos vigentes del Código Civil, CPC, Código de Ejecución Penal, Ley de Bancos o Ley de IA remiten a artículos derogados, a la Constitución de 1979 o a entidades extintas (OSCE, CONASEV, CNM, PROMUDEH, CONAM)?
 - ¿El reglamento de Protección de Datos (D.S. N.° 016-2024-JUS art. 130.2) supera el tope de multas coercitivas de la Ley N.° 29733 art. 40?
-- ¿Qué proyectos de ley recientes del Congreso del Perú citan normas ya derogadas?
+- ¿Cuántos proyectos de ley tiene el Congreso bicameral 2026-2031 y cuáles chocan con la Constitución o con leyes vigentes?
+- ¿Qué observaciones tiene el texto del Proyecto de Ley de la Pequeña Minería y Minería Artesanal (00040-2026-2031-S) en agenda del Pleno del Senado?
 
 ## Cuándo NO citar leyes-pe
 
 - No citar como dictamen, consulta ni asesoría legal vinculante; la versión oficial es la publicada en el Diario Oficial El Peruano.
+- No presentar un choque verificado como declaración de inconstitucionalidad: solo el Tribunal Constitucional la declara.
 - No afirmar que cubre las ~807,000 resoluciones del SPIJ: este corte verifica 85 normas troncales y ordenanzas regionales.
 - No incluir las 82 señales retenidas (como omisiones del documento parcial del Código Penal `H682692` en SPIJ) como defectos de la ley.
 
@@ -102,6 +144,199 @@
 - Consecuencia práctica: Deja sin criterio técnico delimitable el ámbito material de la Ley de Inteligencia Artificial del Perú.
 - Cita literal (Ley N.° 31814, art. 3): "a) Inteligencia artificial: Tecnología emergente de propósito general que tiene el potencial de mejorar el bienestar de las personas"
 - Cita literal (Ley N.° 31814, art. 3): "c) Tecnologías emergentes: Tecnologías digitales capaces de generar soluciones innovadoras tales como la robótica, la analítica, la inteligencia artificial"
+
+## Detalle de los 17 choques verificados del Congreso 2026-2031
+
+### Hallazgo 01 (PL_MAPE_4): Segundo párrafo del artículo 307-A tipifica la actividad minera sin exigir elemento de ilicitud
+- Categoría: Choque constitucional | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: Claude Opus 5.5
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Cita literal del proyecto (Segunda Disposición Complementaria Modificatoria (artículo 307-A del Código Penal, segundo párrafo)): "La misma pena será aplicada al que realice actividad de exploración, extracción, explotación, beneficio u otra actividad minera según la ley de la materia, de recursos minerales metálicos o no metálicos, que cause o pueda causar perjuicio…"
+- Cita literal de la norma vigente (Constitución Política del Perú de 1993, Art. 2, inc. 24, lit. d); SPIJ H682678, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H682678): "Nadie será procesado ni condenado por acto u omisión que al tiempo de cometerse no esté previamente calificado en la ley, de manera expresa e inequívoca, como infracción punible…"
+- Análisis jurídico: En el texto aprobado por la Cámara de Diputados (4 dic 2026) y remitido al Pleno del Senado, el primer párrafo del artículo 307-A exige realizar minería 'sin contar con la autorización de la entidad administrativa competente', pero el segundo párrafo impone la misma pena de cinco a ocho años de prisión a quien realice actividad minera 'según la ley de la materia' que cause o pueda causar perjuicio o alteración ambiental, sin ningún requisito de ilicitud. Al suprimirse la condición vigente ('que se encuentre fuera del proceso de formalización', D.L. N.° 1695) sin eliminar el párrafo, el tipo penal literal abarca incluso la minería formal autorizada y absorbe al primer párrafo, extendiéndose además a la modalidad culposa en el tercer párrafo.
+- Consecuencia práctica: Cualquier operador minero formal y autorizado cuya operación 'pueda causar' una alteración ambiental queda literalmente subsumido en el tipo penal de 5 a 8 años, habilitando investigaciones fiscales y exponiendo la norma a inaplicación o inconstitucionalidad por falta de taxatividad.
+- Contraprueba: La causa de justificación por ejercicio legítimo de un derecho (art. 20 inc. 8 del Código Penal) opera después de la tipicidad y no subsana la ausencia, dentro del propio tipo penal, del elemento que separa la minería ilegal de la lícita.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_4
+
+### Hallazgo 02 (PL_MAPE_2): Infracciones definidas por remisión al reglamento y tipificación íntegra por decreto supremo
+- Categoría: Choque constitucional | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: Claude Opus 5.5
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Cita literal del proyecto (Artículo 22): "…las acciones u omisiones que contravengan las obligaciones, prohibiciones, límites de producción o extensión, requisitos de trazabilidad, seguridad minera y disposiciones técnicas establecidas en la presente Ley y su Reglamento…"
+- Cita literal de la norma vigente (Constitución Política del Perú de 1993, Art. 2, inc. 24, lit. d); SPIJ H682678, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H682678): "Nadie será procesado ni condenado por acto u omisión que al tiempo de cometerse no esté previamente calificado en la ley, de manera expresa e inequívoca, como infracción punible…"
+- Análisis jurídico: El artículo 22 define como infracción cualquier contravención de obligaciones contenidas en la ley o en su reglamento y defiere a un decreto supremo la tipificación específica, la clasificación en leves, graves y muy graves y la correlación con sanciones que llegan a 200 UIT, al cierre definitivo y a la exclusión definitiva. La ley solo fija los topes de las sanciones; no describe el núcleo de las conductas sancionables. Ese esquema de remisión es el que el Tribunal Constitucional consideró incompatible con el principio de legalidad y tipicidad en la STC 00020-2015-PI/TC.
+- Consecuencia práctica: Las sanciones del régimen MAPE, incluidos el cierre y la exclusión definitiva, quedarían expuestas a nulidad en sede contencioso administrativa o a inaplicación por control difuso, por carecer de tipificación con rango de ley.
+- Contraprueba: El numeral 4 del principio de tipicidad del TUO de la LPAG (DS-006-2026-JUS) admite la tipificación reglamentaria cuando la ley lo permite, pero esa habilitación legal no subsana la exigencia constitucional de que la ley contenga el contenido mínimo de las conductas, que aquí falta porque la infracción remite al propio reglamento.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_2
+
+### Hallazgo 03 (PL_00040_1): Habilitación minera temporal sin exigir certificación ambiental previa
+- Categoría: Colisión con ley vigente | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: GPT-6.2 Sol
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Cita literal del proyecto (Segunda Disposición Complementaria Transitoria): "Las personas incorporadas al plazo de adecuación quedan temporalmente habilitadas para continuar desarrollando actividades mineras en las coordenadas declaradas…"
+- Cita literal de la norma vigente (Ley del SEIA (Ley N.° 27446), Art. 3; SPIJ H806054, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H806054): "…ninguna autoridad nacional, sectorial, regional o local podrá aprobarlas, autorizarlas, permitirlas, concederlas o habilitarlas si no cuentan previamente con la certificación ambiental…"
+- Análisis jurídico: La disposición habilita la continuidad de las operaciones de quienes ingresen al plazo de adecuación desde el REINFO, sin exigir certificación ambiental previa para las actividades sujetas al SEIA. La Cuarta Transitoria distingue entre instrumentos aprobados y pendientes, pero no excluye a estos últimos de la habilitación. El artículo 3 de la Ley 27446 prohíbe habilitar actividades comprendidas en su ámbito sin certificación previa.
+- Consecuencia práctica: Un operador sujeto al SEIA y con el instrumento ambiental aún en trámite podría invocar la habilitación temporal para continuar la explotación sin certificación previa.
+- Contraprueba: Que se trate de continuar una operación y no de iniciarla no elimina el choque, porque el artículo 3 también prohíbe habilitarla sin certificación previa.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00040_1
+
+### Hallazgo 04 (PL_MAPE_1): Responsabilidad ambiental exclusiva del operador contractual frente a la solidaridad de la LGA
+- Categoría: Colisión con ley vigente | Severidad: media | Acuerdo: 1/1 verificado | Revisión: Claude Opus 5.5
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Cita literal del proyecto (Artículo 11): "…en virtud de un contrato de explotación o de cesión son los únicos responsables por los incumplimientos a la normativa ambiental y de seguridad y salud ocupacional que se deriven de sus actividades."
+- Cita literal de la norma vigente (Ley General del Ambiente (Ley N.° 28611), Art. 140; SPIJ H901891, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H901891): "…hay responsabilidad solidaria entre los titulares de las actividades causantes de la infracción y los profesionales o técnicos responsables de la mala elaboración o la inadecuada aplicación de instrumentos de gestión ambiental…"
+- Análisis jurídico: El artículo 11 y la Primera Disposición Complementaria Modificatoria (que modifica el artículo 19 de la Ley 27651) declaran al operador contractual 'los únicos responsables' por los incumplimientos ambientales, sin salvedad respecto de la responsabilidad solidaria que el artículo 140 de la Ley General del Ambiente impone a los profesionales y técnicos responsables de la mala elaboración o inadecuada aplicación de instrumentos de gestión ambiental. El proyecto no modifica la Ley 28611.
+- Consecuencia práctica: El operador sancionado y los terceros responsables podrían invocar el término 'únicos' para excluir la solidaridad de consultores o del titular de la concesión, lo que generaría controversias sobre a quién imputar la infracción en los procedimientos del MINEM y del OEFA.
+- Contraprueba: Aunque la Primera Modificatoria armoniza la responsabilidad del titular de la concesión sin contrato, ni el artículo 11 ni el nuevo artículo 19 preservan la responsabilidad solidaria de profesionales y consultores del artículo 140 de la LGA.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_1
+
+### Hallazgo 05 (PL_00040_2): Suspensión sin límite del plazo para resolver la autorización minera
+- Categoría: Colisión con ley vigente | Severidad: media | Acuerdo: 1/1 verificado | Revisión: GPT-6.2 Sol
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Cita literal del proyecto (Artículo 12, numeral 12.3): "…el cómputo del plazo a cargo del MINEM se suspende desde el vencimiento del plazo legal de la entidad requerida hasta la recepción del pronunciamiento correspondiente."
+- Cita literal de la norma vigente (TUO de la Ley N.° 27444 - LPAG (D.S. N.° 006-2026-JUS), Art. II del Título Preliminar, num. 2; SPIJ H1437910, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H1437910): "Las leyes que crean y regulan los procedimientos especiales no podrán imponer condiciones menos favorables a los administrados que las previstas en la presente Ley."
+- Análisis jurídico: La mora de otra entidad suspende el plazo del MINEM y la recepción del pronunciamiento es el único hecho previsto para reanudarlo. El artículo 35 del mismo TUO permite que una ley establezca procedimientos de mayor duración, pero el numeral 12.3 no fija una duración mayor determinada: deja el plazo abierto si la entidad requerida no responde. Esto desmejora la garantía temporal del procedimiento general.
+- Consecuencia práctica: Un expediente completo podría quedar sin resolución por tiempo indeterminado debido a una demora ajena al solicitante.
+- Contraprueba: Los mecanismos reglamentarios de seguimiento del numeral 12.4 no sustituyen el pronunciamiento ni fijan un término para la suspensión prevista en el numeral 12.3.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00040_2
+
+### Hallazgo 06 (PL_MAPE_3): Asignación contradictoria de la entidad que facilita la negociación de contratos de explotación
+- Categoría: Técnica legislativa | Severidad: media | Acuerdo: 1/1 verificado | Revisión: Claude Opus 5.5
+- Expediente 00040-2026-2031-S (Senado de la República) | En agenda del Pleno del Senado | Proponente: Cámara de Diputados | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/senado/expediente/2026/40 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjY5/pdf
+- Cita literal del proyecto (Artículo 17, numeral 17.8 (frente a los numerales 13.6 y 13.8)): "El MINEM, con apoyo de los gobiernos regionales, facilita a solicitud de parte la negociación de contratos de explotación o cesión."
+- Cita literal de la norma vigente (TUO de la Ley N.° 27444 - LPAG (D.S. N.° 006-2026-JUS), Art. 61, num. 61.1; SPIJ H1437910, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H1437910): "La competencia de las entidades tiene su fuente en la Constitución y en la ley, y es reglamentada por las normas administrativas que de aquéllas se derivan."
+- Análisis jurídico: El numeral 13.6 encarga al gobierno regional competente, con asistencia del MINEM, facilitar a pedido del productor la negociación del contrato de explotación o cesión, con plazos de diez y quince días calendario, y el numeral 13.8 le atribuye la propuesta de acuerdo no vinculante. El numeral 17.8 regula el mismo procedimiento, también a solicitud de parte, pero invierte los papeles: el MINEM facilita y el gobierno regional apoya.
+- Consecuencia práctica: No queda determinada por ley la entidad responsable del trámite ni a quién se le exigen los plazos de convocatoria y conclusión, lo que permite conflictos de competencia y declinatorias entre el MINEM y los gobiernos regionales.
+- Contraprueba: Ambas normas tienen el mismo objeto y el mismo detonante (la solicitud de parte) y ninguna establece una regla de prelación o de especialidad.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_3
+
+### Hallazgo 07 (PL_MED_1): Sustitución legal de la base pactada de copago y coaseguro en contratos de salud vigentes
+- Categoría: Choque constitucional | Severidad: alta | Acuerdo: 2/2 independiente | Revisión: Claude Opus 5.5, Gemini 4 Hydrogen
+- Expediente 00184-2026-2031-CD (Cámara de Diputados) | Con dictamen | Bancada: Fuerza Popular | Autor principal: Columbus Murata, Diethell | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/184 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjM1/pdf
+- Cita literal del proyecto (Artículo único (art. 28-B, numerales 28-B.1 y 28-B.3 incorporados a la Ley 29459)): "El precio de referencia utilizado por las farmacias y los servicios de farmacia de los establecimientos de salud privados para calcular el copago o coaseguro toma la mediana de los precios de mercado…"
+- Cita complementaria del mismo documento: "…las Instituciones Prestadoras de Servicios de Salud (IPRESS) privadas y los titulares de las farmacias y servicios de farmacia que funcionan en estas se adecúan a las modificaciones dispuestas en la presente ley en un plazo máximo de noventa días calendario…"
+- Cita literal de la norma vigente (Constitución Política del Perú de 1993, Art. 62; SPIJ H682678, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H682678): "La libertad de contratar garantiza que las partes pueden pactar válidamente según las normas vigentes al tiempo del contrato. Los términos contractuales no pueden ser modificados por leyes u otras disposiciones de cualquier clase."
+- Análisis jurídico: El numeral 28-B.1 impone la mediana publicada por la ANM como base de cálculo del copago o coaseguro, y el numeral 28-B.3 relega la base pactada a un supuesto residual. Aunque el numeral 28-B.5 mantiene los porcentajes de cobertura, la base sobre la cual se aplican es un término económico del contrato de aseguramiento. El proyecto no limita su aplicación a contratos nuevos; al contrario, obliga a las IAFAS y las IPRESS a adecuarse en noventa días.
+- Consecuencia práctica: La ley alteraría los términos económicos de contratos de seguro de salud en curso, abriendo un frente de demandas de inconstitucionalidad o amparo por afectación del artículo 62.
+- Contraprueba: El artículo 62 contiene una prohibición expresa y específica para la modificación legal de términos contractuales vigentes y el dictamen no prevé ningún régimen transitorio.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_MED_1
+
+### Hallazgo 08 (PL_00184_1): Artículo 28-C.2 presupone una solidaridad en la restitución inexistente en el texto
+- Categoría: Técnica legislativa | Severidad: media | Acuerdo: 1/1 verificado | Revisión: Gemini 4 Hydrogen
+- Expediente 00184-2026-2031-CD (Cámara de Diputados) | Con dictamen | Bancada: Fuerza Popular | Autor principal: Columbus Murata, Diethell | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/184 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3NjM1/pdf
+- Cita literal del proyecto (Artículo 28-C, numeral 28-C.2): "La sanción no sustituye ni extingue la obligación de restituir. La solidaridad en la restitución no genera, por sí sola, responsabilidad administrativa por hechos de otro obligado."
+- Cita literal de la norma vigente (Código Civil (D.L. N.° 295), Art. 1183; SPIJ H682684, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H682684): "Artículo 1183.- La solidaridad no se presume. Sólo la ley o el título de la obligación la establecen en forma expresa."
+- Análisis jurídico: El numeral 28-C.2 incorporado a la Ley 29459 regula los efectos administrativos de una supuesta solidaridad en la restitución de cobros en exceso. Sin embargo, el numeral 28-B.8 y el resto del texto sustitutorio únicamente atribuyen el deber de restituir en singular a quien efectuó el cobro, sin establecer solidaridad expresa entre farmacia, IPRESS e IAFAS, en contradicción con el artículo 1183 del Código Civil.
+- Consecuencia práctica: En sede administrativa o judicial no podrá exigirse restitución solidaria a la IPRESS o a la IAFAS por cobros indebidos realizados por la farmacia, tornando inoperante la salvedad prevista en el numeral 28-C.2.
+- Contraprueba: Se revisó todo el texto sustitutorio (artículos 28-B, 28-C, 28-D y disposiciones finales) y ninguna disposición crea solidaridad restitutoria.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00184_1
+
+### Hallazgo 09 (PL_00721_1): Iniciativa parlamentaria autoriza gasto remunerativo y exonera leyes presupuestales
+- Categoría: Choque constitucional | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: Gemini 4 Hydrogen
+- Expediente 00721-2026-2031-CD (Cámara de Diputados) | Con dictamen | Bancada: Ahora Nación | Autor principal: Huilca Flores, Indira Isabel | Documento auditado: Proyecto de ley
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/721 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE1NzEz/pdf
+- Cita literal del proyecto (Cuarta Disposición Complementaria Final): "Para efectos de implementar las escalas remunerativas, dispuesto en la presente Ley, se exonera a las EPM de toda prohibición de reajustes, bonificaciones o incrementos remunerativos establecidos en las Leyes de Presupuesto del Sector Público."
+- Cita literal de la norma vigente (Constitución Política del Perú de 1993, Art. 79; SPIJ H682678, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H682678): "Artículo 79.- Los representantes ante el Congreso no tienen iniciativa para crear ni aumentar gastos públicos, salvo en lo que se refiere a su presupuesto."
+- Análisis jurídico: La proposición es de iniciativa parlamentaria y, mediante su Cuarta Disposición Complementaria Final, exonera a las empresas prestadoras municipales (EPM) de las prohibiciones de reajustes, bonificaciones e incrementos remunerativos de las Leyes de Presupuesto para viabilizar nuevas escalas anuales. Aunque el artículo 2 exige informe previo favorable del MEF y las EPM operan con ingresos propios, estas entidades integran el ámbito presupuestario del sector público (D.L. 1440), por lo que la iniciativa legislativa autoriza gasto público en personal contraviniendo el artículo 79 de la Constitución.
+- Consecuencia práctica: De aprobarse sin iniciativa del Poder Ejecutivo, la ley queda expuesta a observación presidencial o declaratoria de inconstitucionalidad por el Tribunal Constitucional por vicio de iniciativa de gasto.
+- Contraprueba: El requisito de informe favorable del MEF en el artículo 2 no subsana el vicio de origen parlamentario ni impide que la Cuarta Disposición levante restricciones presupuestales vigentes.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00721_1
+
+### Hallazgo 10 (PL_00721_2): Clasificación de EPM por conexiones se superpone en 40 mil y 100 mil y omite más de 1 millón
+- Categoría: Técnica legislativa | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: Gemini 4 Hydrogen
+- Expediente 00721-2026-2031-CD (Cámara de Diputados) | Con dictamen | Bancada: Ahora Nación | Autor principal: Huilca Flores, Indira Isabel | Documento auditado: Proyecto de ley
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/721 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE1NzEz/pdf
+- Cita literal del proyecto (Artículo 4, numeral 4.1): "Para efectos de lo dispuesto en el cuadro precedente, las EPM se agrupan de la siguiente manera: i) De 100 mil a 1 millón de conexiones - Grande 1, ii) De 40 mil a 100 mil conexiones - Grande 2,…"
+- Cita literal de la norma vigente (TUO de la Ley N.° 27444 - LPAG (D.S. N.° 006-2026-JUS), Art. IV del Título Preliminar, num. 1.15; SPIJ H1437910, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H1437910): "1.15. Principio de predictibilidad o de confianza legítima.- La autoridad administrativa brinda a los administrados o sus representantes información veraz, completa y confiable sobre cada procedimiento a su cargo,…"
+- Análisis jurídico: El numeral 4.1 define intervalos cerrados superpuestos para asignar el Tope de Ingreso Máximo Anual (TIMA): una EPM con exactamente 100,000 conexiones encaja simultáneamente en Grande 1 (S/ 261,000 para Gerente General) y en Grande 2 (S/ 235,000), y una con 40,000 conexiones encaja a la vez en Grande 2 y en Mediana (S/ 202,000). Además, cualquier empresa que supere el millón de conexiones queda fuera de todas las categorías.
+- Consecuencia práctica: Genera incertidumbre sobre qué tabla del TIMA deben aplicar el directorio, el MVCS y el MEF cuando una EPM alcance exactamente 40,000 o 100,000 conexiones o supere el millón.
+- Contraprueba: No existe regla de desempate ni criterio interpretativo en el artículo 4 ni en las disposiciones finales que resuelva la doble pertenencia en los límites exactos de los tramos.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00721_2
+
+### Hallazgo 11 (PL_00721_3): Contradicción entre tope absoluto TIMA y exigibilidad plena de convenios y sentencias
+- Categoría: Técnica legislativa | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: Gemini 4 Hydrogen
+- Expediente 00721-2026-2031-CD (Cámara de Diputados) | Con dictamen | Bancada: Ahora Nación | Autor principal: Huilca Flores, Indira Isabel | Documento auditado: Proyecto de ley
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/721 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE1NzEz/pdf
+- Cita literal del proyecto (Artículo 2): "…sin que implique la eliminación, absorción, compensación ni sustitución del derecho a la negociación colectiva ni de los beneficios obtenidos mediante convenios colectivos o mandatos judiciales, los cuales mantienen plena vigencia, autonomía y exigibilidad."
+- Cita literal de la norma vigente (Constitución Política del Perú de 1993, Art. 139, inc. 2; SPIJ H682678, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H682678): "Tampoco puede dejar sin efecto resoluciones que han pasado en autoridad de cosa juzgada, ni cortar procedimientos en trámite, ni modificar sentencias ni retardar su ejecución."
+- Análisis jurídico: El segundo párrafo del artículo 2 ordena que las escalas remunerativas no podrán superar en ningún caso el TIMA luego de consolidar beneficios derivados de convenios colectivos y mandatos judiciales. Sin embargo, el cuarto párrafo dispone de inmediato que los beneficios obtenidos mediante convenios colectivos o mandatos judiciales mantienen plena vigencia, autonomía y exigibilidad sin absorción ni sustitución: si prevalece el tope TIMA se vulnera la cosa juzgada (art. 139.2), y si prevalece la exigibilidad plena el tope queda vaciado.
+- Consecuencia práctica: Produce antinomia directa en la liquidación de planillas de las EPM cuando los ingresos previos por sentencia o convenio excedan el TIMA del artículo 4, exponiendo a la empresa a desacato judicial o infracción legal.
+- Contraprueba: La antinomia reside en el propio texto del artículo 2 al imponer simultáneamente un techo absoluto sobre montos que incluyen mandatos judiciales y la exigibilidad plena sin absorción de esos mismos mandatos.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00721_3
+
+### Hallazgo 12 (PL_00721_4): Artículo 4.1 supedita una tabla legal ya fijada a informes previos sin plazo del MVCS y MEF
+- Categoría: Técnica legislativa | Severidad: media | Acuerdo: 1/1 verificado | Revisión: Gemini 4 Hydrogen
+- Expediente 00721-2026-2031-CD (Cámara de Diputados) | Con dictamen | Bancada: Ahora Nación | Autor principal: Huilca Flores, Indira Isabel | Documento auditado: Proyecto de ley
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/721 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE1NzEz/pdf
+- Cita literal del proyecto (Artículo 4, numeral 4.1): "4.1 Apruébese, previo informe favorable del MVCS y del MEF, el Tope de Ingreso Máximo Anual (TIMA) aplicable a las remuneraciones de los trabajadores de las EPM según la tabla siguiente:"
+- Cita literal de la norma vigente (Constitución Política del Perú de 1993, Art. 109; SPIJ H682678, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H682678): "Artículo 109.- La ley es obligatoria desde el día siguiente de su publicación en el diario oficial, salvo disposición contraria de la misma ley que posterga su vigencia en todo o en parte."
+- Análisis jurídico: El numeral 4.1 usa la fórmula imperativa 'Apruébese' para sancionar por ley una tabla numérica del TIMA ya escrita en el propio artículo, pero la condiciona a un 'previo informe favorable del MVCS y del MEF' sin plazo ni procedimiento. Queda indeterminado si el TIMA entra en vigor al día siguiente de su publicación conforme al artículo 109 de la Constitución o queda suspendido indefinidamente.
+- Consecuencia práctica: Cualquier EPM o autoridad administrativa puede sostener que los topes del TIMA no son exigibles mientras el MVCS y el MEF no emitan informes favorables específicos posteriores a la promulgación.
+- Contraprueba: La Primera Disposición Complementaria Final fija 30 días únicamente para los informes solicitados por las EPM sobre condiciones de trabajo, sin cubrir el informe previo al que alude el numeral 4.1.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00721_4
+
+### Hallazgo 13 (PL_00077_1): Numeral 48-A.4 permite disponer de bienes no perecibles sin armonizar con el artículo 48 de la LOM
+- Categoría: Colisión con ley vigente | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: Gemini 4 Hydrogen
+- Expediente 00077-2026-2031-CD (Cámara de Diputados) | Aprobado | Bancada: Juntos por el Perú | Autor principal: Sulca Castillo, Pilar | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/77 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE2ODgy/pdf
+- Cita literal del proyecto (Artículo único (art. 48-A, numeral 48-A.4 incorporado a la Ley 27972)): "…vencido dicho plazo, o el que se fije para los demás bienes no reclamados, la municipalidad dispone su destino conforme a dicha ordenanza, mediante acta y previa notificación al administrado."
+- Cita literal de la norma vigente (Ley Orgánica de Municipalidades (Ley N.° 27972), Art. 48; SPIJ H845702, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H845702): "Procede la devolución inmediata de los productos cuando el sancionado cumple con las multas o demás sanciones y subsana la infracción por la que fue pasible de la sanción."
+- Análisis jurídico: El dictamen aprobado en Diputados incorpora el artículo 48-A sin modificar el artículo 48 de la Ley Orgánica de Municipalidades, que reserva el decomiso a bienes adulterados, descompuestos o prohibidos y garantiza la devolución inmediata al cumplirse la sanción. En contraste, el numeral 48-A.4 habilita a cada ordenanza municipal a fijar plazos y disponer libremente del destino de los demás bienes no perecibles no reclamados, sin fijar en la ley un plazo mínimo ni reglas de abandono.
+- Consecuencia práctica: Cada municipalidad podría fijar plazos breves por ordenanza para disponer definitivamente de herramientas, mobiliario o mercadería lícita retenida aun antes de resolverse los recursos impugnatorios.
+- Contraprueba: El numeral 48-A.4 no se limita a bienes perecibles ni remite a un procedimiento de abandono en el artículo 48, que permanece intacto exigiendo devolución inmediata.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00077_1
+
+### Hallazgo 14 (PL_00077_2): Numeral 48-A.3 remite al 48-A.6 para sancionar una omisión que ese numeral no tipifica
+- Categoría: Técnica legislativa | Severidad: media | Acuerdo: 1/1 verificado | Revisión: Gemini 4 Hydrogen
+- Expediente 00077-2026-2031-CD (Cámara de Diputados) | Aprobado | Bancada: Juntos por el Perú | Autor principal: Sulca Castillo, Pilar | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/77 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE2ODgy/pdf
+- Cita literal del proyecto (Artículo único (art. 48-A, numeral 48-A.3)): "De no contarse con dicho soporte, el inventario no puede completarse por esta vía; el servidor responsable deja constancia motivada de tal circunstancia y responde conforme al párrafo 48-A.6."
+- Cita literal de la norma vigente (TUO de la Ley N.° 27444 - LPAG (D.S. N.° 006-2026-JUS), Art. 230, num. 4; SPIJ H1437910, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H1437910): "4. Tipicidad.- Solo constituyen conductas sancionables administrativamente las infracciones previstas expresamente en normas con rango de ley mediante su tipificación como tales, sin admitir interpretación extensiva o analogía."
+- Análisis jurídico: Cuando no existen condiciones de seguridad en campo y tampoco se obtuvo soporte fotográfico o audiovisual, el numeral 48-A.3 prohíbe completar el inventario en el depósito municipal y ordena que el servidor responda conforme al párrafo 48-A.6. Sin embargo, el 48-A.6 solo tipifica responsabilidad por pérdida, deterioro o disposición indebida de bienes y por alteración, sustitución o supresión de registros, sin contemplar la omisión de registro audiovisual.
+- Consecuencia práctica: Crea una remisión sancionadora en blanco contraria al principio de tipicidad del artículo 230.4 del TUO de la LPAG y bloquea el inventario de bienes ya ingresados al depósito.
+- Contraprueba: La lectura íntegra del numeral 48-A.6 confirma que no incluye la omisión inicial del soporte audiovisual en campo.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00077_2
+
+### Hallazgo 15 (PL_00006_1): Exoneración prospectiva de leyes de presupuesto futuras vulnera anualidad y lex posterior
+- Categoría: Choque constitucional | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: Gemini 4 Hydrogen
+- Expediente 00006-2026-2031-CR (Congreso de la República) | En comisión | Proponente: Poder Judicial | Documento auditado: Proyecto de ley
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/congreso/expediente/2026/6 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE0NjAx/pdf
+- Cita literal del proyecto (Artículo 3): "Exonérese al Poder Judicial de lo dispuesto en los artículos 6, 8 y 9 de la Ley N.° 32513, Ley de Presupuesto para el Año Fiscal 2026, así como de las disposiciones equivalentes que se establezcan en las Leyes de Presupuesto de los años subsiguientes…"
+- Cita literal de la norma vigente (Constitución Política del Perú de 1993, Art. 77; SPIJ H682678, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H682678): "Artículo 77.- La administración económica y financiera del Estado se rige por el presupuesto que anualmente aprueba el Congreso."
+- Análisis jurídico: El artículo 3 busca exonerar anticipadamente al Poder Judicial de las 'disposiciones equivalentes' que se aprueben en las Leyes de Presupuesto de años fiscales futuros. Conforme a los artículos 77 y 103 de la Constitución, las leyes anuales de presupuesto tienen vigencia anual y el mismo rango legal, por lo que una ley ordinaria de 2026 no puede inmunizar a una entidad frente a prohibiciones que el Congreso apruebe en presupuestos posteriores.
+- Consecuencia práctica: Cada Ley Anual de Presupuesto posterior prevalecerá como ley posterior sobre esta cláusula genérica salvo reiteración expresa, exponiendo a nulidad contrataciones y reajustes posteriores.
+- Contraprueba: No se trata de una excepción puntual a la Ley 32513 de 2026, sino de una pretensión ineficaz e indeterminada de inaplicar normas futuras aún inexistentes.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00006_1
+
+### Hallazgo 16 (PL_00006_2): Exoneración de reglas salariales y de personal sin crédito presupuestario viola el D.L. 1440
+- Categoría: Colisión con ley vigente | Severidad: alta | Acuerdo: 1/1 verificado | Revisión: Gemini 4 Hydrogen
+- Expediente 00006-2026-2031-CR (Congreso de la República) | En comisión | Proponente: Poder Judicial | Documento auditado: Proyecto de ley
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/congreso/expediente/2026/6 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE0NjAx/pdf
+- Cita literal del proyecto (Artículo 3): "Exonérese al Poder Judicial de lo dispuesto en los artículos 6, 8 y 9 de la Ley N.° 32513, Ley de Presupuesto para el Año Fiscal 2026…"
+- Cita literal de la norma vigente (Sistema Nacional de Presupuesto Público (D.L. N.° 1440), Art. 34, num. 34.2; SPIJ H1216408, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H1216408): "Las disposiciones legales y reglamentarias, los actos administrativos y de administración, los contratos y/o convenios así como cualquier actuación de las Entidades, que generen gasto deben supeditarse, de forma estricta, a los créditos presupuestarios…"
+- Análisis jurídico: El proyecto exonera al Poder Judicial de los topes remunerativos, restricciones de ingreso de personal y límites a modificaciones presupuestarias de los artículos 6, 8 y 9 de la Ley 32513 sin consignar fuente de financiamiento, costo estimado ni sujeción al crédito presupuestario autorizado, en choque directo con el artículo 34.2 del Decreto Legislativo 1440.
+- Consecuencia práctica: Habilita modificaciones presupuestarias internas y pase de personal CAS al régimen del D.L. 728 sin respaldo financiero verificado, exponiendo los actos administrativos a nulidad conforme al artículo 34.2 del D.L. 1440.
+- Contraprueba: Aunque el Poder Judicial cuenta con iniciativa legislativa en materias propias (art. 107 de la Constitución), la proposición omite asignar crédito presupuestario o armonizar la exoneración con el artículo 34.2 del D.L. 1440.
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00006_2
+
+### Hallazgo 17 (PL_CROSS_LOGR60_I): Dos proyectos en trámite incorporan literales i) distintos al mismo artículo 60 de la LOGR
+- Categoría: Colisión entre proyectos | Severidad: media | Acuerdo: 1/1 verificado | Revisión: Claude Opus 5.5
+- Expediente 00019-2026-2031-CD (Cámara de Diputados) | En debate en el Pleno | Bancada: Juntos por el Perú | Autor principal: Gonzales Delgado, Gabriel Robertino | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/19 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE2NzQ1/pdf
+- Cita literal del proyecto (Artículo 1 (PL 00019)): "Impulsar políticas de apoyo directo a los centros poblados, asignando recursos presupuestarios para el fortalecimiento de las municipalidades de centros poblados…"
+- Expediente 00410-2026-2031-CD (Cámara de Diputados) | Con dictamen | Bancada: Fuerza Popular | Autor principal: Meza Rivera, Flor de Jesús | Documento auditado: Dictamen en mayoría
+- SPLey: https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/410 | PDF oficial: https://api.congreso.gob.pe/spley-portal-service/archivo/NDE3Njcx/pdf
+- Cita literal del proyecto (Artículo 2 (PL 00410)): "Promover acciones orientadas a identificar y reducir las barreras sociales y económicas que limitan la participación de las mujeres en las actividades laborales y productivas…"
+- Cita literal de la norma vigente (Ley Orgánica de Gobiernos Regionales (Ley N.° 27867), Art. 60, lit. h); SPIJ H835780, https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/H835780): "…h) Formular y ejecutar políticas y acciones concretas orientando para que la asistencia social se torne productiva para la región…"
+- Análisis jurídico: El artículo 60 de la Ley Orgánica de Gobiernos Regionales (Ley N.° 27867) termina actualmente en el literal h). Dos dictámenes activos de distintas bancadas ocupan el mismo espacio libre: el PL 00019-2026-2031-CD (En debate en el Pleno, Juntos por el Perú) incorpora un literal i) sobre recursos para municipalidades de centros poblados, mientras el PL 00410-2026-2031-CD (Con dictamen, Fuerza Popular) incorpora otro literal i) sobre barreras a la participación laboral de mujeres.
+- Consecuencia práctica: Ninguno de los dos proyectos es defectuoso por sí solo, pero si ambos se promulgan sin renumerar en el Pleno o el Senado, la segunda ley sobrescribirá o duplicará el literal i) de la primera.
+- Contraprueba: Ambas citas son literales en los dictámenes oficiales y el texto consolidado del SPIJ confirma que el artículo 60 termina hoy en el literal h).
+- Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_CROSS_LOGR60_I
 
 ## Los 14 hallazgos de lectura profunda (3 familias de modelos)
 
@@ -213,4 +448,5 @@ git clone https://github.com/crafter-research/leyes-pe
 python3 py/lint.py --spij-id H1379381
 python3 py/lint.py --file ./proyecto-de-ley.txt
 (cd lean && lake build) && python3 py/audit_axioms.py && python3 py/mutate_test.py
+python3 py/build_web.py --check
 ```

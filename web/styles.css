@@ -316,6 +316,7 @@ select {
 .brand-name {
   font: 600 1.18rem/1 var(--serif);
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .brand-by {
@@ -1763,256 +1764,6 @@ h2 {
   padding: 1rem 0;
 }
 
-/* congreso */
-
-.alerts-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 2.5vw, 1.5rem);
-  margin-top: clamp(1.75rem, 3vw, 2.5rem);
-}
-
-.bill-alert {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  padding: 1.3rem 1.4rem;
-  border: 1px solid var(--hair);
-  border-top: 3px solid var(--amber);
-  border-radius: var(--radius);
-  background: var(--paper-2);
-}
-
-.ba-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
-  color: var(--ink);
-  font-size: 0.8125rem;
-}
-
-.ba-state {
-  font: var(--label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
-
-.ba-title {
-  color: var(--ink);
-  font: 500 0.9375rem/1.4 var(--sans);
-  letter-spacing: 0.015em;
-}
-
-.alert-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.95rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.alert-list li {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.45rem;
-}
-
-.alert-list p {
-  color: var(--ink-2);
-  font-size: 0.9rem;
-}
-
-.alert-list p .mono {
-  color: var(--ink);
-}
-
-.b-quote {
-  padding-left: 0.8rem;
-  border-left: 2px solid var(--amber);
-  color: var(--ink);
-  font: italic 400 0.98rem/1.45 var(--serif);
-  overflow-wrap: anywhere;
-}
-
-.ba-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-top: auto;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--hair);
-  color: var(--mute);
-  font-size: 0.8125rem;
-}
-
-.ba-foot a,
-.b-meta a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--hair-2);
-}
-
-.caveat {
-  max-width: 54rem;
-  margin-top: 1.25rem;
-  color: var(--mute);
-  font-size: 0.875rem;
-}
-
-.bills-head,
-.bill-row {
-  display: grid;
-  grid-template-columns: 11.5rem 6.25rem minmax(0, 1fr) 9.5rem 7.5rem;
-  gap: 1.1rem;
-  align-items: baseline;
-}
-
-.bills-head {
-  padding: 0.6rem 0;
-  border-block: 1px solid var(--ink);
-  font: var(--label);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
-
-.bills {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bill {
-  border-bottom: 1px solid var(--hair);
-}
-
-.bill-row {
-  padding: 0.85rem 0;
-  list-style: none;
-  cursor: pointer;
-}
-
-.bill-row::-webkit-details-marker {
-  display: none;
-}
-
-.b-id {
-  display: flex;
-  gap: 0.45rem;
-  color: var(--ink);
-  font: 500 0.8125rem/1.4 var(--mono);
-}
-
-.b-id::before {
-  content: "+";
-  color: var(--mute);
-}
-
-details[open] > .bill-row .b-id::before {
-  content: "−";
-}
-
-.b-date {
-  color: var(--mute);
-  font: 400 0.8125rem/1.4 var(--mono);
-}
-
-.b-title {
-  color: var(--ink-2);
-  font-size: 0.78rem;
-  line-height: 1.45;
-  letter-spacing: 0.015em;
-  transition: color var(--d) var(--ease);
-}
-
-.bill-row:hover .b-title {
-  color: var(--ink);
-}
-
-.b-state {
-  color: var(--ink-2);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-
-.b-sig {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  color: var(--mute);
-  font-size: 0.75rem;
-}
-
-.sig b {
-  margin-right: 0.2rem;
-  color: var(--ink);
-  font: 500 0.8125rem/1 var(--mono);
-}
-
-.sig--alert b {
-  color: var(--alert);
-}
-
-.sig.is-zero b {
-  color: var(--mute);
-}
-
-.bill-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  max-width: 54rem;
-  margin-left: calc(11.5rem + 1.1rem);
-  padding-bottom: 1.4rem;
-}
-
-.b-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 1.25rem;
-  color: var(--mute);
-  font-size: 0.8125rem;
-}
-
-.b-h {
-  margin-top: 0.3rem;
-  font: var(--label);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-
-.form-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin: 0;
-  padding-left: 1.1rem;
-  color: var(--ink-2);
-  font-size: 0.875rem;
-}
-
-.form-list .mono {
-  color: var(--ink);
-}
-
-.form-list q {
-  color: var(--ink);
-  font-family: var(--serif);
-  font-style: italic;
-  overflow-wrap: anywhere;
-}
-
-.b-none {
-  color: var(--mute);
-  font-size: 0.875rem;
-}
-
 /* method */
 
 .method {
@@ -2302,6 +2053,143 @@ details[open] > .bill-row .b-id::before {
   margin-bottom: 0;
 }
 
+/* congreso summary on the home page */
+
+.kpi-link {
+  text-decoration: none;
+  transition: color var(--d) var(--ease);
+}
+
+.kpi-link:hover {
+  color: var(--alert);
+}
+
+.kpi-s-link {
+  color: var(--ink);
+  text-decoration-color: var(--hair-2);
+}
+
+.kpi-s-link:hover {
+  text-decoration-color: var(--ink);
+}
+
+.cgh-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.cgh-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: clamp(1.1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--alert);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+
+.nb {
+  white-space: nowrap;
+}
+
+.cgh-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.cgh-head .mono {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.cgh-meta {
+  color: var(--mute);
+  font: var(--label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cgh-title {
+  font: 500 1.25rem/1.22 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.cgh-q {
+  padding: 0.1rem 0 0.1rem 0.9rem;
+  border-left: 2px solid var(--alert);
+}
+
+.cgh-q--law {
+  border-left-color: var(--ink);
+}
+
+.cgh-q figcaption {
+  margin-bottom: 0.35rem;
+  color: var(--mute);
+  font: 500 0.75rem/1.45 var(--mono);
+}
+
+.cgh-q p {
+  color: var(--ink);
+  font: italic 400 1rem/1.5 var(--serif);
+  text-wrap: pretty;
+}
+
+.cgh-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--hair);
+}
+
+.cgh-agree {
+  padding: 0.24rem 0.5rem;
+  border: 1px solid var(--hair-2);
+  border-radius: 2px;
+  color: var(--mute);
+  font: 500 0.6875rem/1.2 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.cgh-agree.is-independent {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.cgh-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+}
+
+.cgh-cta .btn {
+  max-width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 1.4rem;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.cgh-cta-note {
+  max-width: 34rem;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
 /* responsive */
 
 @media (max-width: 1100px) {
@@ -2372,46 +2260,6 @@ details[open] > .bill-row .b-id::before {
     align-items: center;
     justify-content: space-between;
   }
-
-  .bills-head {
-    display: none;
-  }
-
-  .bill-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "id sig"
-      "title title"
-      "date state";
-    gap: 0.35rem 1rem;
-  }
-
-  .b-id {
-    grid-area: id;
-  }
-
-  .b-sig {
-    grid-area: sig;
-    flex-direction: row;
-    gap: 0.85rem;
-  }
-
-  .b-title {
-    grid-area: title;
-  }
-
-  .b-date {
-    grid-area: date;
-  }
-
-  .b-state {
-    grid-area: state;
-    text-align: right;
-  }
-
-  .bill-body {
-    margin-left: 0;
-  }
 }
 
 @media (max-width: 980px) {
@@ -2420,9 +2268,12 @@ details[open] > .bill-row .b-id::before {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .cgh-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .case-grid,
-  .case--wide,
-  .alerts-grid {
+  .case--wide {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -2462,7 +2313,8 @@ details[open] > .bill-row .b-id::before {
 }
 
 @media (max-width: 760px) {
-  .nav a:nth-child(n + 3),
+  .nav a:nth-child(3),
+  .nav a:nth-child(5),
   .brand-by {
     display: none;
   }
@@ -2537,6 +2389,18 @@ details[open] > .bill-row .b-id::before {
 @media (max-width: 420px) {
   .brand-name {
     font-size: 1.08rem;
+  }
+
+  .topbar-in {
+    gap: 0.9rem;
+  }
+
+  .nav {
+    gap: 0.95rem;
+  }
+
+  .nav a:first-child {
+    display: none;
   }
 
   .seg button {

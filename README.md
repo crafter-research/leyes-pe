@@ -17,7 +17,7 @@ Verificación formal de legislación peruana en Lean 4 sobre MINJUSDH SPIJ y mon
 
 Auditoría normativa reproducible de [Crafter Research](https://crafter.ing) (Lima). Modela textos consolidados oficiales del SPIJ como estructuras verificables en el kernel de Lean 4 (`decide +kernel` + `omega`, cero `native_decide`, cero `sorry`), cruza referencias vigentes y derogadas, y escanea en vivo proyectos de ley del Congreso vía SPLey v3.5.0.
 
-- **Observatorio público**: [leyes-pe.crafter.ing](https://leyes-pe.crafter.ing) ([plano de 10,980 artículos](https://leyes-pe.crafter.ing/mapa), [llms.txt](https://leyes-pe.crafter.ing/llms.txt))
+- **Observatorio público**: [leyes-pe.crafter.ing](https://leyes-pe.crafter.ing) ([plano de 10,980 artículos](https://leyes-pe.crafter.ing/mapa), [monitor del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso), [llms.txt](https://leyes-pe.crafter.ing/llms.txt))
 - **Preregistro y citación**: [`PREREG.md`](PREREG.md) · [`CITATION.cff`](CITATION.cff)
 - **Snapshot oficial**: [`data/manifest.json`](data/manifest.json) (85 normas de MINJUSDH SPIJ con SHA-256, corte 2026-12-10)
 - **Aviso legal**: los teoremas certifican hechos estructurales, aritméticos y textuales sobre el snapshot oficial; no constituyen dictamen ni asesoría legal
@@ -33,7 +33,7 @@ Auditoría normativa reproducible de [Crafter Research](https://crafter.ing) (Li
 | Hallazgos lógicos/jurídicos verificados (3 familias de modelos) | 14 (100% citas literales en SPIJ) |
 | Teoremas Lean auditados (`py/audit_axioms.py`) | 453 / 453 (0 `native_decide`, 0 `sorry`) |
 | Oráculo de mutación (`py/mutate_test.py`) | 9 positivos probados + 4 negativos rechazados |
-| Proyectos de Ley 2026 escaneados en vivo (SPLey v3.5.0) | 19 (11 con observaciones) |
+| Proyectos de Ley 2026-2031 escaneados en vivo (SPLey v3.5.0) | 102 activos de alto impacto (de 1,155 bicamerales; 17 choques verificados) |
 
 ## Hallazgos críticos
 
@@ -45,7 +45,7 @@ Auditoría normativa reproducible de [Crafter Research](https://crafter.ing) (Li
 - **Constitución de 1979 en códigos vigentes:** `DL-654` (Arts. TP-I y 114) y `DL-635` citan los Arts. 233, 234 y 285 de la Constitución de 1979 (la de 1993 tiene 206 artículos).
 - **Ley de IA (`LEY-31814` Art. 3 a/c):** definición circular entre `"Inteligencia artificial"` y `"Tecnologías emergentes"`, y `DS-115-2025-PCM` Art. 3 citando al derogado `D.S. 004-2019-JUS`.
 - **Entidades reemplazadas (48 menciones):** `PROMUDEH` (15), `Consejo Nacional de la Magistratura` (14), `CONASEV` (12), `CONAM` (5), `OSCE` (2), y `"Tribunal de Contrataciones del Estado"` en `LEY-32069` Arts. 74 y 75.
-- **Monitor del Congreso (SPLey v3.5.0):** `14857/2025-CR` cita a la derogada `Ley N.° 30225`; `00001-2026-2031-CR` cita `CONASEV` y la derogada `Ley de Contrataciones del Estado`.
+- **Monitor del Congreso bicameral 2026-2031 (`/congreso`, SPLey v3.5.0):** 102 expedientes de alto impacto (de 1,155 totales en Diputados, Senado y Congreso) y 17 choques verificados palabra por palabra contra la Constitución y el SPIJ, destacando la **Ley MAPE (`00040-2026-2031-S`, Agenda del Pleno del Senado)** cuyo Art. 307-A párrafo 2 tipifica la minería sin requisito de ilicitud, **Medicamentos (`00184-2026-2031-CD`, acuerdo `2/2`)** frente al Art. 62 de la Constitución, **EPM (`00721-2026-2031-CD`)** con iniciativa de gasto (Art. 79) e intervalos superpuestos en 40,000 y 100,000 conexiones, y la colisión cruzada entre **`00019`** y **`00410`** sobre el literal i) del Art. 60 de la LOGR (`Ley 27867`).
 
 ## Run
 

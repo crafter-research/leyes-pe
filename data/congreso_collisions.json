@@ -1,0 +1,408 @@
+{
+  "audited_at_utc": "2026-12-11T00:45:00+00:00",
+  "method": "3-family adversarial legal review (anthropic/claude-opus-5.5 + openai/gpt-6.2-sol + google/gemini-4-hydrogen) with programmatic verbatim quote verification against official SPLey v3.5.0 PDFs and MINJUSDH SPIJ JSON",
+  "bills_deep_reviewed": 16,
+  "bills_deep_reviewed_ids": [
+    "00040-2026-2031-S",
+    "00184-2026-2031-CD",
+    "00721-2026-2031-CD",
+    "00077-2026-2031-CD",
+    "00006-2026-2031-CR",
+    "00019-2026-2031-CD",
+    "00410-2026-2031-CD",
+    "00559-2026-2031-CD",
+    "00543-2026-2031-CD",
+    "00461-2026-2031-CD",
+    "00076-2026-2031-CD",
+    "00127-2026-2031-CD",
+    "00033-2026-2031-S",
+    "00305-2026-2031-CD",
+    "00090-2026-2031-CD",
+    "00235-2026-2031-CD"
+  ],
+  "bills_clean_zero_upheld": [
+    {
+      "proyecto_ley": "00559-2026-2031-CD",
+      "note": "Texto sustitutorio (10/12/2026) modifica el art. 129-Q del Código Penal y mantiene a adolescentes dentro del D.L. 1348; 0 colisiones legales confirmadas."
+    },
+    {
+      "proyecto_ley": "00543-2026-2031-CD",
+      "note": "Deroga parcialmente la Ley 32735 y restituye de forma expresa los textos anteriores del NCPP y CPMP (cumple art. I TP del Código Civil); 0 defectos confirmados."
+    },
+    {
+      "proyecto_ley": "00461-2026-2031-CD",
+      "note": "Dictamen en mayoría sobre moratoria de nuevas universidades públicas; 0 colisiones confirmadas tras autorrefutación."
+    },
+    {
+      "proyecto_ley": "00076-2026-2031-CD",
+      "note": "Dictamen aprobado sobre prevención del soborno; 0 colisiones confirmadas."
+    },
+    {
+      "proyecto_ley": "00127-2026-2031-CD",
+      "note": "Dictamen aprobado sobre modificaciones presupuestarias; 0 colisiones confirmadas."
+    },
+    {
+      "proyecto_ley": "00033-2026-2031-S",
+      "note": "Dictamen del Senado; 0 colisiones confirmadas."
+    },
+    {
+      "proyecto_ley": "00305-2026-2031-CD",
+      "note": "Dictamen sobre promoción MYPE; 0 colisiones confirmadas."
+    },
+    {
+      "proyecto_ley": "00090-2026-2031-CD",
+      "note": "Dictamen en mayoría propone derogación de artículo único de la Tercera Disposición de la Ley 29230; 0 colisiones confirmadas."
+    },
+    {
+      "proyecto_ley": "00235-2026-2031-CD",
+      "note": "Dictamen negativo que rechaza la propuesta observada (la mención al CNM corresponde a cita histórica de la Ley 27336)."
+    }
+  ],
+  "count": 17,
+  "findings": [
+    {
+      "id": "PL_MAPE_1",
+      "proyecto_ley": "00040-2026-2031-S",
+      "category": "colision_ley_vigente",
+      "severity": "media",
+      "title": "Responsabilidad ambiental exclusiva del operador contractual frente a la solidaridad de la LGA",
+      "bill_art": "Artículo 11",
+      "bill_quote": "en virtud de un contrato de explotación o de cesión son los únicos responsables por los incumplimientos a la normativa ambiental y de seguridad y salud ocupacional que se deriven de sus actividades.",
+      "law_id": "LEY-28611",
+      "law_art": "140",
+      "law_quote": "hay responsabilidad solidaria entre los titulares de las actividades causantes de la infracción y los profesionales o técnicos responsables de la mala elaboración o la inadecuada aplicación de instrumentos de gestión ambiental",
+      "explanation": "El artículo 11 y la Primera Disposición Complementaria Modificatoria (que modifica el artículo 19 de la Ley 27651) declaran al operador contractual 'los únicos responsables' por los incumplimientos ambientales, sin salvedad respecto de la responsabilidad solidaria que el artículo 140 de la Ley General del Ambiente impone a los profesionales y técnicos responsables de la mala elaboración o inadecuada aplicación de instrumentos de gestión ambiental. El proyecto no modifica la Ley 28611.",
+      "practical_impact": "El operador sancionado y los terceros responsables podrían invocar el término 'únicos' para excluir la solidaridad de consultores o del titular de la concesión, lo que generaría controversias sobre a quién imputar la infracción en los procedimientos del MINEM y del OEFA.",
+      "self_refutation_check": "Aunque la Primera Modificatoria armoniza la responsabilidad del titular de la concesión sin contrato, ni el artículo 11 ni el nuevo artículo 19 preservan la responsabilidad solidaria de profesionales y consultores del artículo 140 de la LGA.",
+      "models": [
+        "anthropic/claude-opus-5.5"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_MAPE_2",
+      "proyecto_ley": "00040-2026-2031-S",
+      "category": "choque_constitucional",
+      "severity": "alta",
+      "title": "Infracciones definidas por remisión al reglamento y tipificación íntegra por decreto supremo",
+      "bill_art": "Artículo 22",
+      "bill_quote": "las acciones u omisiones que contravengan las obligaciones, prohibiciones, límites de producción o extensión, requisitos de trazabilidad, seguridad minera y disposiciones técnicas establecidas en la presente Ley y su Reglamento",
+      "law_id": "CON-1993",
+      "law_art": "2",
+      "law_quote": "Nadie será procesado ni condenado por acto u omisión que al tiempo de cometerse no esté previamente calificado en la ley, de manera expresa e inequívoca, como infracción punible",
+      "explanation": "El artículo 22 define como infracción cualquier contravención de obligaciones contenidas en la ley o en su reglamento y defiere a un decreto supremo la tipificación específica, la clasificación en leves, graves y muy graves y la correlación con sanciones que llegan a 200 UIT, al cierre definitivo y a la exclusión definitiva. La ley solo fija los topes de las sanciones; no describe el núcleo de las conductas sancionables. Ese esquema de remisión es el que el Tribunal Constitucional consideró incompatible con el principio de legalidad y tipicidad en la STC 00020-2015-PI/TC.",
+      "practical_impact": "Las sanciones del régimen MAPE, incluidos el cierre y la exclusión definitiva, quedarían expuestas a nulidad en sede contencioso administrativa o a inaplicación por control difuso, por carecer de tipificación con rango de ley.",
+      "self_refutation_check": "El numeral 4 del principio de tipicidad del TUO de la LPAG (DS-006-2026-JUS) admite la tipificación reglamentaria cuando la ley lo permite, pero esa habilitación legal no subsana la exigencia constitucional de que la ley contenga el contenido mínimo de las conductas, que aquí falta porque la infracción remite al propio reglamento.",
+      "models": [
+        "anthropic/claude-opus-5.5"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_MAPE_3",
+      "proyecto_ley": "00040-2026-2031-S",
+      "category": "tecnica_legislativa",
+      "severity": "media",
+      "title": "Asignación contradictoria de la entidad que facilita la negociación de contratos de explotación",
+      "bill_art": "Artículo 17, numeral 17.8 (frente a los numerales 13.6 y 13.8)",
+      "bill_quote": "El MINEM, con apoyo de los gobiernos regionales, facilita a solicitud de parte la negociación de contratos de explotación o cesión.",
+      "law_id": "DS-006-2026-JUS",
+      "law_art": "61",
+      "law_quote": "La competencia de las entidades tiene su fuente en la Constitución y en la ley, y es reglamentada por las normas administrativas que de aquéllas se derivan.",
+      "explanation": "El numeral 13.6 encarga al gobierno regional competente, con asistencia del MINEM, facilitar a pedido del productor la negociación del contrato de explotación o cesión, con plazos de diez y quince días calendario, y el numeral 13.8 le atribuye la propuesta de acuerdo no vinculante. El numeral 17.8 regula el mismo procedimiento, también a solicitud de parte, pero invierte los papeles: el MINEM facilita y el gobierno regional apoya.",
+      "practical_impact": "No queda determinada por ley la entidad responsable del trámite ni a quién se le exigen los plazos de convocatoria y conclusión, lo que permite conflictos de competencia y declinatorias entre el MINEM y los gobiernos regionales.",
+      "self_refutation_check": "Ambas normas tienen el mismo objeto y el mismo detonante (la solicitud de parte) y ninguna establece una regla de prelación o de especialidad.",
+      "models": [
+        "anthropic/claude-opus-5.5"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_MED_1",
+      "proyecto_ley": "00184-2026-2031-CD",
+      "category": "choque_constitucional",
+      "severity": "alta",
+      "title": "Sustitución legal de la base pactada de copago y coaseguro en contratos de salud vigentes",
+      "bill_art": "Artículo único (art. 28-B, numerales 28-B.1 y 28-B.3 incorporados a la Ley 29459)",
+      "bill_quote": "El precio de referencia utilizado por las farmacias y los servicios de farmacia de los establecimientos de salud privados para calcular el copago o coaseguro toma la mediana de los precios de mercado",
+      "law_id": "CON-1993",
+      "law_art": "62",
+      "law_quote": "La libertad de contratar garantiza que las partes pueden pactar válidamente según las normas vigentes al tiempo del contrato. Los términos contractuales no pueden ser modificados por leyes u otras disposiciones de cualquier clase.",
+      "explanation": "El numeral 28-B.1 impone la mediana publicada por la ANM como base de cálculo del copago o coaseguro, y el numeral 28-B.3 relega la base pactada a un supuesto residual. Aunque el numeral 28-B.5 mantiene los porcentajes de cobertura, la base sobre la cual se aplican es un término económico del contrato de aseguramiento. El proyecto no limita su aplicación a contratos nuevos; al contrario, obliga a las IAFAS y las IPRESS a adecuarse en noventa días.",
+      "practical_impact": "La ley alteraría los términos económicos de contratos de seguro de salud en curso, abriendo un frente de demandas de inconstitucionalidad o amparo por afectación del artículo 62.",
+      "self_refutation_check": "El artículo 62 contiene una prohibición expresa y específica para la modificación legal de términos contractuales vigentes y el dictamen no prevé ningún régimen transitorio.",
+      "models": [
+        "anthropic/claude-opus-5.5",
+        "google/gemini-4-hydrogen"
+      ],
+      "agreement": "2/2 independiente",
+      "secondary_bill_quote": "las Instituciones Prestadoras de Servicios de Salud (IPRESS) privadas y los titulares de las farmacias y servicios de farmacia que funcionan en estas se adecúan a las modificaciones dispuestas en la presente ley en un plazo máximo de noventa días calendario",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_MAPE_4",
+      "proyecto_ley": "00040-2026-2031-S",
+      "category": "choque_constitucional",
+      "severity": "alta",
+      "title": "Segundo párrafo del artículo 307-A tipifica la actividad minera sin exigir elemento de ilicitud",
+      "bill_art": "Segunda Disposición Complementaria Modificatoria (artículo 307-A del Código Penal, segundo párrafo)",
+      "bill_quote": "La misma pena será aplicada al que realice actividad de exploración, extracción, explotación, beneficio u otra actividad minera según la ley de la materia, de recursos minerales metálicos o no metálicos, que cause o pueda causar perjuicio",
+      "law_id": "CON-1993",
+      "law_art": "2",
+      "law_quote": "Nadie será procesado ni condenado por acto u omisión que al tiempo de cometerse no esté previamente calificado en la ley, de manera expresa e inequívoca, como infracción punible",
+      "explanation": "En el texto aprobado por la Cámara de Diputados (4 dic 2026) y remitido al Pleno del Senado, el primer párrafo del artículo 307-A exige realizar minería 'sin contar con la autorización de la entidad administrativa competente', pero el segundo párrafo impone la misma pena de cinco a ocho años de prisión a quien realice actividad minera 'según la ley de la materia' que cause o pueda causar perjuicio o alteración ambiental, sin ningún requisito de ilicitud. Al suprimirse la condición vigente ('que se encuentre fuera del proceso de formalización', D.L. N.° 1695) sin eliminar el párrafo, el tipo penal literal abarca incluso la minería formal autorizada y absorbe al primer párrafo, extendiéndose además a la modalidad culposa en el tercer párrafo.",
+      "practical_impact": "Cualquier operador minero formal y autorizado cuya operación 'pueda causar' una alteración ambiental queda literalmente subsumido en el tipo penal de 5 a 8 años, habilitando investigaciones fiscales y exponiendo la norma a inaplicación o inconstitucionalidad por falta de taxatividad.",
+      "self_refutation_check": "La causa de justificación por ejercicio legítimo de un derecho (art. 20 inc. 8 del Código Penal) opera después de la tipicidad y no subsana la ausencia, dentro del propio tipo penal, del elemento que separa la minería ilegal de la lícita.",
+      "models": [
+        "anthropic/claude-opus-5.5"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_00040_1",
+      "proyecto_ley": "00040-2026-2031-S",
+      "category": "colision_ley_vigente",
+      "severity": "alta",
+      "title": "Habilitación minera temporal sin exigir certificación ambiental previa",
+      "bill_art": "Segunda Disposición Complementaria Transitoria",
+      "bill_quote": "Las personas incorporadas al plazo de adecuación quedan temporalmente habilitadas para continuar desarrollando actividades mineras en las coordenadas declaradas",
+      "law_id": "LEY-27446",
+      "law_art": "3",
+      "law_quote": "ninguna autoridad nacional, sectorial, regional o local podrá aprobarlas, autorizarlas, permitirlas, concederlas o habilitarlas si no cuentan previamente con la certificación ambiental",
+      "explanation": "La disposición habilita la continuidad de las operaciones de quienes ingresen al plazo de adecuación desde el REINFO, sin exigir certificación ambiental previa para las actividades sujetas al SEIA. La Cuarta Transitoria distingue entre instrumentos aprobados y pendientes, pero no excluye a estos últimos de la habilitación. El artículo 3 de la Ley 27446 prohíbe habilitar actividades comprendidas en su ámbito sin certificación previa.",
+      "practical_impact": "Un operador sujeto al SEIA y con el instrumento ambiental aún en trámite podría invocar la habilitación temporal para continuar la explotación sin certificación previa.",
+      "self_refutation_check": "Que se trate de continuar una operación y no de iniciarla no elimina el choque, porque el artículo 3 también prohíbe habilitarla sin certificación previa.",
+      "models": [
+        "openai/gpt-6.2-sol"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_00040_2",
+      "proyecto_ley": "00040-2026-2031-S",
+      "category": "colision_ley_vigente",
+      "severity": "media",
+      "title": "Suspensión sin límite del plazo para resolver la autorización minera",
+      "bill_art": "Artículo 12, numeral 12.3",
+      "bill_quote": "el cómputo del plazo a cargo del MINEM se suspende desde el vencimiento del plazo legal de la entidad requerida hasta la recepción del pronunciamiento correspondiente.",
+      "law_id": "DS-006-2026-JUS",
+      "law_art": "TP-II",
+      "law_quote": "Las leyes que crean y regulan los procedimientos especiales no podrán imponer condiciones menos favorables a los administrados que las previstas en la presente Ley.",
+      "explanation": "La mora de otra entidad suspende el plazo del MINEM y la recepción del pronunciamiento es el único hecho previsto para reanudarlo. El artículo 35 del mismo TUO permite que una ley establezca procedimientos de mayor duración, pero el numeral 12.3 no fija una duración mayor determinada: deja el plazo abierto si la entidad requerida no responde. Esto desmejora la garantía temporal del procedimiento general.",
+      "practical_impact": "Un expediente completo podría quedar sin resolución por tiempo indeterminado debido a una demora ajena al solicitante.",
+      "self_refutation_check": "Los mecanismos reglamentarios de seguimiento del numeral 12.4 no sustituyen el pronunciamiento ni fijan un término para la suspensión prevista en el numeral 12.3.",
+      "models": [
+        "openai/gpt-6.2-sol"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_00184_1",
+      "proyecto_ley": "00184-2026-2031-CD",
+      "category": "tecnica_legislativa",
+      "severity": "media",
+      "title": "Artículo 28-C.2 presupone una solidaridad en la restitución inexistente en el texto",
+      "bill_art": "Artículo 28-C, numeral 28-C.2",
+      "bill_quote": "La sanción no sustituye ni extingue la obligación de restituir. La solidaridad en la restitución no genera, por sí sola, responsabilidad administrativa por hechos de otro obligado.",
+      "law_id": "DL-295",
+      "law_art": "1183",
+      "law_quote": "Artículo 1183.- La solidaridad no se presume. Sólo la ley o el título de la obligación la establecen en forma expresa.",
+      "explanation": "El numeral 28-C.2 incorporado a la Ley 29459 regula los efectos administrativos de una supuesta solidaridad en la restitución de cobros en exceso. Sin embargo, el numeral 28-B.8 y el resto del texto sustitutorio únicamente atribuyen el deber de restituir en singular a quien efectuó el cobro, sin establecer solidaridad expresa entre farmacia, IPRESS e IAFAS, en contradicción con el artículo 1183 del Código Civil.",
+      "practical_impact": "En sede administrativa o judicial no podrá exigirse restitución solidaria a la IPRESS o a la IAFAS por cobros indebidos realizados por la farmacia, tornando inoperante la salvedad prevista en el numeral 28-C.2.",
+      "self_refutation_check": "Se revisó todo el texto sustitutorio (artículos 28-B, 28-C, 28-D y disposiciones finales) y ninguna disposición crea solidaridad restitutoria.",
+      "models": [
+        "google/gemini-4-hydrogen"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_00721_1",
+      "proyecto_ley": "00721-2026-2031-CD",
+      "category": "choque_constitucional",
+      "severity": "alta",
+      "title": "Iniciativa parlamentaria autoriza gasto remunerativo y exonera leyes presupuestales",
+      "bill_art": "Cuarta Disposición Complementaria Final",
+      "bill_quote": "Para efectos de implementar las escalas remunerativas, dispuesto en la presente Ley, se exonera a las EPM de toda prohibición de reajustes, bonificaciones o incrementos remunerativos establecidos en las Leyes de Presupuesto del Sector Público.",
+      "law_id": "CON-1993",
+      "law_art": "79",
+      "law_quote": "Artículo 79.- Los representantes ante el Congreso no tienen iniciativa para crear ni aumentar gastos públicos, salvo en lo que se refiere a su presupuesto.",
+      "explanation": "La proposición es de iniciativa parlamentaria y, mediante su Cuarta Disposición Complementaria Final, exonera a las empresas prestadoras municipales (EPM) de las prohibiciones de reajustes, bonificaciones e incrementos remunerativos de las Leyes de Presupuesto para viabilizar nuevas escalas anuales. Aunque el artículo 2 exige informe previo favorable del MEF y las EPM operan con ingresos propios, estas entidades integran el ámbito presupuestario del sector público (D.L. 1440), por lo que la iniciativa legislativa autoriza gasto público en personal contraviniendo el artículo 79 de la Constitución.",
+      "practical_impact": "De aprobarse sin iniciativa del Poder Ejecutivo, la ley queda expuesta a observación presidencial o declaratoria de inconstitucionalidad por el Tribunal Constitucional por vicio de iniciativa de gasto.",
+      "self_refutation_check": "El requisito de informe favorable del MEF en el artículo 2 no subsana el vicio de origen parlamentario ni impide que la Cuarta Disposición levante restricciones presupuestales vigentes.",
+      "models": [
+        "google/gemini-4-hydrogen"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_00721_2",
+      "proyecto_ley": "00721-2026-2031-CD",
+      "category": "tecnica_legislativa",
+      "severity": "alta",
+      "title": "Clasificación de EPM por conexiones se superpone en 40 mil y 100 mil y omite más de 1 millón",
+      "bill_art": "Artículo 4, numeral 4.1",
+      "bill_quote": "Para efectos de lo dispuesto en el cuadro precedente, las EPM se agrupan de la siguiente manera: i) De 100 mil a 1 millón de conexiones - Grande 1, ii) De 40 mil a 100 mil conexiones - Grande 2,",
+      "law_id": "DS-006-2026-JUS",
+      "law_art": "TP-IV",
+      "law_quote": "1.15. Principio de predictibilidad o de confianza legítima.- La autoridad administrativa brinda a los administrados o sus representantes información veraz, completa y confiable sobre cada procedimiento a su cargo,",
+      "explanation": "El numeral 4.1 define intervalos cerrados superpuestos para asignar el Tope de Ingreso Máximo Anual (TIMA): una EPM con exactamente 100,000 conexiones encaja simultáneamente en Grande 1 (S/ 261,000 para Gerente General) y en Grande 2 (S/ 235,000), y una con 40,000 conexiones encaja a la vez en Grande 2 y en Mediana (S/ 202,000). Además, cualquier empresa que supere el millón de conexiones queda fuera de todas las categorías.",
+      "practical_impact": "Genera incertidumbre sobre qué tabla del TIMA deben aplicar el directorio, el MVCS y el MEF cuando una EPM alcance exactamente 40,000 o 100,000 conexiones o supere el millón.",
+      "self_refutation_check": "No existe regla de desempate ni criterio interpretativo en el artículo 4 ni en las disposiciones finales que resuelva la doble pertenencia en los límites exactos de los tramos.",
+      "models": [
+        "google/gemini-4-hydrogen"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_00721_3",
+      "proyecto_ley": "00721-2026-2031-CD",
+      "category": "tecnica_legislativa",
+      "severity": "alta",
+      "title": "Contradicción entre tope absoluto TIMA y exigibilidad plena de convenios y sentencias",
+      "bill_art": "Artículo 2",
+      "bill_quote": "sin que implique la eliminación, absorción, compensación ni sustitución del derecho a la negociación colectiva ni de los beneficios obtenidos mediante convenios colectivos o mandatos judiciales, los cuales mantienen plena vigencia, autonomía y exigibilidad.",
+      "law_id": "CON-1993",
+      "law_art": "139",
+      "law_quote": "Tampoco puede dejar sin efecto resoluciones que han pasado en autoridad de cosa juzgada, ni cortar procedimientos en trámite, ni modificar sentencias ni retardar su ejecución.",
+      "explanation": "El segundo párrafo del artículo 2 ordena que las escalas remunerativas no podrán superar en ningún caso el TIMA luego de consolidar beneficios derivados de convenios colectivos y mandatos judiciales. Sin embargo, el cuarto párrafo dispone de inmediato que los beneficios obtenidos mediante convenios colectivos o mandatos judiciales mantienen plena vigencia, autonomía y exigibilidad sin absorción ni sustitución: si prevalece el tope TIMA se vulnera la cosa juzgada (art. 139.2), y si prevalece la exigibilidad plena el tope queda vaciado.",
+      "practical_impact": "Produce antinomia directa en la liquidación de planillas de las EPM cuando los ingresos previos por sentencia o convenio excedan el TIMA del artículo 4, exponiendo a la empresa a desacato judicial o infracción legal.",
+      "self_refutation_check": "La antinomia reside en el propio texto del artículo 2 al imponer simultáneamente un techo absoluto sobre montos que incluyen mandatos judiciales y la exigibilidad plena sin absorción de esos mismos mandatos.",
+      "models": [
+        "google/gemini-4-hydrogen"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_00721_4",
+      "proyecto_ley": "00721-2026-2031-CD",
+      "category": "tecnica_legislativa",
+      "severity": "media",
+      "title": "Artículo 4.1 supedita una tabla legal ya fijada a informes previos sin plazo del MVCS y MEF",
+      "bill_art": "Artículo 4, numeral 4.1",
+      "bill_quote": "4.1 Apruébese, previo informe favorable del MVCS y del MEF, el Tope de Ingreso Máximo Anual (TIMA) aplicable a las remuneraciones de los trabajadores de las EPM según la tabla siguiente:",
+      "law_id": "CON-1993",
+      "law_art": "109",
+      "law_quote": "Artículo 109.- La ley es obligatoria desde el día siguiente de su publicación en el diario oficial, salvo disposición contraria de la misma ley que posterga su vigencia en todo o en parte.",
+      "explanation": "El numeral 4.1 usa la fórmula imperativa 'Apruébese' para sancionar por ley una tabla numérica del TIMA ya escrita en el propio artículo, pero la condiciona a un 'previo informe favorable del MVCS y del MEF' sin plazo ni procedimiento. Queda indeterminado si el TIMA entra en vigor al día siguiente de su publicación conforme al artículo 109 de la Constitución o queda suspendido indefinidamente.",
+      "practical_impact": "Cualquier EPM o autoridad administrativa puede sostener que los topes del TIMA no son exigibles mientras el MVCS y el MEF no emitan informes favorables específicos posteriores a la promulgación.",
+      "self_refutation_check": "La Primera Disposición Complementaria Final fija 30 días únicamente para los informes solicitados por las EPM sobre condiciones de trabajo, sin cubrir el informe previo al que alude el numeral 4.1.",
+      "models": [
+        "google/gemini-4-hydrogen"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_00077_1",
+      "proyecto_ley": "00077-2026-2031-CD",
+      "category": "colision_ley_vigente",
+      "severity": "alta",
+      "title": "Numeral 48-A.4 permite disponer de bienes no perecibles sin armonizar con el artículo 48 de la LOM",
+      "bill_art": "Artículo único (art. 48-A, numeral 48-A.4 incorporado a la Ley 27972)",
+      "bill_quote": "vencido dicho plazo, o el que se fije para los demás bienes no reclamados, la municipalidad dispone su destino conforme a dicha ordenanza, mediante acta y previa notificación al administrado.",
+      "law_id": "LEY-27972",
+      "law_art": "48",
+      "law_quote": "Procede la devolución inmediata de los productos cuando el sancionado cumple con las multas o demás sanciones y subsana la infracción por la que fue pasible de la sanción.",
+      "explanation": "El dictamen aprobado en Diputados incorpora el artículo 48-A sin modificar el artículo 48 de la Ley Orgánica de Municipalidades, que reserva el decomiso a bienes adulterados, descompuestos o prohibidos y garantiza la devolución inmediata al cumplirse la sanción. En contraste, el numeral 48-A.4 habilita a cada ordenanza municipal a fijar plazos y disponer libremente del destino de los demás bienes no perecibles no reclamados, sin fijar en la ley un plazo mínimo ni reglas de abandono.",
+      "practical_impact": "Cada municipalidad podría fijar plazos breves por ordenanza para disponer definitivamente de herramientas, mobiliario o mercadería lícita retenida aun antes de resolverse los recursos impugnatorios.",
+      "self_refutation_check": "El numeral 48-A.4 no se limita a bienes perecibles ni remite a un procedimiento de abandono en el artículo 48, que permanece intacto exigiendo devolución inmediata.",
+      "models": [
+        "google/gemini-4-hydrogen"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_00077_2",
+      "proyecto_ley": "00077-2026-2031-CD",
+      "category": "tecnica_legislativa",
+      "severity": "media",
+      "title": "Numeral 48-A.3 remite al 48-A.6 para sancionar una omisión que ese numeral no tipifica",
+      "bill_art": "Artículo único (art. 48-A, numeral 48-A.3)",
+      "bill_quote": "De no contarse con dicho soporte, el inventario no puede completarse por esta vía; el servidor responsable deja constancia motivada de tal circunstancia y responde conforme al párrafo 48-A.6.",
+      "law_id": "DS-006-2026-JUS",
+      "law_art": "230",
+      "law_quote": "4. Tipicidad.- Solo constituyen conductas sancionables administrativamente las infracciones previstas expresamente en normas con rango de ley mediante su tipificación como tales, sin admitir interpretación extensiva o analogía.",
+      "explanation": "Cuando no existen condiciones de seguridad en campo y tampoco se obtuvo soporte fotográfico o audiovisual, el numeral 48-A.3 prohíbe completar el inventario en el depósito municipal y ordena que el servidor responda conforme al párrafo 48-A.6. Sin embargo, el 48-A.6 solo tipifica responsabilidad por pérdida, deterioro o disposición indebida de bienes y por alteración, sustitución o supresión de registros, sin contemplar la omisión de registro audiovisual.",
+      "practical_impact": "Crea una remisión sancionadora en blanco contraria al principio de tipicidad del artículo 230.4 del TUO de la LPAG y bloquea el inventario de bienes ya ingresados al depósito.",
+      "self_refutation_check": "La lectura íntegra del numeral 48-A.6 confirma que no incluye la omisión inicial del soporte audiovisual en campo.",
+      "models": [
+        "google/gemini-4-hydrogen"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_00006_1",
+      "proyecto_ley": "00006-2026-2031-CR",
+      "category": "choque_constitucional",
+      "severity": "alta",
+      "title": "Exoneración prospectiva de leyes de presupuesto futuras vulnera anualidad y lex posterior",
+      "bill_art": "Artículo 3",
+      "bill_quote": "Exonérese al Poder Judicial de lo dispuesto en los artículos 6, 8 y 9 de la Ley N.° 32513, Ley de Presupuesto para el Año Fiscal 2026, así como de las disposiciones equivalentes que se establezcan en las Leyes de Presupuesto de los años subsiguientes",
+      "law_id": "CON-1993",
+      "law_art": "77",
+      "law_quote": "Artículo 77.- La administración económica y financiera del Estado se rige por el presupuesto que anualmente aprueba el Congreso.",
+      "explanation": "El artículo 3 busca exonerar anticipadamente al Poder Judicial de las 'disposiciones equivalentes' que se aprueben en las Leyes de Presupuesto de años fiscales futuros. Conforme a los artículos 77 y 103 de la Constitución, las leyes anuales de presupuesto tienen vigencia anual y el mismo rango legal, por lo que una ley ordinaria de 2026 no puede inmunizar a una entidad frente a prohibiciones que el Congreso apruebe en presupuestos posteriores.",
+      "practical_impact": "Cada Ley Anual de Presupuesto posterior prevalecerá como ley posterior sobre esta cláusula genérica salvo reiteración expresa, exponiendo a nulidad contrataciones y reajustes posteriores.",
+      "self_refutation_check": "No se trata de una excepción puntual a la Ley 32513 de 2026, sino de una pretensión ineficaz e indeterminada de inaplicar normas futuras aún inexistentes.",
+      "models": [
+        "google/gemini-4-hydrogen"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_00006_2",
+      "proyecto_ley": "00006-2026-2031-CR",
+      "category": "colision_ley_vigente",
+      "severity": "alta",
+      "title": "Exoneración de reglas salariales y de personal sin crédito presupuestario viola el D.L. 1440",
+      "bill_art": "Artículo 3",
+      "bill_quote": "Exonérese al Poder Judicial de lo dispuesto en los artículos 6, 8 y 9 de la Ley N.° 32513, Ley de Presupuesto para el Año Fiscal 2026",
+      "law_id": "DL-1440",
+      "law_art": "34",
+      "law_quote": "Las disposiciones legales y reglamentarias, los actos administrativos y de administración, los contratos y/o convenios así como cualquier actuación de las Entidades, que generen gasto deben supeditarse, de forma estricta, a los créditos presupuestarios",
+      "explanation": "El proyecto exonera al Poder Judicial de los topes remunerativos, restricciones de ingreso de personal y límites a modificaciones presupuestarias de los artículos 6, 8 y 9 de la Ley 32513 sin consignar fuente de financiamiento, costo estimado ni sujeción al crédito presupuestario autorizado, en choque directo con el artículo 34.2 del Decreto Legislativo 1440.",
+      "practical_impact": "Habilita modificaciones presupuestarias internas y pase de personal CAS al régimen del D.L. 728 sin respaldo financiero verificado, exponiendo los actos administrativos a nulidad conforme al artículo 34.2 del D.L. 1440.",
+      "self_refutation_check": "Aunque el Poder Judicial cuenta con iniciativa legislativa en materias propias (art. 107 de la Constitución), la proposición omite asignar crédito presupuestario o armonizar la exoneración con el artículo 34.2 del D.L. 1440.",
+      "models": [
+        "google/gemini-4-hydrogen"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    },
+    {
+      "id": "PL_CROSS_LOGR60_I",
+      "proyecto_ley": "00019-2026-2031-CD",
+      "other_proyecto_ley": "00410-2026-2031-CD",
+      "category": "colision_entre_proyectos",
+      "severity": "media",
+      "title": "Dos proyectos en trámite incorporan literales i) distintos al mismo artículo 60 de la LOGR",
+      "bill_art": "Artículo 1 (PL 00019) vs Artículo 2 (PL 00410)",
+      "bill_quote": "Impulsar políticas de apoyo directo a los centros poblados, asignando recursos presupuestarios para el fortalecimiento de las municipalidades de centros poblados",
+      "other_bill_quote": "Promover acciones orientadas a identificar y reducir las barreras sociales y económicas que limitan la participación de las mujeres en las actividades laborales y productivas",
+      "law_id": "LEY-27867",
+      "law_art": "60",
+      "law_quote": "h) Formular y ejecutar políticas y acciones concretas orientando para que la asistencia social se torne productiva para la región",
+      "explanation": "El artículo 60 de la Ley Orgánica de Gobiernos Regionales (Ley N.° 27867) termina actualmente en el literal h). Dos dictámenes activos de distintas bancadas ocupan el mismo espacio libre: el PL 00019-2026-2031-CD (En debate en el Pleno, Juntos por el Perú) incorpora un literal i) sobre recursos para municipalidades de centros poblados, mientras el PL 00410-2026-2031-CD (Con dictamen, Fuerza Popular) incorpora otro literal i) sobre barreras a la participación laboral de mujeres.",
+      "practical_impact": "Ninguno de los dos proyectos es defectuoso por sí solo, pero si ambos se promulgan sin renumerar en el Pleno o el Senado, la segunda ley sobrescribirá o duplicará el literal i) de la primera.",
+      "self_refutation_check": "Ambas citas son literales en los dictámenes oficiales y el texto consolidado del SPIJ confirma que el artículo 60 termina hoy en el literal h).",
+      "models": [
+        "anthropic/claude-opus-5.5"
+      ],
+      "agreement": "1/1 verificado",
+      "quote_verified": true
+    }
+  ]
+}
