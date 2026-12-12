@@ -143,6 +143,26 @@ jobs:
             node --check "$f"
           done
 
+      # Runs after Node is set up so the live diff against the real web/lint.js engine runs too.
+      - name: CLI contract tests (py/lint.py vs web/lint.js)
+        run: python3 py/test_lint_cli.py
+
+      - name: Installed CLI smoke (wheel, binary by name)
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/leyes-pe-venv
+          /tmp/leyes-pe-venv/bin/python -m pip install --quiet .
+          export PATH="/tmp/leyes-pe-venv/bin:$PATH"
+          command -v leyes-pe
+          cd /tmp
+          leyes-pe schema | python3 -c "import json, sys; d = json.load(sys.stdin); assert d['schema_version'] == '1.0' and d['read_only'] is True"
+          status=0; leyes-pe lint --preset ley-32069 > lint.json || status=$?
+          test "$status" -eq 2
+          python3 -c "import json; d = json.load(open('lint.json')); assert d['summary']['critical'] == 6 and d['index']['origin'] == 'package'"
+          status=0; leyes-pe ref DS-006-2026-JUS 252 > /dev/null || status=$?
+          test "$status" -eq 2
+          leyes-pe congreso --pl 00040-2026-2031-S | python3 -c "import json, sys; assert json.load(sys.stdin)['summary']['findings'] == 6"
+
       - name: Validate JSON artifacts
         run: |
           python3 - <<'PY'

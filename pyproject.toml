@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "leyes-pe"
+dynamic = ["version"]
+description = "Agent-first, read-only CLI that lints Peruvian bills and norms against the leyes-pe SPIJ index and queries the Congreso 2026-2031 collision monitor."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Crafter Research" }]
+keywords = ["peru", "law", "legislation", "linter", "spij", "congreso", "cli", "agents"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Legal Industry",
+  "Natural Language :: Spanish",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Text Processing :: Linguistic",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://leyes-pe.crafter.ing"
+Linter = "https://leyes-pe.crafter.ing/lint"
+Repository = "https://github.com/crafter-research/leyes-pe"
+
+[project.scripts]
+leyes-pe = "leyes_pe.cli:main"
+
+[tool.hatch.version]
+path = "py/lint.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["leyes_pe"]
+
+# One engine, one copy of the data: py/lint.py and the committed web/ JSON are mapped into the
+# wheel at build time, so nothing is duplicated in git and nothing is downloaded at runtime.
+[tool.hatch.build.targets.wheel.force-include]
+"py/lint.py" = "leyes_pe/_lint.py"
+"web/lint-index.json" = "leyes_pe/data/lint-index.json"
+"web/congreso.json" = "leyes_pe/data/congreso.json"
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+  "leyes_pe",
+  "py/lint.py",
+  "py/test_lint_cli.py",
+  "web/lint-index.json",
+  "web/congreso.json",
+  "skills/leyes-pe",
+  "README.md",
+  "LICENSE",
+  "pyproject.toml",
+]

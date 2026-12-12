@@ -1782,9 +1782,10 @@
     list: $("#lt-list"),
     notes: $("#lt-notes"),
     count: $("#lt-count"),
-    time: $("#lt-time"),
     presets: $("#lt-presets"),
     presetNote: $("#lt-preset-note"),
+    privacy: $("#lt-privacy"),
+    legend: $("#lt-legend"),
     file: $("#lt-file"),
     upload: $("#lt-upload"),
     clear: $("#lt-clear"),
@@ -1816,7 +1817,20 @@
     estructura: (f) => f.cat === "estructura",
     vivas: (f) => f.cat === "vivas",
   };
-  const CHIP = { alta: "chip--alert", media: "chip--amber", ok: "lt-chip--live" };
+  const STAT_WORDS = { alta: ["crítico", "críticos"], media: ["advertencia", "advertencias"], ok: ["cita viva", "citas vivas"] };
+  const PRESET_SHORT = new Map([
+    ["ley-32069", "Ley 32069"],
+    ["pl-00721", "PL 00721"],
+    ["dl-654", "D.L. 654"],
+    ["ds-016-2024-jus", "D.S. 016"],
+    ["pl-00040", "PL 00040-S"],
+    ["limpio", "Limpio"],
+  ]);
+  const PRESET_ORDER = [...PRESET_SHORT.keys()];
+  const presetRank = (id) => {
+    const i = PRESET_ORDER.indexOf(id);
+    return i < 0 ? PRESET_ORDER.length : i;
+  };
   const msLabel = (ms) => (ms < 1 ? "< 1 ms" : `${Math.round(ms)} ms`);
   const presetById = (id) => STATE.presets.find((p) => p.id === id) || null;
   const absUrl = (u) => (u.startsWith("/") ? `https://leyes-pe.crafter.ing${u}` : u);
@@ -1926,7 +1940,7 @@
     c.dataset.fid = f.id;
     c.tabIndex = -1;
     const head = el("header", "lt-card-head");
-    head.append(el("span", `chip ${CHIP[f.sev]}`, f.badge), el("span", "lt-card-c", `${f.check} · ${CHECKS[f.check]}`));
+    head.append(el("span", `lt-sev lt-sev--${f.sev}`, f.badge), el("span", "lt-card-c", `${f.check} · ${CHECKS[f.check]}`));
     const q = el("blockquote", "lt-snip");
     const p = el("p");
     const sn = snippet(text, f.start, f.end);
@@ -2016,12 +2030,15 @@
   function renderKpis(r) {
     const has = Boolean(r.text.trim());
     for (const k of ["alta", "media", "ok"]) {
-      ui.k[k].textContent = fmt(r.counts[k]);
-      ui.k[k].closest(".lt-kpi")?.classList.toggle("is-zero", r.counts[k] === 0);
+      const n = r.counts[k];
+      const [one, many] = STAT_WORDS[k];
+      ui.k[k].replaceChildren(el("b", "lt-stat-n", fmt(n)), ` ${n === 1 ? one : many}`);
+      ui.k[k].classList.toggle("is-zero", n === 0);
     }
     ui.k.ms.textContent = has ? msLabel(r.ms) : "0 ms";
-    ui.time.textContent = has ? `Auditado en ${msLabel(r.ms)} · 100 % local en tu navegador` : "En espera · 100 % local en tu navegador";
-    ui.count.textContent = `${nWord(r.text.length, "carácter", "caracteres")} · ${nWord(r.doc.billHeads.length, "artículo", "artículos")} · ${nWord(r.citations, "cita", "citas")}`;
+    const arts = r.doc.billHeads.length;
+    ui.count.textContent = `${fmt(arts)} ${arts === 1 ? "art." : "arts."} · ${nWord(r.citations, "cita", "citas")}`;
+    ui.count.title = `${nWord(r.text.length, "carácter", "caracteres")} · ${nWord(arts, "artículo", "artículos")} · ${nWord(r.citations, "cita", "citas")}`;
     for (const t of ui.tabs) {
       const n = r.findings.filter(FILTERS[t.dataset.filter] || FILTERS.all).length;
       const badge = t.querySelector(".lt-tab-n");
@@ -2131,6 +2148,7 @@
     const ratio = ui.input.scrollTop / Math.max(1, ui.input.scrollHeight);
     ui.input.hidden = anno;
     ui.anno.hidden = !anno;
+    if (ui.legend) ui.legend.hidden = !anno;
     if (anno) {
       renderAnno();
       ui.anno.scrollTop = ratio * ui.anno.scrollHeight;
@@ -2162,13 +2180,13 @@
 
   function renderPresets() {
     const frag = document.createDocumentFragment();
-    for (const p of STATE.presets) {
-      const b = el("button", p.id === "limpio" ? "lt-preset lt-preset--clean" : "lt-preset");
+    const ordered = [...STATE.presets].sort((a, b) => presetRank(a.id) - presetRank(b.id));
+    for (const p of ordered) {
+      const b = el("button", p.id === "limpio" ? "lt-preset lt-preset--clean" : "lt-preset", PRESET_SHORT.get(p.id) || p.label.split(" · ")[0]);
       b.type = "button";
       b.dataset.preset = p.id;
+      b.title = p.tag ? `${p.label} · ${p.tag}` : p.label;
       b.setAttribute("aria-pressed", String(p.id === activePreset));
-      b.append(el("span", "lt-preset-l", p.label));
-      if (p.tag) b.append(el("span", "lt-preset-t", p.tag));
       frag.append(b);
     }
     ui.presets.replaceChildren(frag);
@@ -2180,13 +2198,25 @@
     for (const b of $$(".lt-preset", ui.presets)) b.setAttribute("aria-pressed", String(b.dataset.preset === activePreset));
     if (ui.presetNote) {
       const frag = document.createDocumentFragment();
+      const parts = [];
       if (p) {
-        frag.append(el("span", "lt-pn-k", "Ejemplo cargado"), ` ${p.label}`);
-        if (p.url) frag.append(" · ", linkEl(p.url.includes("spij") ? "Texto oficial en el SPIJ" : "Expediente en el Congreso", p.url));
-        if (p.note) frag.append(" · ", p.noteUrl ? linkEl(p.note, p.noteUrl) : p.note);
+        frag.append(el("span", "sr-only", `Ejemplo cargado: ${p.label}. `));
+        if (p.url) {
+          const label = p.url.includes("spij") ? "Texto oficial en el SPIJ" : "Expediente en el Congreso";
+          frag.append(linkEl(label, p.url));
+          parts.push(label);
+        }
+        if (p.note) {
+          if (parts.length) frag.append(" · ");
+          frag.append(p.noteUrl ? linkEl(p.note, p.noteUrl) : p.note);
+          parts.push(p.note);
+        }
+        if (!parts.length) frag.append(p.label);
       }
       ui.presetNote.replaceChildren(frag);
+      ui.presetNote.title = p ? [p.label, ...parts].join(" · ") : "";
       ui.presetNote.hidden = !p;
+      if (ui.privacy) ui.privacy.hidden = Boolean(p);
     }
     try {
       const url = new URL(location.href);
@@ -2324,11 +2354,13 @@
     const ok = await copyText(md);
     if (ok) {
       if (ui.mdBox) ui.mdBox.hidden = true;
-      if (!ui.copy.dataset.label) ui.copy.dataset.label = ui.copy.textContent;
-      ui.copy.textContent = "Reporte copiado";
+      const lbl = ui.copy.querySelector(".lt-ghost-l") || ui.copy;
+      if (!ui.copy.dataset.label) ui.copy.dataset.label = lbl.textContent;
+      lbl.textContent = "Copiado";
       ui.copy.classList.add("is-done");
-      setTimeout(() => {
-        ui.copy.textContent = ui.copy.dataset.label;
+      clearTimeout(onCopy.t);
+      onCopy.t = setTimeout(() => {
+        lbl.textContent = ui.copy.dataset.label;
         ui.copy.classList.remove("is-done");
       }, 1800);
       toast("Reporte en Markdown copiado al portapapeles.");

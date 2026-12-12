@@ -71,19 +71,31 @@ python3 py/check_docs.py
 python3 py/export_dataset.py --out /tmp/leyes-pe-release-v0.2.0
 ```
 
-Linter de una norma o proyecto de ley: en el navegador, sin servidor, en [leyes-pe.crafter.ing/lint](https://leyes-pe.crafter.ing/lint) (índice estático `web/lint-index.json` generado por `py/build_web.py`), o desde la terminal:
+Linter de una norma o proyecto de ley: en el navegador, sin servidor, en [leyes-pe.crafter.ing/lint](https://leyes-pe.crafter.ing/lint) (índice estático `web/lint-index.json` generado por `py/build_web.py`), o desde la terminal con el CLI `leyes-pe` (100 % offline, JSON automático sin TTY, exit code `2` en hallazgos críticos para CI y `skills/leyes-pe/SKILL.md` para agentes):
 
 ```sh
-python3 py/lint.py --file ./proyecto.txt
-python3 py/lint.py --spij-id H1379381
+# Sin clonar el repo (vía uvx)
+uvx --from git+https://github.com/crafter-research/leyes-pe leyes-pe lint --preset ley-32069
+uvx --from git+https://github.com/crafter-research/leyes-pe leyes-pe ref DS-006-2026-JUS 252
+uvx --from git+https://github.com/crafter-research/leyes-pe leyes-pe congreso --pl 00040-2026-2031-S
+uvx --from git+https://github.com/crafter-research/leyes-pe leyes-pe schema
+
+# Desde un clon limpio (sin descargar data/raw ni data/parsed)
+python3 py/lint.py lint ./proyecto.txt --json
+cat ./proyecto.txt | python3 py/lint.py lint -
+python3 py/test_lint_cli.py
 ```
+
+Manual para agentes (`npx skills add crafter-research/leyes-pe`): [`skills/leyes-pe/SKILL.md`](skills/leyes-pe/SKILL.md).
 
 ## Layout
 
 - `catalog/pilot.json`: catálogo preregistrado de 85 normas (60 nacionales + 25 ordenanzas regionales de 13 regiones)
 - `lean/PeLaw/`: kernel manual (`Kernel.lean`), pruebas aritméticas (`Logic.lean`) y shards generados (`Data/`, `Refs/`, `Faults/`)
-- `py/`: descarga SPIJ, parser DOM, extractor de citas, verificador, generador Lean, auditoría de axiomas, pruebas de mutación, CI del Congreso (`congreso_ci.py` + `ocr_vision.swift`) y generador del sitio (`build_web.py`)
-- `data/`: manifiesto SHA-256, hallazgos, lectura profunda de 3 familias, salida de SPLey, reporte de axiomas y mutación
+- `leyes_pe/` y `pyproject.toml`: paquete instalable del CLI `leyes-pe` (`lint`, `ref`/`cite`, `congreso`, `schema`)
+- `skills/leyes-pe/SKILL.md`: manual del CLI para agentes de codificación e investigación
+- `py/`: descarga SPIJ, parser DOM, extractor de citas, verificador, generador Lean, auditoría de axiomas, pruebas de mutación, CI del Congreso (`congreso_ci.py` + `ocr_vision.swift`), CLI y tests (`lint.py`, `test_lint_cli.py`) y generador del sitio (`build_web.py`)
+- `data/`: manifiesto SHA-256, hallazgos, lectura profunda de 3 familias, salida de SPLey, reporte de axiomas, mutación y ubicaciones `theorem_locs.json`
 - `web/`: sitio estático jurista-first desplegado en `https://leyes-pe.crafter.ing` (`/`, `/mapa`, `/congreso`, `/congreso/mapa`, `/lint`, `/congreso/feed.xml`)
 
 ## License

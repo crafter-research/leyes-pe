@@ -457,9 +457,12 @@ c) Inhabilitación permanente."
 ## Uso de la herramienta CLI y verificación local
 
 ```sh
+uvx --from git+https://github.com/crafter-research/leyes-pe leyes-pe lint --preset ley-32069
+uvx --from git+https://github.com/crafter-research/leyes-pe leyes-pe ref DS-006-2026-JUS 252
+uvx --from git+https://github.com/crafter-research/leyes-pe leyes-pe congreso --pl 00040-2026-2031-S
 git clone https://github.com/crafter-research/leyes-pe
-python3 py/lint.py --spij-id H1379381
-python3 py/lint.py --file ./proyecto-de-ley.txt
+python3 py/lint.py lint ./proyecto-de-ley.txt --json
+python3 py/test_lint_cli.py
 (cd lean && lake build) && python3 py/audit_axioms.py && python3 py/mutate_test.py
 python3 py/build_web.py --check
 ```
