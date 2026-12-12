@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Audit Lean axioms of EVERY theorem in PeLaw to prove zero `native_decide` / `sorryAx`."""
+"""Audit Lean axioms of EVERY theorem in PeLaw to prove zero `native_decide` / `sorryAx`.
+
+The theorem list is `data/theorem_locs.json` (written by `py/gen_lean.py`), which locates every
+`theorem` declared in `lean/PeLaw/Kernel.lean`, `lean/PeLaw/Logic.lean` and the generated
+`PeLaw.Refs.*` / `PeLaw.Faults.*` shards, so new hand-written theorems are audited automatically.
+"""
 
 from __future__ import annotations
 
@@ -7,29 +12,35 @@ import json
 import os
 import re
 import subprocess
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LEAN_DIR = ROOT / "lean"
 INDEX_PATH = ROOT / "data" / "lean_index.json"
+LOCS_PATH = ROOT / "data" / "theorem_locs.json"
 OUT_PATH = ROOT / "data" / "axioms.json"
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 
+def module_group(loc: dict) -> str:
+    return {
+        "lean/PeLaw/Kernel.lean": "PeLaw.Kernel",
+        "lean/PeLaw/Logic.lean": "PeLaw.Logic",
+    }.get(loc["file"], "PeLaw." + loc["file"].split("/")[2])
+
+
 def main() -> int:
     idx = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
-    all_thms = [
-        "PeLaw.listNth_mem",
-        "PeLaw.Ref.checkLive_sound",
-        "PeLaw.refs_all_sound",
-        "PeLaw.Evidence.check_sound",
-        "PeLaw.Logic.ley32069_art89_2_unsat_range",
-        "PeLaw.Logic.ley32069_art89_2_unsat_9uit",
-        "PeLaw.Logic.ley32069_art89_3_mype_unsat_range",
-        "PeLaw.Logic.ley32069_art89_3_mype_unsat_10uit",
-        "PeLaw.Logic.ds016_art130_exceeds_ley29733_art40",
-    ] + idx["ref_theorems"] + idx["fault_theorems"]
+    locs: dict[str, dict] = json.loads(LOCS_PATH.read_text(encoding="utf-8"))
+    all_thms = list(locs)
+
+    generated = idx["ref_theorems"] + idx["fault_theorems"]
+    not_located = [t for t in generated if t not in locs]
+    if not_located:
+        print(f"lean_index.json theorems missing from theorem_locs.json: {not_located[:5]}")
+        return 1
 
     script_lines = ["import PeLaw"] + [f"#print axioms {t}" for t in all_thms]
     env = os.environ.copy()
@@ -69,6 +80,8 @@ def main() -> int:
     report = {
         "theorems_audited": len(all_thms),
         "theorems_verified": len(axioms_map),
+        "theorems_by_module": dict(sorted(Counter(module_group(locs[t]) for t in all_thms).items())),
+        "logic_theorems": [t for t in all_thms if module_group(locs[t]) == "PeLaw.Logic"],
         "missing_from_output": missing,
         "forbidden_axioms_count": len(forbidden_hits),
         "forbidden_hits": forbidden_hits,

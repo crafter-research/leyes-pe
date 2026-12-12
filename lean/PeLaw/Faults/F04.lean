@@ -2,7 +2,6 @@ import PeLaw.Kernel
 import PeLaw.Data.D00
 import PeLaw.Data.D01
 import PeLaw.Data.D02
-import PeLaw.Data.D03
 import PeLaw.Data.D04
 import PeLaw.Data.D06
 import PeLaw.Data.D07
@@ -12,7 +11,6 @@ open PeLaw
 open PeLaw.Data.D00
 open PeLaw.Data.D01
 open PeLaw.Data.D02
-open PeLaw.Data.D03
 open PeLaw.Data.D04
 open PeLaw.Data.D06
 open PeLaw.Data.D07
@@ -22,45 +20,30 @@ def ev_F_5d4b03c12f : Evidence := Evidence.duplicateArt law_DL_635 "189-B"
 theorem fault_F_5d4b03c12f_ok : ev_F_5d4b03c12f.check = true := by decide +kernel
 theorem fault_F_5d4b03c12f_holds : ev_F_5d4b03c12f.Holds := Evidence.check_sound fault_F_5d4b03c12f_ok
 
-/-- duplicateArt in DL-635 Art. 216: Duplicate article designation '216' (2 occurrences) in DL-635 -/
-def ev_F_985a948cea : Evidence := Evidence.duplicateArt law_DL_635 "216"
-theorem fault_F_985a948cea_ok : ev_F_985a948cea.check = true := by decide +kernel
-theorem fault_F_985a948cea_holds : ev_F_985a948cea.Holds := Evidence.check_sound fault_F_985a948cea_ok
+/-- duplicateArt in DL-635 Art. 220: Duplicate article designation '220' (3 occurrences) in DL-635 -/
+def ev_F_bb90560ed3 : Evidence := Evidence.duplicateArt law_DL_635 "220"
+theorem fault_F_bb90560ed3_ok : ev_F_bb90560ed3.check = true := by decide +kernel
+theorem fault_F_bb90560ed3_holds : ev_F_bb90560ed3.Holds := Evidence.check_sound fault_F_bb90560ed3_ok
 
-/-- duplicateArt in DL-635 Art. 272: Duplicate article designation '272' (2 occurrences) in DL-635 -/
-def ev_F_6374675a3b : Evidence := Evidence.duplicateArt law_DL_635 "272"
-theorem fault_F_6374675a3b_ok : ev_F_6374675a3b.check = true := by decide +kernel
-theorem fault_F_6374675a3b_holds : ev_F_6374675a3b.Holds := Evidence.check_sound fault_F_6374675a3b_ok
+/-- duplicateArt in DL-635 Art. 296: Duplicate article designation '296' (3 occurrences) in DL-635 -/
+def ev_F_9540dce6ed : Evidence := Evidence.duplicateArt law_DL_635 "296"
+theorem fault_F_9540dce6ed_ok : ev_F_9540dce6ed.check = true := by decide +kernel
+theorem fault_F_9540dce6ed_holds : ev_F_9540dce6ed.Holds := Evidence.check_sound fault_F_9540dce6ed_ok
 
-/-- duplicateArt in DL-635 Art. 317: Duplicate article designation '317' (2 occurrences) in DL-635 -/
-def ev_F_b7ea2a214e : Evidence := Evidence.duplicateArt law_DL_635 "317"
-theorem fault_F_b7ea2a214e_ok : ev_F_b7ea2a214e.check = true := by decide +kernel
-theorem fault_F_b7ea2a214e_holds : ev_F_b7ea2a214e.Holds := Evidence.check_sound fault_F_b7ea2a214e_ok
+/-- duplicateArt in DL-635 Art. 319: Duplicate article designation '319' (3 occurrences) in DL-635 -/
+def ev_F_e668c60131 : Evidence := Evidence.duplicateArt law_DL_635 "319"
+theorem fault_F_e668c60131_ok : ev_F_e668c60131.check = true := by decide +kernel
+theorem fault_F_e668c60131_holds : ev_F_e668c60131.Holds := Evidence.check_sound fault_F_e668c60131_ok
 
-/-- duplicateArt in DL-635 Art. 75: Duplicate article designation '75' (4 occurrences) in DL-635 -/
-def ev_F_b3e7868ce6 : Evidence := Evidence.duplicateArt law_DL_635 "75"
-theorem fault_F_b3e7868ce6_ok : ev_F_b3e7868ce6.check = true := by decide +kernel
-theorem fault_F_b3e7868ce6_holds : ev_F_b3e7868ce6.Holds := Evidence.check_sound fault_F_b3e7868ce6_ok
+/-- duplicateArt in DL-635 Art. UNICO: Duplicate article designation 'UNICO' (2 occurrences) in DL-635 -/
+def ev_F_be3aa1009e : Evidence := Evidence.duplicateArt law_DL_635 "UNICO"
+theorem fault_F_be3aa1009e_ok : ev_F_be3aa1009e.check = true := by decide +kernel
+theorem fault_F_be3aa1009e_holds : ev_F_be3aa1009e.Holds := Evidence.check_sound fault_F_be3aa1009e_ok
 
-/-- duplicateArt in DS-179-2004-EF Art. 2: Duplicate article designation '2' (2 occurrences) in DS-179-2004-EF -/
-def ev_F_7b4ec4b126 : Evidence := Evidence.duplicateArt law_DS_179_2004_EF "2"
-theorem fault_F_7b4ec4b126_ok : ev_F_7b4ec4b126.check = true := by decide +kernel
-theorem fault_F_7b4ec4b126_holds : ev_F_7b4ec4b126.Holds := Evidence.check_sound fault_F_7b4ec4b126_ok
-
-/-- skippedArt in DL-635 Art. 262: Skipped article number 263 between Art. 262 and Art. 264 in DL-635 -/
-def ev_F_5041d5e179 : Evidence := Evidence.skippedArt law_DL_635 311 312 "262" "264" "263"
-theorem fault_F_5041d5e179_ok : ev_F_5041d5e179.check = true := by decide +kernel
-theorem fault_F_5041d5e179_holds : ev_F_5041d5e179.Holds := Evidence.check_sound fault_F_5041d5e179_ok
-
-/-- skippedArt in LEY-26487 Art. 11: Skipped article number 12 between Art. 11 and Art. 13 in LEY-26487 -/
-def ev_F_254efecab4 : Evidence := Evidence.skippedArt law_LEY_26487 10 11 "11" "13" "12"
-theorem fault_F_254efecab4_ok : ev_F_254efecab4.check = true := by decide +kernel
-theorem fault_F_254efecab4_holds : ev_F_254efecab4.Holds := Evidence.check_sound fault_F_254efecab4_ok
-
-/-- skippedArt in LEY-26859 Art. 326: Skipped article number 327 between Art. 326 and Art. 328 in LEY-26859 -/
-def ev_F_150b57af0b : Evidence := Evidence.skippedArt law_LEY_26859 350 351 "326" "328" "327"
-theorem fault_F_150b57af0b_ok : ev_F_150b57af0b.check = true := by decide +kernel
-theorem fault_F_150b57af0b_holds : ev_F_150b57af0b.Holds := Evidence.check_sound fault_F_150b57af0b_ok
+/-- skippedArt in DL-635 Art. 264: Skipped article number 265 between Art. 264 and Art. 266 in DL-635 -/
+def ev_F_853f0ecfbf : Evidence := Evidence.skippedArt law_DL_635 310 311 "264" "266" "265"
+theorem fault_F_853f0ecfbf_ok : ev_F_853f0ecfbf.check = true := by decide +kernel
+theorem fault_F_853f0ecfbf_holds : ev_F_853f0ecfbf.Holds := Evidence.check_sound fault_F_853f0ecfbf_ok
 
 /-- staleAgency in DL-957 Art. 167: Obsolete institution 'Consejo Nacional de la Magistratura' cited in live Art. 167 of DL-957. Reemplazado por la Junta Nacional de Justicia (Ley N.° 30904, 2019) -/
 def ev_F_ad40c3b2c5 : Evidence := Evidence.staleAgency "e la Nación, Fiscales Supremos, miembros del " "Consejo Nacional de la Magistratura" ", Jurado Nacional de Elecciones y del Consejo" "e la Nación, Fiscales Supremos, miembros del Consejo Nacional de la Magistratura, Jurado Nacional de Elecciones y del Consejo" "República, Presidente del Consejo de Ministros, Congresistas, Ministros de Estado, Magistrados del Tribunal Constitucional, Vocales de la Corte Suprema, Fiscal d" " Supremo de Justicia Militar, Comandantes Generales de los Institutos Armados, Director General de la Policía Nacional, Presidente del Banco Central de Reserva," "República, Presidente del Consejo de Ministros, Congresistas, Ministros de Estado, Magistrados del Tribunal Constitucional, Vocales de la Corte Suprema, Fiscal de la Nación, Fiscales Supremos, miembros del Consejo Nacional de la Magistratura, Jurado Nacional de Elecciones y del Consejo Supremo de Justicia Militar, Comandantes Generales de los Institutos Armados, Director General de la Policía Nacional, Presidente del Banco Central de Reserva,"
@@ -107,49 +90,29 @@ def ev_F_1ef3d87e9e : Evidence := Evidence.missingArt law_DL_635 "313" "6.- Priv
 theorem fault_F_1ef3d87e9e_ok : ev_F_1ef3d87e9e.check = true := by decide +kernel
 theorem fault_F_1ef3d87e9e_holds : ev_F_1ef3d87e9e.Holds := Evidence.check_sound fault_F_1ef3d87e9e_ok
 
-/-- missingArt in DL-957 Art. 372: Cites Art. 108-B of DL-957, which does not exist in DL-957 -/
-def ev_F_da0164858d : Evidence := Evidence.missingArt law_DL_957 "108-B" "dictará en esa misma sesión o en la siguiente, que no podrá postergarse por más de cuarenta y ocho horas, bajo sanción de nulidad del juicio. La reducción de la " "pena no procede en el delito previsto en el artículo 108-B y en los delitos previstos en el Libro Segundo, Título IV, Capítulo I: artículos" " 153, 153-A, 153-B, 153-C, 153-D, 153-E, 153-F, 153-G, 153-H, 153-I, 153-J y Capítulos IX, X y XI del Código Penal." "dictará en esa misma sesión o en la siguiente, que no podrá postergarse por más de cuarenta y ocho horas, bajo sanción de nulidad del juicio. La reducción de la pena no procede en el delito previsto en el artículo 108-B y en los delitos previstos en el Libro Segundo, Título IV, Capítulo I: artículos 153, 153-A, 153-B, 153-C, 153-D, 153-E, 153-F, 153-G, 153-H, 153-I, 153-J y Capítulos IX, X y XI del Código Penal."
-theorem fault_F_da0164858d_ok : ev_F_da0164858d.check = true := by decide +kernel
-theorem fault_F_da0164858d_holds : ev_F_da0164858d.Holds := Evidence.check_sound fault_F_da0164858d_ok
+/-- missingArt in LEY-26702 Art. 179: Cites Art. 247 of DL-635, which does not exist in DL-635 -/
+def ev_F_55bd3b6526 : Evidence := Evidence.missingArt law_DL_635 "247" "o más operaciones de crédito, directas o indirectas, incluido el arrendamiento financiero o la prórroga o refinanciación de tales operaciones, queda sujeto a la " "sanción establecida en el primer párrafo del artículo 247 del Código Penal.\nSin perjuicio de la sanción penal a que se alude en el párrafo" " anterior, la empresa está facultada, para resolver el respectivo contrato o dar por vencidos todos los plazos pactados, procediendo a exigir la ejecución de las" "o más operaciones de crédito, directas o indirectas, incluido el arrendamiento financiero o la prórroga o refinanciación de tales operaciones, queda sujeto a la sanción establecida en el primer párrafo del artículo 247 del Código Penal.\nSin perjuicio de la sanción penal a que se alude en el párrafo anterior, la empresa está facultada, para resolver el respectivo contrato o dar por vencidos todos los plazos pactados, procediendo a exigir la ejecución de las"
+theorem fault_F_55bd3b6526_ok : ev_F_55bd3b6526.check = true := by decide +kernel
+theorem fault_F_55bd3b6526_holds : ev_F_55bd3b6526.Holds := Evidence.check_sound fault_F_55bd3b6526_ok
 
-/-- missingArt in LEY-26702 Art. 95: Cites Art. 249 of DL-635, which does not exist in DL-635 -/
-def ev_F_d58a04f4ca : Evidence := Evidence.missingArt law_DL_635 "249" "reserva también es aplicable a los terceros considerados en el numeral 3 del Artículo 99. La infracción de esta obligación se considera falta grave sin perjuicio " "de la responsabilidad que determina el Artículo 249 del Código Penal.\"" "" "reserva también es aplicable a los terceros considerados en el numeral 3 del Artículo 99. La infracción de esta obligación se considera falta grave sin perjuicio de la responsabilidad que determina el Artículo 249 del Código Penal.\""
-theorem fault_F_d58a04f4ca_ok : ev_F_d58a04f4ca.check = true := by decide +kernel
-theorem fault_F_d58a04f4ca_holds : ev_F_d58a04f4ca.Holds := Evidence.check_sound fault_F_d58a04f4ca_ok
-
-/-- missingArt in LEY-32069 Art. 100: Cites Art. 252 of DS-006-2026-JUS, which does not exist in DS-006-2026-JUS -/
-def ev_F_9d9d0b078b : Evidence := Evidence.missingArt law_DS_006_2026_JUS "252" "100.3. Las infracciones establecidas en el presente artículo prescriben, a los cuatro años de cometidas, " "en concordancia con lo establecido en el artículo 252 del Texto Único Ordenado de la Ley 27444, Ley del Procedimiento Administrativo" " General, aprobado mediante Decreto Supremo 004-2019-JUS." "100.3. Las infracciones establecidas en el presente artículo prescriben, a los cuatro años de cometidas, en concordancia con lo establecido en el artículo 252 del Texto Único Ordenado de la Ley 27444, Ley del Procedimiento Administrativo General, aprobado mediante Decreto Supremo 004-2019-JUS."
-theorem fault_F_9d9d0b078b_ok : ev_F_9d9d0b078b.check = true := by decide +kernel
-theorem fault_F_9d9d0b078b_holds : ev_F_9d9d0b078b.Holds := Evidence.check_sound fault_F_9d9d0b078b_ok
+/-- missingArt in LEY-28611 Art. 149: Cites Art. 402 of DL-635, which does not exist in DL-635 -/
+def ev_F_2ed4d74a87 : Evidence := Evidence.missingArt law_DL_635 "402" "149.2 En las investigaciones penales por los delitos tipificados en el Título Décimo Tercero del Libro Segundo del Código Penal que sean desestimadas, el fiscal evaluará la configuración del delito " "de Denuncia Calumniosa, contemplado en el artículo 402 del Código Penal." "" "149.2 En las investigaciones penales por los delitos tipificados en el Título Décimo Tercero del Libro Segundo del Código Penal que sean desestimadas, el fiscal evaluará la configuración del delito de Denuncia Calumniosa, contemplado en el artículo 402 del Código Penal."
+theorem fault_F_2ed4d74a87_ok : ev_F_2ed4d74a87.check = true := by decide +kernel
+theorem fault_F_2ed4d74a87_holds : ev_F_2ed4d74a87.Holds := Evidence.check_sound fault_F_2ed4d74a87_ok
 
 /-- repealedArt in LEY-26702 Art. 289: Cites Art. 290 of LEY-26702, which is repealed in SPIJ -/
-def ev_F_12db36b962 : Evidence := Evidence.repealedArt law_LEY_26702 292 "290" "4. Las cooperativas pueden realizar las operaciones señaladas en los numerales 2, 3b), 4, 6, 11, 15, 23, 28, 29 y 39 del artículo 221 y en el numeral iii del inciso 14 del artículo 275 de la presente ley. Las demás operaciones señaladas en el artículo 221 también podrán ser realizadas por estas empresas " "cuando cumplan los requisitos contenidos en el artículo 290;\n5. Serán de aplicación a estas sociedades las normas contenidas en la presente" " ley; y se encuentran sujetas a la supervisión directa de la Superintendencia." "4. Las cooperativas pueden realizar las operaciones señaladas en los numerales 2, 3b), 4, 6, 11, 15, 23, 28, 29 y 39 del artículo 221 y en el numeral iii del inciso 14 del artículo 275 de la presente ley. Las demás operaciones señaladas en el artículo 221 también podrán ser realizadas por estas empresas cuando cumplan los requisitos contenidos en el artículo 290;\n5. Serán de aplicación a estas sociedades las normas contenidas en la presente ley; y se encuentran sujetas a la supervisión directa de la Superintendencia."
+def ev_F_12db36b962 : Evidence := Evidence.repealedArt law_LEY_26702 295 "290" "4. Las cooperativas pueden realizar las operaciones señaladas en los numerales 2, 3b), 4, 6, 11, 15, 23, 28, 29 y 39 del artículo 221 y en el numeral iii del inciso 14 del artículo 275 de la presente ley. Las demás operaciones señaladas en el artículo 221 también podrán ser realizadas por estas empresas " "cuando cumplan los requisitos contenidos en el artículo 290;\n5. Serán de aplicación a estas sociedades las normas contenidas en la presente" " ley; y se encuentran sujetas a la supervisión directa de la Superintendencia." "4. Las cooperativas pueden realizar las operaciones señaladas en los numerales 2, 3b), 4, 6, 11, 15, 23, 28, 29 y 39 del artículo 221 y en el numeral iii del inciso 14 del artículo 275 de la presente ley. Las demás operaciones señaladas en el artículo 221 también podrán ser realizadas por estas empresas cuando cumplan los requisitos contenidos en el artículo 290;\n5. Serán de aplicación a estas sociedades las normas contenidas en la presente ley; y se encuentran sujetas a la supervisión directa de la Superintendencia."
 theorem fault_F_12db36b962_ok : ev_F_12db36b962.check = true := by decide +kernel
 theorem fault_F_12db36b962_holds : ev_F_12db36b962.Holds := Evidence.check_sound fault_F_12db36b962_ok
 
-/-- repealedArt in RM-010-93-JUS Art. 480: Cites Art. 326 of RM-010-93-JUS, which is repealed in SPIJ -/
-def ev_F_1aeb0b8cb7 : Evidence := Evidence.repealedArt law_RM_010_93_JUS 336 "326" "Estos procesos solo se impulsarán a pedido de parte. Cuando haya hijos menores de edad, tanto el demandante como el demandado deberán anexar a su demanda o contestación una propuesta respecto a las pretensiones de tenencia, régimen de visitas y alimentos. El Juez evalúa las coincidencias entre las propuestas y atendiendo a la naturaleza de las pretensiones, puede citar a una audiencia " "complementaria conforme lo establece el artículo 326 del Código Procesal Civil, en la cual oirá a los niños, niñas y adolescentes" " sobre los cuales versa el acuerdo." "Estos procesos solo se impulsarán a pedido de parte. Cuando haya hijos menores de edad, tanto el demandante como el demandado deberán anexar a su demanda o contestación una propuesta respecto a las pretensiones de tenencia, régimen de visitas y alimentos. El Juez evalúa las coincidencias entre las propuestas y atendiendo a la naturaleza de las pretensiones, puede citar a una audiencia complementaria conforme lo establece el artículo 326 del Código Procesal Civil, en la cual oirá a los niños, niñas y adolescentes sobre los cuales versa el acuerdo."
-theorem fault_F_1aeb0b8cb7_ok : ev_F_1aeb0b8cb7.check = true := by decide +kernel
-theorem fault_F_1aeb0b8cb7_holds : ev_F_1aeb0b8cb7.Holds := Evidence.check_sound fault_F_1aeb0b8cb7_ok
+/-- repealedLaw in DS-021-2019-JUS Art. 11: In-force article cites TUO anterior de la Ley Nº 27444 (D.S. Nº 004-2019-JUS, derogado) (repealed by DS-006-2026-JUS) -/
+def ev_F_ba8b2f07e8 : Evidence := Evidence.repealedLaw law_DS_004_2019_JUS "e) En los casos señalados en los literales c) y d) del presente artículo, el solicitante en un plazo no mayor de quince (15) días calendario puede interponer el recurso de apelación ante el Tribunal, asimismo en caso se haya presentado ante la entidad que emitió el acto impugnado, ésta debe elevarlo al Tribunal conforme lo establecido en el Texto Único Ordenado de " "la Ley Nº 27444, aprobado mediante Decreto Supremo Nº 004-2019-JUS. El Tribunal de Transparencia y Acceso" " a la Información Pública resuelve dicho recurso en el plazo máximo de diez (10) días hábiles, bajo responsabilidad." "e) En los casos señalados en los literales c) y d) del presente artículo, el solicitante en un plazo no mayor de quince (15) días calendario puede interponer el recurso de apelación ante el Tribunal, asimismo en caso se haya presentado ante la entidad que emitió el acto impugnado, ésta debe elevarlo al Tribunal conforme lo establecido en el Texto Único Ordenado de la Ley Nº 27444, aprobado mediante Decreto Supremo Nº 004-2019-JUS. El Tribunal de Transparencia y Acceso a la Información Pública resuelve dicho recurso en el plazo máximo de diez (10) días hábiles, bajo responsabilidad."
+theorem fault_F_ba8b2f07e8_ok : ev_F_ba8b2f07e8.check = true := by decide +kernel
+theorem fault_F_ba8b2f07e8_holds : ev_F_ba8b2f07e8.Holds := Evidence.check_sound fault_F_ba8b2f07e8_ok
 
-/-- repealedLaw in LEY-32069 Art. 93: In-force article cites TUO anterior de la Ley Nº 27444 (D.S. Nº 004-2019-JUS, derogado) (repealed by DS-006-2026-JUS) -/
-def ev_F_ffb0e09f06 : Evidence := Evidence.repealedLaw law_DS_004_2019_JUS "93.1. Las infracciones establecidas en la presente ley prescriben, para efectos de las sanciones, a los cuatro años de cometida de acuerdo con la clasificación de tipos infractores, en concordancia con lo establecido en el artículo 252 del Texto Único Ordenado de la Ley 27444, Ley del Procedimiento " "Administrativo General, aprobado mediante Decreto Supremo 004-2019-JUS." "" "93.1. Las infracciones establecidas en la presente ley prescriben, para efectos de las sanciones, a los cuatro años de cometida de acuerdo con la clasificación de tipos infractores, en concordancia con lo establecido en el artículo 252 del Texto Único Ordenado de la Ley 27444, Ley del Procedimiento Administrativo General, aprobado mediante Decreto Supremo 004-2019-JUS."
-theorem fault_F_ffb0e09f06_ok : ev_F_ffb0e09f06.check = true := by decide +kernel
-theorem fault_F_ffb0e09f06_holds : ev_F_ffb0e09f06.Holds := Evidence.check_sound fault_F_ffb0e09f06_ok
-
-/-- unbalancedDelims in DS-179-2004-EF Art. 19: Unbalanced parentheses in Art. 19 of DS-179-2004-EF -/
-def ev_F_6bbccbfc4e : Evidence := Evidence.unbalancedDelims "I) la ganancia de capital proveniente de:"
-theorem fault_F_6bbccbfc4e_ok : ev_F_6bbccbfc4e.check = true := by decide +kernel
-theorem fault_F_6bbccbfc4e_holds : ev_F_6bbccbfc4e.Holds := Evidence.check_sound fault_F_6bbccbfc4e_ok
-
-/-- unbalancedDelims in LEY-27785 Art. 22: Unbalanced parentheses in Art. 22 of LEY-27785 -/
-def ev_F_8ece756d20 : Evidence := Evidence.unbalancedDelims "COMUNICADO N° 010-2006-CG (Aplicación de la Directiva Nº 012-2000-CG/OATJ-PRO “Autorización previa a la ejecución y pago de"
-theorem fault_F_8ece756d20_ok : ev_F_8ece756d20.check = true := by decide +kernel
-theorem fault_F_8ece756d20_holds : ev_F_8ece756d20.Holds := Evidence.check_sound fault_F_8ece756d20_ok
-
-/-- unbalancedDelims in LEY-27867 Art. 49: Unbalanced parentheses in Art. 49 of LEY-27867 -/
-def ev_F_7690264b6f : Evidence := Evidence.unbalancedDelims "I) Planificar, financiar y ejecutar los proyectos de infraestructura sanitaria y equipamiento, promoviendo el desarrollo tecnológico en salud en el ámbito regional."
-theorem fault_F_7690264b6f_ok : ev_F_7690264b6f.check = true := by decide +kernel
-theorem fault_F_7690264b6f_holds : ev_F_7690264b6f.Holds := Evidence.check_sound fault_F_7690264b6f_ok
+/-- unbalancedDelims in LEY-26821 Art. 13: Unbalanced parentheses in Art. 13 of LEY-26821 -/
+def ev_F_eb700fe167 : Evidence := Evidence.unbalancedDelims "declaración de caducidad del derecho de aprovechamiento en contratos de concesión forestal con fines maderables)"
+theorem fault_F_eb700fe167_ok : ev_F_eb700fe167.check = true := by decide +kernel
+theorem fault_F_eb700fe167_holds : ev_F_eb700fe167.Holds := Evidence.check_sound fault_F_eb700fe167_ok
 
 end PeLaw.Faults.F04

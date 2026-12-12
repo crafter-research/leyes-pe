@@ -2,17 +2,21 @@
 """Build the public static site for leyes-pe.crafter.ing from the audited data.
 
 Inputs: catalog/pilot.json, data/{summary,findings,finding_theorems,deep_read,congreso_ci,
-congreso_collisions,congreso_census_2026,axioms,mutation,manifest,lean_index,refs}.json,
-data/parsed/*.json, lean/lean-toolchain, lean/PeLaw/Logic.lean and, when present, data/raw/*.json
-(used to detect segmentation gaps).
+congreso_collisions,congreso_census_2026,axioms,mutation,manifest,lean_index,refs,theorem_locs}.json,
+data/parsed/*.json, lean/lean-toolchain, lean/PeLaw/*.lean (every cited theorem is resolved to its exact
+GitHub line and the line is checked to declare it) and, when present, data/raw/*.json (used to detect
+segmentation gaps).
 
-Outputs: web/data.json, web/mapa.json (the plano: 85 laws, 10,980 articles, published findings,
-broken references and case pins), web/mapa-refs.json (every live reference as
+Outputs: web/data.json, web/mapa.json (the plano: every law, article, published finding,
+broken reference and case pin), web/mapa-refs.json (every live reference as
 [srcLaw, srcArt, dstLaw, dstArt, kind] indices), web/congreso.json (the bicameral 2026-2031
 monitor: census, scanned bills, verified collisions with verbatim quotes), web/congreso-census.json
 (all 1,155 expedientes of the 2026-2031 census as compact rows plus lookup tables, loaded lazily by
 /congreso/mapa), the generated blocks inside web/index.html, web/mapa.html, web/congreso.html and
 web/congreso/mapa.html (between <!-- build:NAME --> markers), every data-k number in those pages,
+web/lint.html (generated <head> and FAQ) and web/lint-index.json (the static index of the client-side
+linter: every law, article designation, repealed article, repealed law, stale agency and verbatim presets),
+web/congreso/feed.xml (RSS 2.0 of the verified collisions and the active bills in agenda or with dictamen),
 web/sitemap.xml, web/llms.txt, web/llms-full.txt, web/404.html and the cache-busting stamps for the
 CSS, JS and JSON files. Every collision quote is checked:
 bill and law quotes must be non-empty, every law_id must resolve in the catalog and every law
@@ -33,7 +37,9 @@ import sys
 import unicodedata
 from collections import Counter
 from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -137,10 +143,6 @@ PARTIAL_DOCS = {"DL-635"}
 HOLD_TITLES = {
     "cobertura": "Documento SPIJ parcial",
     "extraccion": "Omisión del segmentador",
-    "externa": "Remisión a otra norma",
-    "literal": "Marcador de literal",
-    "advertida": "Derogación advertida en el propio texto",
-    "decreto": "Articulado del decreto aprobatorio",
 }
 HOLD_REASONS = {
     "cobertura": (
@@ -150,31 +152,6 @@ HOLD_REASONS = {
     "extraccion": (
         "El texto oficial del SPIJ sí contiene el art. {n}; el segmentador automático no lo separó. "
         "Es una señal de extracción, no un defecto de la norma."
-    ),
-    "literal": (
-        "El signo corresponde a un marcador de literal (por ejemplo “l)”), propio de la técnica legislativa; "
-        "no es un paréntesis desbalanceado."
-    ),
-    "advertida": "El propio texto advierte que el artículo citado fue derogado; no es una remisión vigente.",
-    "decreto": (
-        "Las designaciones repetidas corresponden a los artículos del decreto supremo que aprueba el TUO, "
-        "publicados junto con su articulado."
-    ),
-}
-EXTERNAL_REFS = {
-    "F_4346ac256f": "artículo 108-B",
-    "F_da0164858d": "artículo 108-B",
-    "F_2776b8be83": "artículo 108-B",
-    "F_8b0b1944b2": "Ley General de Sociedades",
-}
-EXTERNAL_REASONS = {
-    "artículo 108-B": (
-        "La remisión al “delito previsto en el artículo 108-B” alude al tipo penal del Código Penal, "
-        "no a un artículo del Código Procesal Penal."
-    ),
-    "Ley General de Sociedades": (
-        "El texto remite al art. 216 de la Ley General de Sociedades, no a un artículo del TUO de la Ley "
-        "del Impuesto a la Renta."
     ),
 }
 MUTATION_LABELS = {
@@ -307,12 +284,28 @@ CONGRESO_OUT = WEB / "congreso.json"
 CONGRESO_MAPA_HTML = WEB / "congreso" / "mapa.html"
 CENSUS_SRC = DATA / "congreso_census_2026.json"
 CENSUS_OUT = WEB / "congreso-census.json"
-OG_IMAGES = {"og.png": (1200, 630), "og-mapa.png": (1200, 630), "og-congreso.png": (1200, 630)}
+OG_IMAGES = {"og.png": (1200, 630), "og-mapa.png": (1200, 630), "og-congreso.png": (1200, 630), "og-lint.png": (1200, 630)}
 SITEMAP_OUT = WEB / "sitemap.xml"
 LLMS_OUT = WEB / "llms.txt"
 LLMS_FULL_OUT = WEB / "llms-full.txt"
 REPO_URL = "https://github.com/crafter-research/leyes-pe"
-MAPA_PINNED = {"laws": 85, "articles": 10980, "inForce": 10343, "repealed": 637, "refsLive": 2802, "published": 97}
+LINT_HTML = WEB / "lint.html"
+LINT_INDEX_OUT = WEB / "lint-index.json"
+FEED_OUT = WEB / "congreso" / "feed.xml"
+THEOREM_LOCS = DATA / "theorem_locs.json"
+EXPORT_SCRIPT = ROOT / "py" / "export_dataset.py"
+RELEASE_TAG = "v0.2.0"
+RELEASE_URL = f"{REPO_URL}/releases/tag/{RELEASE_TAG}"
+RELEASE_ASSETS = ("leyes-pe-articulos.jsonl", "leyes-pe-congreso-2026.jsonl", "leyes-pe-hallazgos.jsonl", "SHA256SUMS.txt")
+CI_URL = f"{REPO_URL}/actions/workflows/verify.yml"
+CG_THEOREMS = {
+    "PL_00721_2": (
+        "PeLaw.Logic.pl00721_tima_overlap_40k",
+        "PeLaw.Logic.pl00721_tima_overlap_100k",
+        "PeLaw.Logic.pl00721_tima_gap_above_1m",
+    ),
+}
+MAPA_PINNED = {"laws": 85, "articles": 11029, "inForce": 10388, "repealed": 641, "refsLive": 2817, "published": 93}
 RAMA_SHORT = {
     "constitucional": "Constitucional",
     "civil": "Civil",
@@ -604,12 +597,7 @@ def compute_holds(findings: list[dict], laws: dict[str, Law], cache: dict) -> di
         fid, k = f["id"], f["kind"]
         src = laws[f["src_law"]]
         rule, reason = None, None
-        if fid in EXTERNAL_REFS:
-            token = EXTERNAL_REFS[fid]
-            if token not in f["art_text"]:
-                raise SystemExit(f"{fid}: external-reference guard {token!r} no longer in art_text; re-review")
-            rule, reason = "externa", EXTERNAL_REASONS[token]
-        elif (k in ("duplicateArt", "skippedArt") and src.id in PARTIAL_DOCS) or (
+        if (k in ("duplicateArt", "skippedArt") and src.id in PARTIAL_DOCS) or (
             k == "missingArt" and f["dst_law"] in PARTIAL_DOCS
         ):
             doc = laws[f["dst_law"] if k == "missingArt" else f["src_law"]]
@@ -618,16 +606,6 @@ def compute_holds(findings: list[dict], laws: dict[str, Law], cache: dict) -> di
             rule, reason = "extraccion", HOLD_REASONS["extraccion"].format(n=f["missing_num"])
         elif k == "missingArt" and raw_has_article(f["dst_law"], f["dst_art"], cache, fid):
             rule, reason = "extraccion", HOLD_REASONS["extraccion"].format(n=f["dst_art"])
-        elif k == "unbalancedDelims" and re.match(r"^\s*[A-Za-z]\s?\)\s", f["quote"]):
-            rule, reason = "literal", HOLD_REASONS["literal"]
-        elif k == "repealedArt" and re.search(
-            rf"art[íi]culo\s+{re.escape(f['dst_art'])}\b.{{0,160}}?fue derogad", f["art_text"], re.I | re.S
-        ):
-            rule, reason = "advertida", HOLD_REASONS["advertida"]
-        elif k == "duplicateArt" and src.kind == "DECRETO SUPREMO" and src.short.startswith("TUO"):
-            nums = [a["num"] for a in src.articles]
-            if f["src_art"] in nums and nums.index(f["src_art"]) < 4:
-                rule, reason = "decreto", HOLD_REASONS["decreto"]
         if rule:
             holds[fid] = {"rule": rule, "title": HOLD_TITLES[rule], "reason": reason}
     return holds
@@ -1162,10 +1140,6 @@ SUM_NORMA = {"01": "Ley N.° 32069 · Art. 89", "02": "Ley N.° 32069 · Arts. 9
 HOLD_SUMMARY = {
     "cobertura": "El documento del Código Penal en el SPIJ es parcial; no permite afirmar que los artículos citados no existan.",
     "extraccion": "El artículo sí está en el texto oficial del SPIJ; el segmentador automático no lo separó.",
-    "externa": "La remisión alude a otra norma (por ejemplo, al Código Penal o a la Ley General de Sociedades) y se asignó a la norma equivocada.",
-    "literal": "El paréntesis corresponde a un marcador de literal, como “l)”.",
-    "advertida": "El propio texto advierte que el artículo citado fue derogado.",
-    "decreto": "Los artículos repetidos son los del decreto supremo que aprueba el TUO.",
 }
 
 
@@ -1194,7 +1168,8 @@ def render_case_foot(c: dict, laws: dict[str, Law]) -> str:
             f'<div class="case-actions"><button type="button" class="btn-cite" data-cite="{esc(c["cite"])}">'
             f'Copiar cita jurídica</button>'
             f'<a class="btn-text" href="?q={esc(c["query"])}#explorador" data-q="{esc(c["query"])}">Ver en el buscador</a>'
-            f'</div></footer>')
+            + (lean_anchor(c["lean"]) if c.get("lean") else "")
+            + '</div></footer>')
 
 
 def render_body(c: dict) -> str:
@@ -1204,7 +1179,13 @@ def render_body(c: dict) -> str:
 
 def render_case01(c: dict, laws: dict[str, Law]) -> str:
     quotes = "".join(render_quote(label, text) for _l, _n, label, text in c["quotes"])
-    thms = "".join(f"<li><code>{esc(n)}</code><span>{esc(s)}</span></li>" for n, s in c["theorems"])
+    thms = "".join(
+        f'<li><a class="thm-link" href="{esc(c["leanLinks"][n]["url"])}" target="_blank" rel="noopener noreferrer">'
+        f'<code>{esc(n)}</code></a><span>{esc(s)} <a class="lean-link" href="{esc(c["leanLinks"][n]["url"])}" '
+        f'target="_blank" rel="noopener noreferrer" aria-label="Teorema {esc(n)} en GitHub, línea '
+        f'{c["leanLinks"][n]["line"]}">Lean 4 #L{c["leanLinks"][n]["line"]} <span aria-hidden="true">↗</span></a></span></li>'
+        for n, s in c["theorems"]
+    )
     return (render_case_head(c)
             + f'<p class="case-norma">{esc(c["norma"])}</p>'
             + f'<h3 class="case-title case-title--feature" id="caso-01-t">{esc(c["title"])}</h3>'
@@ -1640,6 +1621,13 @@ def cg_body(v: dict) -> str:
             f'<p><span class="lead-in">Consecuencia práctica.</span> {esc(v["impact"])}</p></div>')
 
 
+def cg_lean(v: dict) -> str:
+    if not v.get("theorems"):
+        return ""
+    items = "".join(f'<li><code class="lean-name">{esc(t["name"])}</code> {lean_anchor(t)}</li>' for t in v["theorems"])
+    return f'<div class="cg-lean"><p class="cg-lean-k">Prueba formal en Lean 4</p><ul class="cg-lean-list">{items}</ul></div>'
+
+
 def render_cg_card(v: dict) -> str:
     sides = v["sides"]
     if len(sides) == 2:
@@ -1656,7 +1644,7 @@ def render_cg_card(v: dict) -> str:
             f'<span class="chip chip--{CG_CAT_TONE[v["cat"]]}">{esc(v["catLabel"])}</span></header>'
             f'<ul class="cg-chips" aria-label="Ficha del hallazgo">{"".join(chips)}</ul>'
             f'<h3 class="cg-title" id="{fid}-t">{nb(v["title"])}</h3>'
-            + cg_proof(v) + cg_body(v)
+            + cg_proof(v) + cg_body(v) + cg_lean(v)
             + f'<details class="proof cg-check"><summary>Contraprueba de la revisión</summary><p>{esc(v["check"])}</p></details>'
             f'<footer class="cg-foot"><p class="cg-meta">Revisión: {esc(" + ".join(v["models"]))} · Citas cotejadas con SPLey y SPIJ</p>'
             f'<div class="cg-actions"><button type="button" class="btn-cite cg-copy" data-f="{fid}">Copiar ficha</button>'
@@ -2645,13 +2633,25 @@ def _dataset_node(K: dict, snap_iso: str) -> dict:
                 "@type": "DataDownload",
                 "encodingFormat": "application/json",
                 "contentUrl": f"{SITE}/mapa.json",
-                "name": "Plano estructural de 85 normas y 10,980 artículos (JSON)",
+                "name": f"Plano estructural de {K['laws_total']} normas y {K['articles_total']} artículos (JSON)",
             },
             {
                 "@type": "DataDownload",
                 "encodingFormat": "application/json",
                 "contentUrl": f"{SITE}/congreso.json",
                 "name": "Monitor del Congreso bicameral 2026-2031 (JSON)",
+            },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/x-ndjson",
+                "contentUrl": f"{REPO_URL}/releases/download/{RELEASE_TAG}/{RELEASE_ASSETS[0]}",
+                "name": f"{K['articles_total']} artículos del SPIJ en JSONL (release {RELEASE_TAG})",
+            },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/x-ndjson",
+                "contentUrl": f"{REPO_URL}/releases/download/{RELEASE_TAG}/{RELEASE_ASSETS[1]}",
+                "name": f"{K['cg_census']} expedientes del Congreso 2026-2031 en JSONL (release {RELEASE_TAG})",
             },
         ],
     }
@@ -2821,6 +2821,12 @@ def render_sitemap(snap_iso: str, congreso_iso: str) -> str:
         "    <changefreq>daily</changefreq>\n"
         "    <priority>0.8</priority>\n"
         "  </url>\n"
+        "  <url>\n"
+        f"    <loc>{SITE}/lint</loc>\n"
+        f"    <lastmod>{snap_iso}</lastmod>\n"
+        "    <changefreq>weekly</changefreq>\n"
+        "    <priority>0.8</priority>\n"
+        "  </url>\n"
         "</urlset>\n"
     )
 
@@ -2863,8 +2869,12 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 - [El plano de la legislación peruana]({SITE}/mapa): visualización interactiva de las {K['laws_total']} normas y {K['articles_total']} artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
 - [Monitor del Congreso 2026-2031]({SITE}/congreso): censo bicameral de {K['cg_census']} expedientes, {K['cg_scanned']} proyectos activos escaneados y {K['cg_findings']} choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, con fichas citables, filtros por cámara, estado, bancada, categoría y severidad, y tarjetas PNG 1200x675.
 - [Mapa del Congreso 2026-2031]({SITE}/congreso/mapa): mapa interactivo a pantalla completa con dos escalas: los {K['cg_scanned']} proyectos activos con {K['cg_findings']} arcos de choque hacia {K['cg_norms']} normas vigentes del SPIJ, y el [censo completo de {K['cg_census']} expedientes]({SITE}/congreso/mapa?escala=censo) (un trazo por expediente, agrupados por cámara y etapa), con fichas citables, búsqueda en todo el censo y descarga PNG 1200x675.
+- [Linter legislativo]({SITE}/lint): audita en el navegador, sin enviar el texto a ningún servidor, cualquier proyecto de ley o norma contra las {K['laws_total']} normas del índice ({K['articles_total']} artículos): remisiones a artículos inexistentes o derogados, normas derogadas citadas como vigentes, entidades extintas, duplicados y saltos de numeración, rangos de multa imposibles, tramos superpuestos y señales de iniciativa de gasto (art. 79) o de modificación de contratos vigentes (art. 62). Reporte en Markdown y JSON.
+- [Feed RSS del monitor del Congreso]({SITE}/congreso/feed.xml): los {K['cg_findings']} choques verificados y los proyectos activos en agenda del Pleno o con dictamen (RSS 2.0).
 - [Referencia completa para agentes]({SITE}/llms-full.txt): todos los casos críticos, los {K['deep_total']} hallazgos de lectura jurídica de {K['deep_families']} familias de modelos, los {K['cg_findings']} choques del Congreso con sus citas literales, pruebas Lean 4 y comandos CLI.
-- Datos abiertos (JSON): [hallazgos]({SITE}/data.json), [plano]({SITE}/mapa.json), [monitor del Congreso]({SITE}/congreso.json) y [censo del Congreso 2026-2031]({SITE}/congreso-census.json).
+- Datos abiertos (JSON): [hallazgos]({SITE}/data.json), [plano]({SITE}/mapa.json), [monitor del Congreso]({SITE}/congreso.json), [censo del Congreso 2026-2031]({SITE}/congreso-census.json) e [índice del linter]({SITE}/lint-index.json).
+- [Release {RELEASE_TAG} en GitHub]({RELEASE_URL}): `{RELEASE_ASSETS[0]}` ({K['articles_total']} artículos del SPIJ para RAG y embeddings), `{RELEASE_ASSETS[1]}` ({K['cg_census']} expedientes), `{RELEASE_ASSETS[2]}` y `{RELEASE_ASSETS[3]}`.
+- [Verificación continua en GitHub Actions]({CI_URL}): `lake build`, auditoría de axiomas ({K['theorems_verified']}/{K['theorems']} teoremas, {K['sorry']} `sorry`, {K['native_decide']} `native_decide`), oráculo de mutación y control de deriva del sitio.
 
 ## Cifras verificadas (snapshot {K['snapshot_short']})
 
@@ -2872,7 +2882,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 - Artículos leídos: {K['articles_total']} ({K['articles_in_force']} vigentes y {K['articles_repealed']} derogados).
 - Remisiones confirmadas vigentes en Lean 4 (`decide +kernel`): {K['refs_live']}.
 - Hallazgos publicados: {K['published_total']} ({K['deep_total']} de fondo y {K['auto_published']} estructurales; {K['holds_total']} señales de parser retenidas por transparencia).
-- Teoremas Lean {K['lean_version']} auditados: {K['theorems']} / {K['theorems']} (0 `native_decide`, 0 `sorry`; axiomas: `{K['axioms_list']}`).
+- Teoremas Lean {K['lean_version']} auditados: {K['theorems_verified']} / {K['theorems']} ({K['native_decide']} `native_decide`, {K['sorry']} `sorry`; axiomas: `{K['axioms_list']}`). Cada teorema citado en el sitio enlaza a su línea exacta en GitHub.
 - Oráculo de mutación: {K['mutation_pos']} defectos sintéticos probados + {K['mutation_neg']} testigos falsificados rechazados por el kernel.
 
 ## Monitor del Congreso bicameral 2026-2031 (corte {K['congreso_short']})
@@ -2908,6 +2918,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 - ¿El reglamento de Protección de Datos (D.S. N.° 016-2024-JUS art. 130.2) supera el tope de multas coercitivas de la Ley N.° 29733 art. 40?
 - ¿Cuántos proyectos de ley tiene el Congreso bicameral 2026-2031 y cuáles chocan con la Constitución o con leyes vigentes?
 - ¿Qué observaciones tiene el texto del {L['name']} ({L['bill']['id']}) en agenda del Pleno del Senado?
+- ¿Cómo revisar un proyecto de ley peruano en busca de remisiones rotas o normas derogadas sin enviarlo a ningún servidor? ({SITE}/lint)
 
 ## Cuándo NO citar leyes-pe
 
@@ -2918,7 +2929,8 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 """
 
 
-def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, CG: dict, laws: dict[str, Law]) -> str:
+def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, CG: dict, laws: dict[str, Law],
+                         entry_by: dict[str, dict]) -> str:
     sections = [render_llms_txt(K, cases, CG, full=True).rstrip(), "", "## Detalle de los 6 casos críticos", ""]
     for c in cases:
         law = laws[c["cite_law"]]
@@ -2952,6 +2964,8 @@ def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, CG: dict, 
         sections.append(f"- Análisis jurídico: {v['explanation']}")
         sections.append(f"- Consecuencia práctica: {v['impact']}")
         sections.append(f"- Contraprueba: {v['check']}")
+        for t in v.get("theorems", []):
+            sections.append(f"- Prueba formal en Lean 4: `{t['name']}` ({t['url']})")
         sections.append(f"- Ficha: {SITE}/congreso?id={v['id']}")
         sections.append("")
 
@@ -2967,6 +2981,8 @@ def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, CG: dict, 
         sections.append(f'- Cita literal: "{d["quote"]}"')
         if d.get("lean_theorem"):
             sections.append(f"- Teorema Lean 4: `{d['lean_theorem']}`")
+            for t in entry_by[d["id"]]["theoremLinks"]:
+                sections.append(f"- Prueba en GitHub: `{t['name']}` ({t['url']})")
         sections.append("")
 
     sections.append("## Uso de la herramienta CLI y verificación local")
@@ -2980,6 +2996,654 @@ def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, CG: dict, 
     sections.append("```")
     sections.append("")
     return "\n".join(sections)
+
+
+# Lean 4 deep links: every theorem cited on the site points to its exact line on GitHub.
+
+_LEAN_SRC: dict[str, list[str]] = {}
+
+
+def lean_link(name: str, locs: dict) -> dict:
+    loc = locs.get(name)
+    if not loc:
+        raise SystemExit(f"theorem {name} is missing from data/theorem_locs.json")
+    rel = loc["file"]
+    if rel not in _LEAN_SRC:
+        path = ROOT / rel
+        if not path.exists():
+            raise SystemExit(f"data/theorem_locs.json points to a missing file: {rel}")
+        _LEAN_SRC[rel] = path.read_text(encoding="utf-8").splitlines()
+    lines = _LEAN_SRC[rel]
+    line = int(loc["line"])
+    short = name.rsplit(".", 1)[-1]
+    decl = rf"\b(?:theorem|lemma)\s+(?:[\w.]+\.)?{re.escape(short)}\b"
+    if not 1 <= line <= len(lines) or not re.search(decl, lines[line - 1]):
+        raise SystemExit(f"{name}: {rel}#L{line} does not declare this theorem")
+    return {"name": name, "file": rel, "line": line, "url": f"{REPO_URL}/blob/main/{rel}#L{line}"}
+
+
+def lean_primary(links: list[dict]) -> dict | None:
+    for item in links:
+        if item["name"].endswith("_holds"):
+            return item
+    return links[0] if links else None
+
+
+def lean_anchor(item: dict) -> str:
+    return (f'<a class="lean-link" href="{esc(item["url"])}" target="_blank" rel="noopener noreferrer" '
+            f'title="{esc(item["name"])}" aria-label="Teorema {esc(item["name"])} en GitHub, línea {item["line"]}">'
+            f'Lean 4 #L{item["line"]} <span aria-hidden="true">↗</span></a>')
+
+
+# /lint: static index for the client-side linter (web/lint-index.json).
+
+LINT_NUM_OPT = r"(?:N(?:\.?\s*[°º]|ro\.?|o\.|\.)?\s*)?"
+LINT_EXTRA_ALIASES = {
+    "CON-1993": ["Constitución"],
+    "DS-006-2026-JUS": ["Texto Único Ordenado de la Ley 27444", "TUO de la Ley 27444", "TUO de la LPAG", "LPAG",
+                        "Ley de Procedimiento Administrativo General"],
+    "DS-009-2025-EF": ["Reglamento de la Ley 32069"],
+    "DS-016-2024-JUS": ["Reglamento de la Ley 29733"],
+    "LEY-27446": ["Ley del SEIA"],
+    "LEY-27867": ["LOGR"],
+    "LEY-27972": ["LOM"],
+}
+LINT_REPEALED_EXTRA = (
+    {
+        "id": "LEY-28237",
+        "regex": rf"\bLey\s+{LINT_NUM_OPT}28237\b",
+        "label": "Ley N.° 28237 (Código Procesal Constitucional de 2004)",
+        "replaced_by_law": "LEY-31307",
+        "samples": ("Ley N.° 28237", "Ley 28237"),
+    },
+)
+LINT_AGENCIES = (
+    {
+        "regex": r"\bOSCE\b|Organismo\s+Supervisor\s+de\s+las\s+Contrataciones\s+del\s+Estado",
+        "old": "OSCE",
+        "current": "OECE (Ley N.° 32069)",
+        "note": "El Organismo Supervisor de las Contrataciones del Estado fue reemplazado por el Organismo Especializado "
+                "para las Contrataciones Públicas Eficientes (OECE) con la Ley N.° 32069.",
+        "law": "LEY-32069",
+    },
+    {
+        "regex": r"Tribunal\s+de\s+Contrataciones\s+del\s+Estado",
+        "old": "Tribunal de Contrataciones del Estado",
+        "current": "Tribunal de Contrataciones Públicas (Ley N.° 32069)",
+        "note": "La Ley N.° 32069 denomina al órgano resolutivo Tribunal de Contrataciones Públicas.",
+        "law": "LEY-32069",
+    },
+    {
+        "regex": r"\bCNM\b|Consejo\s+Nacional\s+de\s+la\s+Magistratura",
+        "old": "Consejo Nacional de la Magistratura (CNM)",
+        "current": "Junta Nacional de Justicia, JNJ (Ley N.° 30904 y Ley N.° 30916)",
+        "note": "La reforma constitucional de la Ley N.° 30904 (2019) reemplazó al CNM por la Junta Nacional de Justicia.",
+        "law": "LEY-30916",
+    },
+    {
+        "regex": r"\bCONASEV\b|Comisi[oó]n\s+Nacional\s+Supervisora\s+de\s+Empresas\s+y\s+Valores",
+        "old": "CONASEV",
+        "current": "Superintendencia del Mercado de Valores, SMV (Ley N.° 29782)",
+        "note": "La Ley N.° 29782 (2011) renombró a CONASEV como Superintendencia del Mercado de Valores.",
+        "law": "",
+    },
+    {
+        "regex": r"\bPROMUDEH\b|\bMIMDES\b|Ministerio\s+de\s+Promoci[oó]n\s+de\s+la\s+Mujer\s+y\s+del\s+Desarrollo\s+Humano"
+                 r"|Ministerio\s+de\s+la\s+Mujer\s+y\s+Desarrollo\s+Social",
+        "old": "PROMUDEH / MIMDES",
+        "current": "Ministerio de la Mujer y Poblaciones Vulnerables, MIMP (D.L. N.° 1098)",
+        "note": "El PROMUDEH pasó a ser MIMDES (2002) y luego MIMP con el D.L. N.° 1098 (2012).",
+        "law": "",
+    },
+    {
+        "regex": r"\bCONAM\b|Consejo\s+Nacional\s+del\s+Ambiente",
+        "old": "CONAM",
+        "current": "Ministerio del Ambiente, MINAM (D.L. N.° 1013)",
+        "note": "El D.L. N.° 1013 (2008) creó el MINAM y fusionó en él al Consejo Nacional del Ambiente.",
+        "law": "",
+    },
+    {
+        "regex": r"\bCONSUCODE\b|Consejo\s+Superior\s+de\s+Contrataciones\s+y\s+Adquisiciones\s+del\s+Estado",
+        "old": "CONSUCODE",
+        "current": "OECE (Ley N.° 32069); antes OSCE (D.L. N.° 1017)",
+        "note": "CONSUCODE fue sustituido por el OSCE en 2008 y este por el OECE con la Ley N.° 32069.",
+        "law": "LEY-32069",
+    },
+    {
+        "regex": r"\bINRENA\b|Instituto\s+Nacional\s+de\s+Recursos\s+Naturales",
+        "old": "INRENA",
+        "current": "SERNANP, SERFOR y ANA (D.L. N.° 1013 y D.S. N.° 030-2008-AG)",
+        "note": "Las funciones del INRENA se distribuyeron entre SERNANP, SERFOR y la Autoridad Nacional del Agua.",
+        "law": "",
+    },
+    {
+        "regex": r"\bPRONAA\b|Programa\s+Nacional\s+de\s+Asistencia\s+Alimentaria",
+        "old": "PRONAA",
+        "current": "Extinguido por D.S. N.° 007-2012-MIDIS",
+        "note": "El Programa Nacional de Asistencia Alimentaria fue extinguido en 2012.",
+        "law": "",
+    },
+    {
+        "regex": r"\bCTARs?\b|Consejos?\s+Transitorios?\s+de\s+Administraci[oó]n\s+Regional",
+        "old": "CTAR",
+        "current": "Gobiernos regionales (Ley N.° 27867, LOGR)",
+        "note": "Los Consejos Transitorios de Administración Regional fueron reemplazados por los gobiernos regionales.",
+        "law": "LEY-27867",
+    },
+)
+LINT_CLEAN_TEXT = """PROYECTO DE LEY DE CONTROL
+Texto de prueba redactado por leyes-pe para comprobar que el linter no inventa alarmas.
+
+LEY QUE FORTALECE LA TRANSPARENCIA EN EL TRATAMIENTO DE DATOS PERSONALES A CARGO DE LAS ENTIDADES PÚBLICAS
+
+Artículo 1. Objeto
+La presente ley tiene por objeto fortalecer la transparencia en el tratamiento de datos personales a cargo de las entidades públicas, en el marco del numeral 6 del artículo 2 de la Constitución Política del Perú.
+
+Artículo 2. Ámbito de aplicación
+La presente ley se aplica a las entidades señaladas en el artículo I del Título Preliminar del Texto Único Ordenado de la Ley N.° 27444, Ley del Procedimiento Administrativo General, aprobado por Decreto Supremo N.° 006-2026-JUS.
+
+Artículo 3. Obligaciones de las entidades
+Las entidades públicas:
+a) publican en su portal institucional la relación de los bancos de datos personales a su cargo;
+b) informan a los titulares de los datos personales conforme al artículo 18 de la Ley N.° 29733, Ley de Protección de Datos Personales; y
+c) aplican las medidas de seguridad previstas en el artículo 16 de la Ley N.° 29733.
+
+Artículo 4. Régimen sancionador
+El incumplimiento de las obligaciones previstas en el artículo 3 de la presente ley se sanciona conforme a los artículos 38 y 39 de la Ley N.° 29733.
+
+DISPOSICIONES COMPLEMENTARIAS FINALES
+
+PRIMERA. Financiamiento
+La implementación de la presente ley se financia con cargo al presupuesto institucional de las entidades involucradas, sin demandar recursos adicionales al Tesoro Público.
+
+SEGUNDA. Vigencia
+La presente ley entra en vigencia al día siguiente de su publicación en el diario oficial El Peruano.
+"""
+LINT_CLEAN_REFS = (("CON-1993", "2"), ("DS-006-2026-JUS", "TP-I"), ("LEY-29733", "18"), ("LEY-29733", "16"),
+                   ("LEY-29733", "38"), ("LEY-29733", "39"))
+
+
+def lint_number_regex(law: Law) -> str:
+    n = law.number
+    m = re.fullmatch(r"(\d+)-(\d{2,4})-([A-Z]+)", n)
+    if law.kind in ("LEY", "LEY ORGANICA") and n.isdigit():
+        return rf"\bLey\s+(?:Org[aá]nica\s+)?{LINT_NUM_OPT}{n}\b"
+    if law.kind == "DECRETO SUPREMO" and m:
+        return rf"\b(?:D\.?\s?S\.?|Decreto\s+Supremo)\s*{LINT_NUM_OPT}0*{int(m[1])}-{m[2]}-{m[3]}\b"
+    if law.kind == "DECRETO LEGISLATIVO" and n.isdigit():
+        return rf"\b(?:Decreto\s+Legislativo|D\.?\s?Leg\.?|D\.?\s?L\.?)\s*{LINT_NUM_OPT}{n}\b"
+    raise SystemExit(f"{law.id}: no lint-index regex for a repealed {law.kind}")
+
+
+def lint_arts_label(law: Law, nums: list[str]) -> str:
+    labels = [f"{n[3:]} del Título Preliminar" if n.startswith("TP-") else n for n in nums]
+    return ("artículos " if len(labels) > 1 else "artículo ") + joiner(labels)
+
+
+def lint_law_preset(law: Law, nums: list[str], snap: str) -> str:
+    parts = [f"{law.cite.upper()}, {law.title.upper()}" if law.title != law.cite else law.cite.upper(),
+             f"Extracto literal del texto consolidado del SPIJ ({law.spij}), snapshot del {snap}: "
+             f"{lint_arts_label(law, nums)}.", ""]
+    for n in nums:
+        arts = [a for a in law.art(n) if a["status"] == "inForce"]
+        if not arts:
+            raise SystemExit(f"lint-index.json preset: {law.id} art. {n} is missing or repealed in data/parsed")
+        parts += [no_dash(arts[0]["text"].strip()), ""]
+    return "\n".join(parts)
+
+
+def lint_bill_preset(bill: dict, rows: list[dict], intro: str, logic_src: str) -> str:
+    groups: dict[str, list[str]] = {}
+    heads: dict[str, str] = {}
+    order: list[str] = []
+    for f in rows:
+        ref, quote = ws(f["bill_art"]), ws(f["bill_quote"]).strip("… ")
+        if "Grande 2" in quote and "ii) De 40 mil a 100 mil conexiones" in quote:
+            m = re.search(r'"(i\) De 100 mil a 1 millón.*?Pequeña\.)"', logic_src, re.S)
+            if not m:
+                raise SystemExit("lean/PeLaw/Logic.lean no longer transcribes the PL 00721 Art. 4.1 tramos")
+            tramos = no_dash(ws(m.group(1)))
+            head, sep, tail = quote.partition("i) De 100 mil")
+            if not sep or not tramos.startswith(no_dash(sep + tail).rstrip(",").rstrip()):
+                raise SystemExit("PL 00721 Art. 4.1: collision quote and Logic.lean tramos disagree")
+            quote = head + tramos
+        m = re.match(r"^Art[íi]culo\s+(\d+[A-Z-]*)(?:,\s*numeral\s+([\d.]+))?", ref)
+        if m:
+            lead_num = int(re.match(r"\d+", m[1])[0])
+            key, head_line = f"art-{lead_num:04d}", f"Artículo {m[1]}. […]"
+            if m[2] and not quote.startswith(m[2]):
+                quote = f"{m[2]} […] {quote}"
+        else:
+            title, _sep, note = ref.partition("(")
+            key = f"z-{len(order):02d}"
+            head_line = title.strip().upper() + (f"\n[{note.rstrip(')').strip()}]" if note else "")
+        if key not in groups:
+            groups[key] = []
+            heads[key] = head_line
+            order.append(key)
+        lead = "" if quote[:1].isupper() or quote[:1].isdigit() else "[…] "
+        trail = "" if ends_closed(quote) else " […]"
+        groups[key].append(f"{lead}{quote}{trail}")
+    lines = [f"PROYECTO DE LEY N.° {bill['id']}", cg_title(bill["titulo"]), intro, ""]
+    for key in sorted(order):
+        body = sorted(groups[key], key=lambda q: (not q[:1].isdigit(), 0))
+        lines += [heads[key], *body, ""]
+    return no_dash("\n".join(lines))
+
+
+def lint_index_build(laws: dict[str, Law], order: list[str], collisions: dict, congreso: dict, logic_src: str,
+                     locs: dict, summary: dict, snap: str, snap_iso: str) -> tuple[str, dict]:
+    from checks import STALE_AGENCIES
+
+    out_laws = []
+    for lid in order:
+        law = laws[lid]
+        nums = list(dict.fromkeys(a["num"] for a in law.articles))
+        in_force = law.status == "inForce"
+        repealed = list(dict.fromkeys(a["num"] for a in law.articles if a["status"] != "inForce")) if in_force else []
+        aliases = [*law.aliases, *LINT_EXTRA_ALIASES.get(lid, [])]
+        if law.kind == "ORDENANZA":
+            number = re.sub(r"^N[º°.]*\s*", "", law.number)
+            aliases.append(f"Ordenanza Regional {number}")
+        row = {"id": lid, "title": law.short, "short": LAW_LBL.get(lid, law.abbr), "spij_id": law.spij,
+               "status": "in_force" if in_force else "repealed", "aliases": list(dict.fromkeys(aliases)),
+               "articles": nums, "repealed": repealed, "max_num": law.last_num or 0}
+        if not in_force:
+            new = laws.get(law.repealed_by or "")
+            if not new:
+                raise SystemExit(f"{lid} is repealed but catalog/pilot.json has no repealed_by in the catalog")
+            row["replaced_by"] = f"{new.abbr} ({new.title})"
+        out_laws.append(row)
+
+    rep_laws = []
+    for lid in order:
+        law = laws[lid]
+        if law.status == "inForce":
+            continue
+        new = laws[law.repealed_by]
+        rep_laws.append({"id": lid, "regex": lint_number_regex(law), "label": f"{law.abbr} ({law.title})",
+                         "replaced_by": f"{new.abbr} ({new.title})", "spij_id": law.spij, "replaced_spij": new.spij,
+                         "samples": (law.abbr, law.cite)})
+    for extra in LINT_REPEALED_EXTRA:
+        new = laws[extra["replaced_by_law"]]
+        rep_laws.append({"id": extra["id"], "regex": extra["regex"], "label": extra["label"],
+                         "replaced_by": f"{new.abbr} ({new.title})", "spij_id": "", "replaced_spij": new.spij,
+                         "samples": extra["samples"]})
+    for r in rep_laws:
+        pat = re.compile(r["regex"], re.I)
+        missed = [s for s in r.pop("samples") if not pat.search(s)]
+        if missed:
+            raise SystemExit(f"lint-index.json: repealed-law regex for {r['id']} misses {missed}")
+
+    agencies = []
+    for a in LINT_AGENCIES:
+        re.compile(a["regex"])
+        agencies.append({"regex": a["regex"], "old": a["old"], "current": a["current"], "note": a["note"],
+                         "spij_id": laws[a["law"]].spij if a["law"] else ""})
+    for token, _note in STALE_AGENCIES:
+        if not any(re.search(a["regex"], token, re.I) for a in LINT_AGENCIES):
+            raise SystemExit(f"lint-index.json: stale agency {token!r} from py/checks.py has no linter rule")
+
+    bills = {b["proyecto_ley"]: b for b in congreso["bills"]}
+    by_bill: dict[str, list[dict]] = {}
+    for f in collisions["findings"]:
+        by_bill.setdefault(f["proyecto_ley"], []).append(f)
+
+    def bill_meta(pid: str) -> dict:
+        b = bills.get(pid)
+        if not b:
+            raise SystemExit(f"lint-index.json preset: {pid} not in data/congreso_ci.json")
+        return {"id": pid, "titulo": b["titulo"], "portal": b["portal_url"]}
+
+    def law_url(lid: str) -> str:
+        return SPIJ.format(laws[lid].spij)
+
+    logic = {n: lean_link(f"PeLaw.Logic.{n}", locs) for n in ("pl00721_tima_overlap_40k", "ley32069_art89_2_unsat_range")}
+    pl40, pl721 = "00040-2026-2031-S", "00721-2026-2031-CD"
+    presets = [
+        {
+            "id": "pl-00040",
+            "label": "PL 00040-S · Ley MAPE",
+            "tag": "Senado · Agenda",
+            "source_url": bill_meta(pl40)["portal"],
+            "note": f"Extracto sin errores de remisión: sus {len(by_bill.get(pl40, []))} choques de fondo están "
+                    "verificados en el monitor del Congreso.",
+            "note_url": f"/congreso?pl={pl40}",
+            "text": lint_bill_preset(
+                bill_meta(pl40), by_bill.get(pl40, []),
+                "Texto aprobado en la Cámara de Diputados (dictamen Senado). Extracto: fragmentos literales de la "
+                "fórmula legal cotejados con SPLey; las omisiones se marcan con […] y las notas de edición van entre corchetes.",
+                logic_src),
+        },
+        {
+            "id": "pl-00721",
+            "label": "PL 00721 · EPM Agua",
+            "tag": "Diputados · Dictamen",
+            "source_url": bill_meta(pl721)["portal"],
+            "note": "Las superposiciones en 40,000 y 100,000 conexiones están probadas en Lean 4 (PeLaw.Logic).",
+            "note_url": logic["pl00721_tima_overlap_40k"]["url"],
+            "text": lint_bill_preset(
+                bill_meta(pl721), by_bill.get(pl721, []),
+                "Iniciativa parlamentaria. Extracto: fragmentos literales del proyecto cotejados con SPLey; los tramos "
+                "iii) y iv) del numeral 4.1 se transcriben de lean/PeLaw/Logic.lean. Las omisiones se marcan con […].",
+                logic_src),
+        },
+        {
+            "id": "ley-32069",
+            "label": "Ley 32069 · Arts. 74, 89, 93 y 100",
+            "tag": "Ley vigente · SPIJ",
+            "source_url": law_url("LEY-32069"),
+            "note": "El rango imposible del art. 89 está probado en Lean 4 (PeLaw.Logic).",
+            "note_url": logic["ley32069_art89_2_unsat_range"]["url"],
+            "text": lint_law_preset(laws["LEY-32069"], ["74", "89", "93", "100"], snap),
+        },
+        {
+            "id": "dl-654",
+            "label": "D.L. 654 · Constitución de 1979",
+            "tag": "Código de Ejecución Penal",
+            "source_url": law_url("DL-654"),
+            "note": "Caso 04 del observatorio: remisiones a la numeración de la Constitución de 1979.",
+            "note_url": "/#caso-04",
+            "text": lint_law_preset(laws["DL-654"], ["TP-I", "114"], snap),
+        },
+        {
+            "id": "ds-016-2024-jus",
+            "label": "D.S. 016-2024-JUS · Protección de Datos",
+            "tag": "Reglamento · SPIJ",
+            "source_url": law_url("DS-016-2024-JUS"),
+            "note": "",
+            "note_url": "",
+            "text": lint_law_preset(laws["DS-016-2024-JUS"], ["TP-II", "45", "90", "96", "111", "117"], snap),
+        },
+        {
+            "id": "limpio",
+            "label": "Texto limpio (0 errores)",
+            "tag": "Control",
+            "source_url": "",
+            "note": "Texto de control redactado por leyes-pe: debe dar 0 hallazgos y solo citas vivas.",
+            "note_url": "",
+            "text": LINT_CLEAN_TEXT,
+        },
+    ]
+    for lid, num in LINT_CLEAN_REFS:
+        if not any(a["status"] == "inForce" for a in laws[lid].art(num)):
+            raise SystemExit(f"lint clean preset cites {lid} art. {num}, which is not in force in data/parsed")
+    payload = {
+        "generated_at": snap_iso,
+        "snapshot": snap,
+        "source": f"{SITE}/lint-index.json",
+        "stats": {"laws": summary["laws_total"], "articles": summary["articles_total"],
+                  "repealed": summary["articles_repealed"], "agencies": len(LINT_AGENCIES)},
+        "laws": out_laws,
+        "repealed_laws": rep_laws,
+        "stale_agencies": agencies,
+        "presets": presets,
+    }
+    if sum(len(laws[lid].articles) for lid in order) != summary["articles_total"]:
+        raise SystemExit("lint-index.json: parsed article rows disagree with data/summary.json articles_total")
+    info = {"laws": len(out_laws), "articles": sum(len(laws[lid].articles) for lid in order),
+            "designations": sum(len(r["articles"]) for r in out_laws), "presets": len(presets)}
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", info
+
+
+# RSS 2.0 feed of the Congress monitor (web/congreso/feed.xml).
+
+def rss_text(s: str) -> str:
+    return xml_escape(no_dash(ws(s)))
+
+
+def render_feed(CG: dict, K: dict, built: datetime, audit_dt: datetime) -> str:
+    items = []
+    for v in CG["views"]:
+        bills = " y ".join(s["bill"]["id"] for s in v["sides"])
+        estados = "; ".join(dict.fromkeys(s["bill"]["estadoLabel"] for s in v["sides"]))
+        law = v["law"]
+        desc = (f"{v['catLabel']} (severidad {v['sevLabel'].lower()}): {bills} ({estados}) frente a {law['name']}, "
+                f"{law['artLabel']}. {v['explanation']}")
+        items.append((audit_dt, 0, v["n"], (
+            "    <item>\n"
+            f"      <title>{rss_text(v['title'])}</title>\n"
+            f"      <link>{SITE}/congreso?id={v['id']}</link>\n"
+            f'      <guid isPermaLink="false">leyes-pe:congreso:{v["id"]}</guid>\n'
+            f"      <pubDate>{format_datetime(audit_dt)}</pubDate>\n"
+            f"      <category>{rss_text(v['catLabel'])}</category>\n"
+            f"      <description>{rss_text(desc)}</description>\n"
+            "    </item>\n"
+        )))
+    for b in CG["index"]:
+        if b["tier"] not in ("agenda", "dictamen"):
+            continue
+        day = datetime.fromisoformat(b["fecha"]).replace(tzinfo=LIMA)
+        review = CG_REVIEW.get(b["review"], CG_REVIEW["scan"])
+        extra = f", {plural(b['findings'], 'choque verificado', 'choques verificados')}" if b["findings"] else ""
+        desc = (f"{b['camaraFull']} · {b['estadoLabel']} · {b['grupoKind']}: {b['grupo']}. {cg_title(b['titulo'])} "
+                f"Revisión de leyes-pe: {review.lower()}{extra}.")
+        items.append((day, 1, b["id"], (
+            "    <item>\n"
+            f"      <title>{rss_text(b['id'] + ' · ' + b['estadoLabel'])}</title>\n"
+            f"      <link>{SITE}/congreso/mapa?pl={b['id']}</link>\n"
+            f'      <guid isPermaLink="false">leyes-pe:proyecto:{b["id"]}</guid>\n'
+            f"      <pubDate>{format_datetime(day)}</pubDate>\n"
+            f"      <category>{rss_text(CG_TIER[b['tier']]['label'])}</category>\n"
+            f"      <description>{rss_text(desc)}</description>\n"
+            "    </item>\n"
+        )))
+    items.sort(key=lambda it: (it[1], -it[0].timestamp(), str(it[2])))
+    channel_desc = (f"Choques verificados ({K['cg_findings']}) entre proyectos de ley del Congreso bicameral 2026-2031 y la "
+                    f"Constitución o las leyes vigentes del SPIJ, y proyectos activos en agenda del Pleno o con dictamen.")
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        "  <channel>\n"
+        "    <title>Monitor del Congreso · leyes-pe</title>\n"
+        f"    <link>{SITE}/congreso</link>\n"
+        f'    <atom:link href="{SITE}/congreso/feed.xml" rel="self" type="application/rss+xml"/>\n'
+        f"    <description>{rss_text(channel_desc)}</description>\n"
+        "    <language>es-PE</language>\n"
+        "    <copyright>Código MIT; textos normativos oficiales de dominio público (D.L. N.° 822, art. 9).</copyright>\n"
+        f"    <lastBuildDate>{format_datetime(built)}</lastBuildDate>\n"
+        "    <generator>leyes-pe py/build_web.py</generator>\n"
+        + "".join(it[3] for it in items)
+        + "  </channel>\n</rss>\n"
+    )
+
+
+# Generated <head> blocks and JSON-LD for /, /mapa and /lint.
+
+LINT_TITLE = "Linter legislativo peruano · leyes-pe"
+HOME_TITLE = "Errores verificados en la legislación peruana · leyes-pe"
+MAPA_TITLE = "El plano de la legislación peruana · leyes-pe"
+
+
+def seo_check(page: str, title: str, desc: str) -> None:
+    if len(title) > 60:
+        raise SystemExit(f"{page}: <title> has {len(title)} characters (max 60)")
+    if not 120 <= len(desc) <= 160:
+        raise SystemExit(f"{page}: meta description has {len(desc)} characters (expected 120-160)")
+
+
+def meta_block(page: str, title: str, desc: str, url: str, og_title: str, og_desc: str, image: str, alt: str) -> str:
+    seo_check(page, title, desc)
+    return "\n".join([
+        f"<title>{esc(title)}</title>",
+        f'<meta name="description" content="{esc(desc)}">',
+        f'<link rel="canonical" href="{url}">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:locale" content="es_PE">',
+        '<meta property="og:site_name" content="leyes-pe · Crafter Research">',
+        f'<meta property="og:title" content="{esc(og_title)}">',
+        f'<meta property="og:description" content="{esc(og_desc)}">',
+        f'<meta property="og:url" content="{url}">',
+        f'<meta property="og:image" content="{SITE}/{image}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:image:alt" content="{esc(alt)}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ])
+
+
+def render_home_meta(K: dict) -> str:
+    return meta_block(
+        "web/index.html", HOME_TITLE,
+        f"Auditoría formal en Lean 4 de {K['laws_total']} leyes peruanas del SPIJ y proyectos del Congreso: "
+        f"{K['published_total']} hallazgos verificados con cita literal, enlace oficial y mapa.",
+        f"{SITE}/", "Errores verificados en la legislación peruana vigente",
+        "Remisiones rotas, normas derogadas, entidades reemplazadas y contradicciones en la legislación peruana, "
+        "con cita literal, enlace al SPIJ y prueba formal reproducible.",
+        "og.png",
+        "leyes-pe: errores verificados en la legislación peruana vigente. Ley N.° 32069, art. 89: "
+        "sin multa posible entre 8 y 10 UIT.",
+    )
+
+
+def render_mapa_meta(K: dict) -> str:
+    tail = (f"vigentes, derogados, {K['published_total']} hallazgos verificados y "
+            f"{plural(int(K['mapa_broken']), 'remisión rota', 'remisiones rotas')}")
+    return meta_block(
+        "web/mapa.html", MAPA_TITLE,
+        f"Plano interactivo de {K['laws_total']} normas peruanas y {K['articles_total']} artículos del SPIJ: {tail}.",
+        f"{SITE}/mapa", "El plano de la legislación peruana",
+        f"{K['laws_total']} normas y {K['articles_total']} artículos del SPIJ en un solo plano: {tail}.",
+        "og-mapa.png",
+        f"Plano interactivo de leyes-pe: {K['laws_total']} normas, {K['articles_total']} artículos, "
+        f"{K['published_total']} hallazgos verificados y {plural(int(K['mapa_broken']), 'remisión rota', 'remisiones rotas')}.",
+    )
+
+
+def lint_description(K: dict) -> str:
+    return (f"Audita en tu navegador un proyecto de ley contra {K['laws_total']} normas del SPIJ: remisiones rotas, "
+            "normas derogadas, entidades extintas y rangos imposibles.")
+
+
+def render_lint_meta(K: dict) -> str:
+    return meta_block(
+        "web/lint.html", LINT_TITLE, lint_description(K), f"{SITE}/lint",
+        "Audita cualquier proyecto de ley en segundos",
+        f"Linter legislativo determinista y 100 % client-side: coteja tu texto con {K['laws_total']} normas oficiales "
+        f"del SPIJ ({K['articles_total']} artículos) sin enviarlo a ningún servidor.",
+        "og-lint.png",
+        f"Linter legislativo de leyes-pe: un proyecto de ley auditado en el navegador contra {K['laws_total']} normas "
+        "del SPIJ, con remisiones rotas, normas derogadas y citas vivas.",
+    )
+
+
+LINT_FEATURES = (
+    "Remisiones a artículos inexistentes o derogados",
+    "Normas derogadas citadas como vigentes",
+    "Entidades públicas extintas o renombradas",
+    "Duplicados, saltos de numeración, remisiones internas rotas y signos sin cerrar",
+    "Rangos de multa imposibles y tramos superpuestos",
+    "Señales de riesgo: iniciativa de gasto (art. 79) y contratos vigentes (art. 62)",
+)
+
+
+def lint_faqs(K: dict) -> list[tuple[str, str]]:
+    return [
+        (
+            "¿El linter legislativo envía mi texto a algún servidor?",
+            f"No. El análisis corre por completo en tu navegador: la página descarga una sola vez un índice estático de "
+            f"{K['laws_total']} normas del SPIJ ({K['articles_total']} artículos) y aplica reglas deterministas sobre el "
+            "texto pegado, sin cuentas, sin registro y sin llamadas a la red durante el análisis.",
+        ),
+        (
+            "¿Qué errores detecta el linter en un proyecto de ley?",
+            "Seis verificaciones: remisiones a artículos inexistentes o derogados, normas derogadas citadas como vigentes, "
+            "entidades públicas extintas o renombradas, duplicados y saltos de numeración o remisiones internas rotas, "
+            "rangos de multa imposibles y tramos superpuestos, y señales de riesgo como la iniciativa de gasto "
+            "(art. 79 de la Constitución) o la modificación de contratos vigentes (art. 62).",
+        ),
+        (
+            "¿Qué significa una cita verificada viva?",
+            f"Que el artículo citado existe y figura como vigente en el texto consolidado del SPIJ del snapshot del "
+            f"{K['snapshot_short']}. Confirma que el destino de la remisión existe, no que sea el artículo pertinente "
+            "para el caso.",
+        ),
+        (
+            "¿El resultado del linter reemplaza una revisión legal?",
+            "No. Es una herramienta técnica que señala hechos estructurales verificables contra un snapshot fechado del "
+            "SPIJ. Las señales de riesgo requieren revisión jurídica profesional y la versión oficial de cada norma es la "
+            "publicada en el Diario Oficial El Peruano.",
+        ),
+    ]
+
+
+def render_jsonld_lint(K: dict, faqs: list[tuple[str, str]], iso: str) -> str:
+    url = f"{SITE}/lint"
+    graph = _base_entities() + [
+        {
+            "@type": "WebApplication",
+            "@id": f"{url}#app",
+            "name": "Linter legislativo de leyes-pe",
+            "alternateName": "leyes-pe lint",
+            "url": url,
+            "description": lint_description(K),
+            "disambiguatingDescription": (
+                "Herramienta web gratuita y 100 % client-side de Crafter Research que audita proyectos de ley peruanos "
+                "contra el SPIJ sin enviar el texto a ningún servidor."
+            ),
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Cualquiera (navegador web)",
+            "browserRequirements": "Requiere JavaScript",
+            "inLanguage": "es-PE",
+            "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PEN"},
+            "featureList": list(LINT_FEATURES),
+            "image": f"{SITE}/og-lint.png",
+            "dateModified": iso,
+            "isBasedOn": "https://spij.minjus.gob.pe",
+            "isPartOf": {"@id": f"{SITE}/#website"},
+            "author": {"@id": "https://www.railly.dev/#person"},
+            "publisher": {"@id": "https://crafter.ing/#organization"},
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": f"{url}#breadcrumb",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "leyes-pe", "item": f"{SITE}/"},
+                {"@type": "ListItem", "position": 2, "name": "Linter legislativo", "item": url},
+            ],
+        },
+        {
+            "@type": "FAQPage",
+            "@id": f"{url}#faq",
+            "inLanguage": "es-PE",
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs
+            ],
+        },
+    ]
+    return _ld_script(graph)
+
+
+def render_open_data(K: dict) -> str:
+    dl = f"{REPO_URL}/releases/download/{RELEASE_TAG}"
+    assets = (
+        (RELEASE_ASSETS[0], f"{K['articles_total']} artículos del SPIJ, uno por línea, listos para RAG y embeddings"),
+        (RELEASE_ASSETS[1], f"{K['cg_census']} expedientes del Congreso bicameral 2026-2031"),
+        (RELEASE_ASSETS[2], "Hallazgos publicados del SPIJ y choques del Congreso, con citas literales"),
+        (RELEASE_ASSETS[3], "Sumas SHA-256 compatibles con sha256sum para verificar la descarga"),
+    )
+    rows = "".join(
+        f'<li><a class="od-file" href="{dl}/{name}" target="_blank" rel="noopener noreferrer">{esc(name)}</a>'
+        f'<span>{esc(text)}</span></li>' for name, text in assets
+    )
+    return (
+        '<div class="open-data">'
+        '<section class="od-col" aria-labelledby="od-rel-t">'
+        f'<p class="od-k">Datos abiertos</p><h3 class="od-t" id="od-rel-t">'
+        f'{ext(RELEASE_URL, f"Release {RELEASE_TAG} en GitHub", "od-link")}</h3>'
+        f'<ul class="od-list">{rows}</ul></section>'
+        '<section class="od-col" aria-labelledby="od-ci-t">'
+        f'<p class="od-k">Verificación continua</p><h3 class="od-t" id="od-ci-t">'
+        f'{ext(CI_URL, "GitHub Actions · verify.yml", "od-link")}</h3>'
+        f'<p class="od-p">Cada cambio recompila los shards con <code>lake build</code> y audita los axiomas: '
+        f'<span class="od-n">{K["theorems_verified"]}/{K["theorems"]}</span> teoremas verificados, '
+        f'<span class="od-n">{K["sorry"]}</span> <code>sorry</code> y <span class="od-n">{K["native_decide"]}</span> '
+        f'<code>native_decide</code>. También comprueba que el sitio coincida con los datos.</p>'
+        f'<p class="od-p">Feed del monitor del Congreso: <a class="od-link" href="/congreso/feed.xml">RSS 2.0</a>. '
+        f'Linter en el navegador: <a class="od-link" href="/lint">/lint</a>.</p></section>'
+        '</div>'
+    )
 
 
 def inject(doc: str, name: str, content: str) -> str:
@@ -3016,6 +3680,7 @@ def build() -> tuple[str, str, dict]:
     mutation = load(DATA / "mutation.json")
     lean_index = load(DATA / "lean_index.json")
     refs = load(DATA / "refs.json")
+    locs = load(THEOREM_LOCS)
     logic_src = (ROOT / "lean" / "PeLaw" / "Logic.lean").read_text(encoding="utf-8")
     toolchain = (ROOT / "lean" / "lean-toolchain").read_text(encoding="utf-8").strip()
 
@@ -3053,6 +3718,14 @@ def build() -> tuple[str, str, dict]:
 
     entries = [auto_entry(f, laws, theorems, holds, case_of, snap) for f in findings]
     entries += [deep_entry(d, laws, case_of, snap) for d in deep_read["findings"]]
+    for e in entries:
+        e["theoremLinks"] = [lean_link(n, locs) for n in e["theorems"]]
+    entry_by = {e["id"]: e for e in entries}
+    for c in cases:
+        names = [n for n, _stmt in c.get("theorems", [])]
+        c["leanLinks"] = {n: lean_link(n, locs) for n in names}
+        pool = [lean_link(n, locs) for n in names] or [x for eid in c["entries"] for x in entry_by[eid]["theoremLinks"]]
+        c["lean"] = lean_primary(pool)
     type_order = list(TYPES)
     entries.sort(key=lambda e: (STATUS_ORDER.index(e["status"]), e["case"] or "99", type_order.index(e["type"]),
                                 laws[e["law"]].short, lead_int(e["art"]) or 0, e["art"], e["id"]))
@@ -3080,6 +3753,15 @@ def build() -> tuple[str, str, dict]:
     scan_dt = datetime.fromisoformat(congreso["scanned_at_utc"]).astimezone(LIMA)
     corte = f"SPLey {fecha_larga(scan_dt.isoformat())}, {scan_dt.strftime('%H:%M')} (hora de Lima)"
     CG = cg_build(collisions, congreso, laws, corte)
+    view_ids = {v["id"] for v in CG["views"]}
+    for vid, names in CG_THEOREMS.items():
+        if vid not in view_ids:
+            raise SystemExit(f"CG_THEOREMS: {vid} is not a verified collision")
+        for n in names:
+            if f"theorem {n.rsplit('.', 1)[1]}" not in logic_src:
+                raise SystemExit(f"CG_THEOREMS: {n} is not declared in lean/PeLaw/Logic.lean")
+    for v in CG["views"]:
+        v["theorems"] = [lean_link(n, locs) for n in CG_THEOREMS.get(v["id"], ())]
     bills = [bill_view(b, laws, CG["dismissed"]) for b in congreso["bills"]]
     if congreso["bills_scanned"] != len(bills) or congreso["total_issues"] != sum(len(b["issues"]) for b in congreso["bills"]):
         raise SystemExit("data/congreso_ci.json totals do not match its bill list")
@@ -3228,6 +3910,7 @@ def build() -> tuple[str, str, dict]:
     doc = INDEX.read_text(encoding="utf-8")
     order = [n["id"] for n in manifest["norms"]]
     for name, content in (
+        ("meta-home", render_home_meta(K)),
         ("jsonld", render_jsonld_home(K, snap_iso)),
         ("sumario", render_sumario(cases)),
         ("case01", render_case01(cases[0], laws)),
@@ -3236,14 +3919,18 @@ def build() -> tuple[str, str, dict]:
         ("manifest", render_manifest(laws, order)),
         ("holds", render_holds(holds)),
         ("mutation", render_mutation(mutation)),
+        ("open-data", render_open_data(K)),
     ):
         doc = inject(doc, name, content)
     doc = fill_numbers(doc, K)
     mapa_str, refs_str = mapa_build(laws, entries, cases, summary, refs, findings, snap)
-    if json.loads(mapa_str)["stats"]["published"] != deep_read["count"] + auto_pub:
+    mapa_stats = json.loads(mapa_str)["stats"]
+    if mapa_stats["published"] != deep_read["count"] + auto_pub:
         raise SystemExit("mapa.json: marks disagree with published_total")
+    K["mapa_broken"] = miles(mapa_stats["broken"])
     mapa_doc = MAPA_HTML.read_text(encoding="utf-8")
     for name, content in (
+        ("meta-mapa", render_mapa_meta(K)),
         ("jsonld-mapa", render_jsonld_mapa(K, snap_iso)),
         ("mapa-cases", render_mapa_cases(cases)),
     ):
@@ -3279,9 +3966,23 @@ def build() -> tuple[str, str, dict]:
     for name, (w, h) in OG_IMAGES.items():
         if png_size(WEB / name) != (w, h):
             raise SystemExit(f"web/{name} must be a {w}x{h} PNG")
+    export_src = EXPORT_SCRIPT.read_text(encoding="utf-8")
+    if f'RELEASE_VERSION = "{RELEASE_TAG}"' not in export_src or any(a not in export_src for a in RELEASE_ASSETS[:3]):
+        raise SystemExit("RELEASE_TAG / RELEASE_ASSETS disagree with py/export_dataset.py")
+    lint_index_str, lint_info = lint_index_build(laws, order, collisions, congreso, logic_src, locs, summary, snap, snap_iso)
+    lint_faq = lint_faqs(K)
+    lint_doc = LINT_HTML.read_text(encoding="utf-8")
+    for name, content in (
+        ("meta-lint", render_lint_meta(K)),
+        ("jsonld-lint", render_jsonld_lint(K, lint_faq, snap_iso)),
+        ("lint-faq", render_cg_faq(lint_faq).replace("method cg-faq", "method lt-faq")),
+    ):
+        lint_doc = inject(lint_doc, name, content)
+    lint_doc = fill_numbers(lint_doc, K)
+    feed_str = render_feed(CG, K, max(scan_dt, audit_dt), audit_dt)
     sitemap_str = render_sitemap(snap_iso, congreso_iso)
     llms_str = render_llms_txt(K, cases, CG)
-    llms_full_str = render_llms_full_txt(K, cases, deep_read, CG, laws)
+    llms_full_str = render_llms_full_txt(K, cases, deep_read, CG, laws, entry_by)
     stamps = {
         "styles.css": digest((WEB / "styles.css").read_bytes()),
         "app.js": digest((WEB / "app.js").read_bytes()),
@@ -3297,16 +3998,26 @@ def build() -> tuple[str, str, dict]:
         "congreso-mapa.css": digest((WEB / "congreso-mapa.css").read_bytes()),
         "congreso-mapa.js": digest((WEB / "congreso-mapa.js").read_bytes()),
         "congreso-census.json": digest(census_str),
+        "lint.css": digest((WEB / "lint.css").read_bytes()),
+        "lint.js": digest((WEB / "lint.js").read_bytes()),
+        "lint-index.json": digest(lint_index_str),
     }
     vercel = (WEB / "vercel.json").read_text(encoding="utf-8")
     for name in [*stamps, *OG_IMAGES]:
         if name.replace(".", "\\\\.") not in vercel:
             raise SystemExit(f"web/vercel.json has no cache header rule for {name}")
+    if "/congreso/feed\\\\.xml" not in vercel or "application/rss+xml; charset=utf-8" not in vercel:
+        raise SystemExit("web/vercel.json must serve /congreso/feed.xml as application/rss+xml; charset=utf-8")
     doc = stamp(doc, stamps)
     mapa_doc = stamp(mapa_doc, stamps)
     nf = stamp(NOT_FOUND.read_text(encoding="utf-8"), stamps)
     cg_doc = stamp(cg_doc, stamps)
     cgm_doc = stamp(cgm_doc, stamps)
+    lint_doc = stamp(lint_doc, stamps)
+    for page, html_doc in (("web/lint.html", lint_doc), ("web/congreso/mapa.html", cgm_doc)):
+        loose = re.findall(r'(?:<link[^>]+href|<script[^>]+src|data-src)="(/[\w.-]+\.(?:css|js|json))"', html_doc)
+        if loose:
+            raise SystemExit(f"{page}: assets without a ?v= stamp: {loose}")
     unstamped = re.findall(r'(?:<link[^>]+href|<script[^>]+src|data-src|data-census)="(/[\w.-]+\.(?:css|js|json))"', cgm_doc)
     if unstamped:
         raise SystemExit(f"web/congreso/mapa.html: assets without a ?v= stamp: {unstamped}")
@@ -3314,7 +4025,8 @@ def build() -> tuple[str, str, dict]:
             "bills": len(bills), "bill_alerts": bill_alerts, "not_found": nf, "mapa": mapa_str,
             "mapa_refs": refs_str, "mapa_html": mapa_doc, "sitemap": sitemap_str,
             "llms": llms_str, "llms_full": llms_full_str, "congreso_html": cg_doc, "congreso_json": cg_str,
-            "findings_cg": len(CG["views"]), "congreso_mapa_html": cgm_doc, "census": census_str, "census_stats": CS}
+            "findings_cg": len(CG["views"]), "congreso_mapa_html": cgm_doc, "census": census_str, "census_stats": CS,
+            "lint_html": lint_doc, "lint_index": lint_index_str, "lint_info": lint_info, "feed": feed_str}
     return data_str, doc, info
 
 
@@ -3340,17 +4052,25 @@ def main() -> int:
         (SITEMAP_OUT, info["sitemap"]),
         (LLMS_OUT, info["llms"]),
         (LLMS_FULL_OUT, info["llms_full"]),
+        (LINT_HTML, info["lint_html"]),
+        (LINT_INDEX_OUT, info["lint_index"]),
+        (FEED_OUT, info["feed"]),
     )
     for path, want in ((OUT, data_str), (INDEX, doc), (NOT_FOUND, info["not_found"])) + extra:
         if "\u2013" in want or "\u2014" in want:
             raise SystemExit(f"{path.relative_to(ROOT)}: generated output contains an en or em dash")
-    for name in ("congreso-mapa.css", "congreso-mapa.js"):
+    for name in ("congreso-mapa.css", "congreso-mapa.js", "lint.css", "lint.js"):
         src = (WEB / name).read_text(encoding="utf-8")
         if "\u2013" in src or "\u2014" in src:
             raise SystemExit(f"web/{name} contains an en or em dash")
-    if re.search(r"<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)[^>]*>|\son[a-z]+=|\sstyle=",
-                 info["congreso_mapa_html"]):
-        raise SystemExit("web/congreso/mapa.html: inline scripts, inline handlers or style attributes break the CSP")
+    for path, page in ((CONGRESO_MAPA_HTML, info["congreso_mapa_html"]), (LINT_HTML, info["lint_html"]),
+                       (INDEX, doc), (MAPA_HTML, info["mapa_html"]), (CONGRESO_HTML, info["congreso_html"]),
+                       (NOT_FOUND, info["not_found"])):
+        if re.search(r"<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)[^>]*>|\son[a-z]+=|\sstyle=", page):
+            raise SystemExit(f"{path.relative_to(ROOT)}: inline scripts, inline handlers or style attributes break the CSP")
+        for src in ("/_vercel/insights/script.js", "/_vercel/speed-insights/script.js"):
+            if f'<script defer src="{src}"></script>' not in page:
+                raise SystemExit(f"{path.relative_to(ROOT)}: missing Vercel {src}")
     if args.check:
         drift = []
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != data_str:
@@ -3386,6 +4106,10 @@ def main() -> int:
     print(f"web/congreso/mapa.html + congreso-census.json: {cs['total']} bills, {cs['scanned']} scanned, "
           f"{cs['published']} published ({len(info['census'].encode('utf-8')) / 1000:.1f} KB)")
     print(f"web/sitemap.xml + llms.txt ({len(info['llms'])} B) + llms-full.txt ({len(info['llms_full'])} B)")
+    li = info["lint_info"]
+    print(f"web/lint.html + lint-index.json: {li['laws']} laws, {li['articles']} articles, {li['presets']} presets"
+          f" ({len(info['lint_index'].encode('utf-8')) / 1000:.1f} KB)")
+    print(f"web/congreso/feed.xml: {info['feed'].count('<item>')} items ({len(info['feed'].encode('utf-8')) / 1000:.1f} KB)")
     return 0
 
 

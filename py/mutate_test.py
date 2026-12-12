@@ -65,12 +65,16 @@ theorem m5_duplicate_art :
 theorem m6_skipped_art :
     (Evidence.skippedArt cleanLaw 2 3 "3" "5" "4").check = true := by decide +kernel
 
--- M7: unbalanced parenthesis detected while legal item markers `a)` pass
+-- M7: unbalanced parenthesis detected, also next to list markers (`I)`, `d )`) that are ignored
 theorem m7_unbalanced_paren :
-    (Evidence.unbalancedDelims "Artículo 1.- (sin cierre de paréntesis").check = true := by decide +kernel
+    (Evidence.unbalancedDelims "Artículo 1.- (sin cierre de paréntesis").check = true ∧
+    (Evidence.unbalancedDelims "I) Diligencias (sin cierre de paréntesis").check = true ∧
+    (Evidence.unbalancedDelims "d ) Plazo de diez días hábiles) vencido").check = true ∧
+    (Evidence.unbalancedDelims "a) Remite a la SUNAT) y al MEF").check = true := by decide +kernel
 
+-- M7b: Peruvian statutory list markers `a)`, `b.1)`, `I)`, `C)`, `l)`, `ii)`, `IV)`, `1)`, `d )` are not delimiters
 theorem m7b_valid_enum_markers :
-    delimsUnbalanced "Artículo 1.- Requisitos:\na) Primero (claro).\nb.1) Segundo." = false := by decide +kernel
+    delimsUnbalanced "Artículo 1.- Requisitos:\na) Primero (claro).\nb.1) Segundo.\nI) Tercero; C) Cuarto.\nl) Quinto; ii) Sexto; IV) Séptimo; 1) Octavo.\nd ) Noveno." = false := by decide +kernel
 
 -- M8: stale Peruvian agency
 theorem m8_stale_agency :
@@ -108,7 +112,7 @@ theorem bad : (Evidence.missingArt l "99" "" "artículo 99" "" "texto real sin c
         "neg_balanced_parens_claimed_unbalanced",
         '''import PeLaw.Kernel
 open PeLaw
-theorem bad : (Evidence.unbalancedDelims "Artículo 1.- a) Válido (ok).").check = true := by decide +kernel
+theorem bad : (Evidence.unbalancedDelims "Artículo 1.- a) Válido (ok). I) Otro; d ) Más.").check = true := by decide +kernel
 ''',
     ),
 ]

@@ -10,9 +10,19 @@ Key SPIJ HTML conventions handled explicitly:
    carry a short promulgatory wrapper (`Artículo 1.- Objeto`, `Publicación`, `Refrendo`)
    before the main body (`TÍTULO PRELIMINAR`, `CÓDIGO CIVIL`, `TEXTO ÚNICO ORDENADO`,
    `REGLAMENTO`). We separate the wrapper from the main body articles.
+   The main body is confirmed by its first heading restarting at `TP-I` / `1`, however long the
+   Título Preliminar is; `(NUEVO) TEXTO ÚNICO ORDENADO DEL CÓDIGO ...` headers and `NORMA I:` headings
+   (TUO del Código Tributario) are recognized, so decree articles never collide with TUO articles.
 4. `DISPOSICIONES COMPLEMENTARIAS` (Finales, Transitorias, Modificatorias, Derogatorias)
    often quote articles of *other* laws inside Modificatorias; we parse them into a
    dedicated section so external quoted articles never pollute the law's article tree.
+5. Heading quirks: drop-cap split `A rtículo`, short dash designators only (`108-B`, never
+   `115- PROCESO`), Roman Título Preliminar articles up to `XX`, and `CONCORDANCIAS:` entries whose
+   parenthesis SPIJ never closed (they must not swallow the next article heading).
+6. Italic-only articles (no roman-type version follows) stay omitted, except when the italic text is
+   the replacement printed right after `cuyo texto es el siguiente` with no later superseding note,
+   or the note suspends the article; article-level notes such as `(*) Derogado por ...` or
+   `(1) Este artículo será derogado ...` right after it record it as repealed.
 """
 
 from __future__ import annotations
@@ -29,7 +39,7 @@ RAW_DIR = ROOT / "data" / "raw"
 PARSED_DIR = ROOT / "data" / "parsed"
 
 EDITORIAL_RE = re.compile(
-    r"^(?:\(\*+\)|\(\d+\)\s*(?:De\s+conformidad\s+con|Art[ií]culo\s+(?:modificad|sustituid|derogad|incorporad)|Inciso\s+(?:modificad|sustituid|derogad|incorporad)|Numeral\s+(?:modificad|sustituid|derogad|incorporad)|P[aá]rrafo\s+(?:modificad|sustituid|derogad|incorporad)|T[ií]tulo\s+(?:modificad|sustituid)|Texto\s+seg[úu]n|Ver\s+)|CONCORDANCIAS?\s*(?::|NORMATIVA|AL\s+)?|Enlace\s+Web\s*:|JURISPRUDENCIA(?:\s+DE\s+LA\s+CORTE.*|\s+VINCULANTE.*)?$|SENTENCIAS\s+EN\s+CASACI[ÓO]N|PROCESOS\s+CONSTITUCIONALES$|NOTA\s+SPIJ|SEPARATA\s+ESPECIAL|\(SEPARATA\s+ESPECIAL\)|CAS\.\s+\d+)",
+    r"^(?:\(\*+\)|\(\d+\)\s*(?:De\s+conformidad\s+con|Art[ií]culo\s+(?:modificad|sustituid|derogad|incorporad|adicionad)|(?:Este|El\s+presente)\s+art[ií]culo\s+(?:ser[áa]|fue|ha\s+sido|queda|qued[óo])\s+derogad|Derogad[oa]\s+por|Inciso\s+(?:modificad|sustituid|derogad|incorporad)|Numeral\s+(?:modificad|sustituid|derogad|incorporad)|P[aá]rrafo\s+(?:modificad|sustituid|derogad|incorporad)|T[ií]tulo\s+(?:modificad|sustituid)|Texto\s+seg[úu]n|Ver\s+)|CONCORDANCIAS?\s*(?::|NORMATIVA|AL\s+)?|Enlace\s+Web\s*:|JURISPRUDENCIA(?:\s+DE\s+LA\s+CORTE.*|\s+VINCULANTE.*)?$|SENTENCIAS\s+EN\s+CASACI[ÓO]N|PROCESOS\s+CONSTITUCIONALES$|NOTA\s+SPIJ|SEPARATA\s+ESPECIAL|\(SEPARATA\s+ESPECIAL\)|CAS\.\s+\d+)",
     re.I,
 )
 
@@ -58,26 +68,59 @@ ORDINALS_MAP: dict[str, str] = {
 
 ORDINAL_ALT = "|".join(re.escape(k) for k in sorted(ORDINALS_MAP.keys(), key=len, reverse=True))
 
+# `Artículo`, also when SPIJ splits the drop-cap letter into its own tag (`A rtículo`).
+ART_WORD = r"A\s?rt[ií]culo"
+
 # Match Peruvian article headings (optional TUO footnote `(10)` and optional opening quote for SPIJ modified blocks).
+# A dash suffix is a short designator (`108-B`, `4-AB`, `16-1`), never the first word of the epigraph (`115- PROCESO`).
 ART_HDR_RE = re.compile(
-    r'^(?:\(\d+\)\s*)?[“"«]?\s*(?:Art[ií]culo|ART[IÍ]CULO)\s+'
+    r'^(?:\(\d+\)\s*)?[“"«]?\s*' + ART_WORD + r'\s+'
     r'(?:(?P<ordinal>' + ORDINAL_ALT + r')\b|'
     r'(?P<roman>[IVXLCDM]+)|'
-    r'(?P<num>\d+(?:\s*-\s*[A-Z0-9]+|\s*(?:°|º)?\s*(?:bis|ter|qu[aá]ter))?)|'
+    r'(?P<num>\d+(?:\s*-\s*(?:[A-Z]{1,2}|\d{1,3})(?![A-Za-zÁÉÍÓÚÑáéíóúñ0-9])|\s*(?:°|º)?\s*(?:bis|ter|qu[aá]ter))?)|'
     r'(?P<unico>[ÚU]nico))\s*'
     r'(?:[°ºo])?\s*(?:\.-|-|\.|(?:\s*:\s*)|(?=\s+[A-ZÁÉÍÓÚÑ])|$)',
     re.I,
 )
 
-NON_ART_START_RE = re.compile(
-    r'^(?:\(\d+\)\s*)?[“"«]?\s*(?:Art[ií]culo|ART[IÍ]CULO)\s+(?:derogado|modificado|incorporado|sustituido|vigente|adicionado|suprimido|del|de|anterior|siguiente|precedente|citado|referido)\b',
+# Título Preliminar headings written as `NORMA I: CONTENIDO` (TUO del Código Tributario).
+NORMA_HDR_RE = re.compile(r'^(?:\(\d+\)\s*)?[“"«]?\s*(?:NORMA|Norma)\s+(?P<roman>[IVXL]+)\s*(?::|\.-|\.|-)')
+
+STRUCT_HDR_RE = re.compile(
+    r'^[“"«]?\s*(?:LIBRO|SECCI[ÓO]N|T[ÍI]TULO|CAP[ÍI]TULO|SUBCAP[ÍI]TULO)\s+(?:[IVXLCDM]+|\d+|[ÚU]NIC[OA]|PRELIMINAR)\b',
     re.I,
+)
+
+NON_ART_START_RE = re.compile(
+    r'^(?:\(\d+\)\s*)?[“"«]?\s*' + ART_WORD + r'\s+(?:derogado|modificado|incorporado|sustituido|vigente|adicionado|suprimido|del|de|anterior|siguiente|precedente|citado|referido)\b',
+    re.I,
+)
+
+ART_OF_OTHER_LAW_RE = re.compile(
+    r'^[“"«]?\s*' + ART_WORD + r'\s+[\w\-]+\s+de\s+la\s+(?:Ley|Constituci[óo]n|presente)', re.I
 )
 
 DEROG_ART_NOTE_RE = re.compile(
     r"^(?:\(\*+\)|\(\d+\))\s*Art[ií]culo\s+derogad[oa]\b|^\(\s*Art[ií]culo\s+derogad[oa]\b",
     re.I,
 )
+
+# Derogation notes without the explicit `Artículo derogado` subject (`(*) Derogado por ...`,
+# `(1) Este artículo será derogado ...`). Only trusted right after an italic (non-current) article.
+DEROG_ITALIC_NOTE_RE = re.compile(
+    r"^(?:\(\*+\)|\(\d+\))\s*(?:(?:Este|El\s+presente)\s+art[ií]culo\s+(?:ser[áa]|fue|ha\s+sido|queda|qued[óo])\s+)?derogad[oa]\b",
+    re.I,
+)
+
+# Any note that leaves an italic rendition without current force (modified, moved, struck down, or
+# repealed together with its chapter/title).
+SUPERSEDE_NOTE_RE = re.compile(
+    r"modificad|sustituid|incorporad|reubicad|renumerad|trasladad|derogad|sin\s+efecto|inconstitucional|suprimid|reemplazad",
+    re.I,
+)
+
+# Article-level suspension (`déjese en suspenso el presente artículo`): the article still exists.
+SUSPEND_NOTE_RE = re.compile(r"(?:en\s+suspenso|suspend[eéií]\w*)[^.]*?\b(?:presente|este)\s+art[ií]culo", re.I)
 
 MOD_FOLLOWS_RE = re.compile(
     r"^(?:\(\*+\)|\(\d+\)).*?(?:modificad|sustituid|incorporad|adicionad).*?(?:texto\s+es\s+el\s+siguiente|siguiente\s+texto|quedando\s+redactad|texto\s+vigente)",
@@ -95,14 +138,14 @@ SPIJ_APPENDIX_RE = re.compile(
 )
 
 MAIN_BODY_START_RE = re.compile(
-    r"^(?:TEXTO\s+[ÚU]NICO\s+ORDENADO\s+DE\s+LA\s+LEY|REGLAMENTO\s+DE\s+LA\s+LEY|C[ÓO]DIGO\s+CIVIL|T[ÍI]TULO\s+PRELIMINAR)\b",
+    r"^(?:(?:NUEVO\s+)?TEXTO\s+[ÚU]NICO\s+ORDENADO\s+(?:DE\s+LA\s+LEY|DEL\s+C[ÓO]DIGO)|REGLAMENTO\s+DE\s+LA\s+LEY|C[ÓO]DIGO\s+CIVIL|T[ÍI]TULO\s+PRELIMINAR)\b",
     re.I,
 )
 
 SUB_NUM_RE = re.compile(r"^(\d+(?:\.\d+)?)\s*[\.\)-]\s+")
 SUB_LIT_RE = re.compile(r"^([a-zñ])\s*[\)\.]\s+")
 
-ROMAN_VALID_RE = re.compile(r"^(?:X|IX|IV|V?I{0,3}|XI{1,3}|XIV|XV)$")
+ROMAN_VALID_RE = re.compile(r"^(?:X?(?:IX|IV|V?I{0,3})|XX)$")
 
 
 class SpijBlockExtractor(HTMLParser):
@@ -206,6 +249,28 @@ def normalize_art_num(m: re.Match) -> str | None:
     return norm
 
 
+def heading_num(t: str) -> str | None:
+    """Normalized article designation if `t` opens an article (or a `NORMA` of a Título Preliminar)."""
+    m = ART_HDR_RE.match(t)
+    if m and not NON_ART_START_RE.match(t) and not ART_OF_OTHER_LAW_RE.match(t):
+        return normalize_art_num(m)
+    m_norma = NORMA_HDR_RE.match(t)
+    if m_norma and ROMAN_VALID_RE.match(m_norma.group("roman")):
+        return f"TP-{m_norma.group('roman')}"
+    return None
+
+
+def is_strong_heading(t: str) -> bool:
+    """Article heading closed by an explicit `.-`, `-`, `.` or `:` (never a bare `Artículo 5 del ...` citation)."""
+    m = ART_HDR_RE.match(t)
+    return bool(m) and heading_num(t) is not None and m.group(0).rstrip()[-1:] in ".-:"
+
+
+def lead_int(num: str) -> int | None:
+    m = re.match(r"\d+", num)
+    return int(m.group(0)) if m else None
+
+
 def clean_heading_quote(text: str) -> str:
     """Strip SPIJ editorial outer quotes wrapping a modified article block."""
     s = text.strip()
@@ -271,16 +336,22 @@ def parse_norm_html(norm_meta: dict, raw_data: dict) -> dict:
                     seen_wrapper_art = True
         else:
             if MAIN_BODY_START_RE.match(t) and "(Art" not in t and "(art" not in t:
-                for j in range(idx + 1, min(len(blocks), idx + 80)):
+                # The main body restarts numbering: its first heading is `TP-I` / `1`, however long the
+                # Título Preliminar is (the TUO del Código Tributario has 16 `NORMA`s before `Artículo 1`).
+                first_heading_seen = False
+                for j in range(idx + 1, len(blocks)):
                     t2 = blocks[j]["text"]
                     if not is_repealed_law and blocks[j]["italic"]:
                         continue
-                    m2 = ART_HDR_RE.match(t2)
-                    if m2 and not NON_ART_START_RE.match(t2):
-                        num2 = normalize_art_num(m2)
-                        if num2 in ("TP-I", "1"):
-                            body_start_idx = idx
-                            break
+                    num2 = heading_num(t2)
+                    if num2 is None:
+                        continue
+                    if num2 in ("TP-I", "1") and (not first_heading_seen or j < idx + 80):
+                        body_start_idx = idx
+                        break
+                    first_heading_seen = True
+                    if j >= idx + 80:
+                        break
                 if body_start_idx > 0:
                     break
 
@@ -297,6 +368,44 @@ def parse_norm_html(norm_meta: dict, raw_data: dict) -> dict:
     conc_paren_balance = 0
     editorial_notes_count = 0
     italic_skipped_count = 0
+    # Latest italic rendition of an article that has no roman-type (current) version yet.
+    italic_art: dict | None = None
+    italic_only_articles: list[str] = []
+    struct_since_italic_art = False
+
+    def flush_italic(next_num: str | None) -> None:
+        """Keep an article that SPIJ renders only in italics when that rendition is current: the replacement
+        text right after `cuyo texto es el siguiente` (italicized by mistake) or an article-level suspension.
+        Its number must fit between its neighbours and no later note may supersede it. Every other italic-only
+        rendition (moved, modified without a current text, repealed with its chapter) stays omitted."""
+        nonlocal italic_art, current_art
+        pending, italic_art = italic_art, None
+        if pending is None or pending["superseded"] or current_art is not None:
+            return
+        if not (pending["after_mod_note"] or pending["note"]):
+            return
+        m_hdr = ART_HDR_RE.match(pending["lines"][0])
+        if m_hdr and re.match(r"^\W*(?:Art[ií]culo\s+)?derogad", pending["lines"][0][m_hdr.end():], re.I):
+            return
+        num = pending["num"]
+        n = lead_int(num)
+        if n is None or any(a["num"] == num for a in articles):
+            return
+        prev_n = lead_int(articles[-1]["num"]) if articles else None
+        next_n = lead_int(next_num) if next_num else None
+        if (prev_n is not None and n < prev_n) or (next_n is not None and n > next_n):
+            return
+        current_art = {
+            "num": num,
+            "header": pending["lines"][0][:160],
+            "status": "inForce",
+            "lines": pending["lines"],
+            "quoted_block": pending["quoted"],
+        }
+        if pending["note"]:
+            current_art["note"] = pending["note"]
+        italic_only_articles.append(num)
+        finalize_current()
 
     def finalize_current() -> None:
         nonlocal current_art
@@ -333,6 +442,7 @@ def parse_norm_html(norm_meta: dict, raw_data: dict) -> dict:
         # Stop cleanly at SPIJ post-statute modification tables (`CUADRO DE MODIFICACIONES`)
         if len(articles) >= 50 and SPIJ_APPENDIX_RE.match(t):
             finalize_current()
+            flush_italic(None)
             break
 
         # Check entry into Disposiciones Complementarias (only after main articles started,
@@ -354,6 +464,7 @@ def parse_norm_html(norm_meta: dict, raw_data: dict) -> dict:
                         break
                 if not next_is_numbered_art:
                     finalize_current()
+                    flush_italic(None)
                     in_comp = True
                     comp_lines.append(t)
                     continue
@@ -372,8 +483,12 @@ def parse_norm_html(norm_meta: dict, raw_data: dict) -> dict:
             else:
                 in_concordancias = False
                 conc_paren_balance = 0
-            if DEROG_ART_NOTE_RE.match(t):
+            if DEROG_ART_NOTE_RE.match(t) or (
+                last_italic_art_num is not None and not struct_since_italic_art and DEROG_ITALIC_NOTE_RE.match(t)
+            ):
                 if last_italic_art_num is not None:
+                    if italic_art is not None and italic_art["num"] == last_italic_art_num:
+                        italic_art = None
                     if not any(a["num"] == last_italic_art_num for a in articles) and (
                         current_art is None or current_art["num"] != last_italic_art_num
                     ):
@@ -395,13 +510,20 @@ def parse_norm_html(norm_meta: dict, raw_data: dict) -> dict:
                 elif current_art is not None:
                     current_art["status"] = "repealed"
                     current_art["note"] = t
-            elif MOD_FOLLOWS_RE.match(t) or re.match(r"^\(\*+\).*?(?:modificad|incorporar|sustituid)", t, re.I):
-                expecting_modified_window = 5
+            else:
+                if MOD_FOLLOWS_RE.match(t) or re.match(r"^\(\*+\).*?(?:modificad|incorporar|sustituid)", t, re.I):
+                    expecting_modified_window = 5
+                if italic_art is not None and t.startswith("("):
+                    if SUPERSEDE_NOTE_RE.search(t):
+                        italic_art["superseded"] = True
+                    elif SUSPEND_NOTE_RE.search(t) and italic_art["note"] is None:
+                        italic_art["note"] = t
             continue
 
-        # Skip continuation lines of CONCORDANCIAS blocks (including wrapped/duplicated parenthetical tails)
+        # Skip continuation lines of CONCORDANCIAS blocks (including wrapped/duplicated parenthetical tails).
+        # A concordance whose parenthesis SPIJ never closed must not swallow the next article heading.
         if in_concordancias:
-            is_conc_tail = (
+            is_conc_tail = not is_strong_heading(t) and (
                 conc_paren_balance > 0
                 or re.match(r"^(?:R\.|D\.S\.|D\.L\.|D\.U\.|Ley\s+N|Resoluci[óo]n|Acuerdo|Directiva|Circular)", t, re.I)
                 or (t and t[0].islower() and t.endswith(")"))
@@ -411,56 +533,70 @@ def parse_norm_html(norm_meta: dict, raw_data: dict) -> dict:
                 editorial_notes_count += 1
                 continue
             in_concordancias = False
+            conc_paren_balance = 0
+
+        if len(t) < 100 and STRUCT_HDR_RE.match(t):
+            struct_since_italic_art = True
 
         # Handle italic blocks in live laws: superseded historical text!
         if not is_repealed_law and is_it:
             italic_skipped_count += 1
-            m_it = ART_HDR_RE.match(t)
-            if m_it and not NON_ART_START_RE.match(t):
-                num_it = normalize_art_num(m_it)
-                if num_it is not None:
-                    last_italic_art_num = num_it
+            num_it = heading_num(t)
+            if num_it is not None:
+                last_italic_art_num = num_it
+                struct_since_italic_art = False
+                italic_art = {
+                    "num": num_it,
+                    "lines": [clean_heading_quote(t)],
+                    "quoted": t[:1] in '“"«',
+                    "after_mod_note": expecting_modified_window > 0,
+                    "superseded": False,
+                    "note": None,
+                }
+            elif italic_art is not None:
+                line = re.sub(r"\s*\(\*+\)\s*$", "", t).strip()
+                if line:
+                    italic_art["lines"].append(line)
             continue
 
         starts_quoted = bool(t) and t[0] in '“"«'
-        m = ART_HDR_RE.match(t)
-        if m and not NON_ART_START_RE.match(t):
-            art_num = normalize_art_num(m)
-            if art_num is not None and not re.match(
-                r'^[“"«]?\s*Art[ií]culo\s+[\w\-]+\s+de\s+la\s+(?:Ley|Constituci[óo]n|presente)', t, re.I
-            ):
-                # Allow quoted headings when:
-                # (a) immediately following `(*) Artículo modificado por ...`, OR
-                # (b) newly incorporated article (`-A`, `-B`, ...) or re-incorporated article replacing a repealed one
-                #     (in SPIJ, `(*) Artículo incorporado por...` appears *after* the quoted block!)
-                replaces_repealed = any(a["num"] == art_num and a["status"] == "repealed" for a in articles)
-                is_incorporated_heading = starts_quoted and (
-                    "-" in art_num or replaces_repealed or not any(a["num"] == art_num for a in articles)
-                )
-                if not starts_quoted or expecting_modified_window > 0 or is_incorporated_heading:
-                    cleaned = clean_heading_quote(t) if starts_quoted else t
-                    if expecting_modified_window > 0 and current_art is not None and current_art["num"] == art_num:
-                        current_art = {
-                            "num": art_num,
-                            "header": cleaned[:160],
-                            "status": "repealed" if is_repealed_law else "inForce",
-                            "lines": [cleaned],
-                            "quoted_block": starts_quoted,
-                        }
-                    else:
-                        finalize_current()
-                        if expecting_modified_window > 0 or replaces_repealed:
-                            articles = [a for a in articles if a["num"] != art_num]
-                        current_art = {
-                            "num": art_num,
-                            "header": cleaned[:160],
-                            "status": "repealed" if is_repealed_law else "inForce",
-                            "lines": [cleaned],
-                            "quoted_block": starts_quoted,
-                        }
-                    last_italic_art_num = None
-                    expecting_modified_window = 0
-                    continue
+        art_num = heading_num(t)
+        if art_num is not None:
+            # Allow quoted headings when:
+            # (a) immediately following `(*) Artículo modificado por ...`, OR
+            # (b) newly incorporated article (`-A`, `-B`, ...) or re-incorporated article replacing a repealed one
+            #     (in SPIJ, `(*) Artículo incorporado por...` appears *after* the quoted block!)
+            replaces_repealed = any(a["num"] == art_num and a["status"] == "repealed" for a in articles)
+            is_incorporated_heading = starts_quoted and (
+                "-" in art_num or replaces_repealed or not any(a["num"] == art_num for a in articles)
+            )
+            if not starts_quoted or expecting_modified_window > 0 or is_incorporated_heading:
+                cleaned = clean_heading_quote(t) if starts_quoted else t
+                if italic_art is not None and italic_art["num"] == art_num:
+                    italic_art = None
+                if expecting_modified_window > 0 and current_art is not None and current_art["num"] == art_num:
+                    current_art = {
+                        "num": art_num,
+                        "header": cleaned[:160],
+                        "status": "repealed" if is_repealed_law else "inForce",
+                        "lines": [cleaned],
+                        "quoted_block": starts_quoted,
+                    }
+                else:
+                    finalize_current()
+                    flush_italic(art_num)
+                    if expecting_modified_window > 0 or replaces_repealed:
+                        articles = [a for a in articles if a["num"] != art_num]
+                    current_art = {
+                        "num": art_num,
+                        "header": cleaned[:160],
+                        "status": "repealed" if is_repealed_law else "inForce",
+                        "lines": [cleaned],
+                        "quoted_block": starts_quoted,
+                    }
+                last_italic_art_num = None
+                expecting_modified_window = 0
+                continue
 
         if DEROG_ART_NOTE_RE.match(t) and current_art is not None:
             current_art["status"] = "repealed"
@@ -485,6 +621,7 @@ def parse_norm_html(norm_meta: dict, raw_data: dict) -> dict:
             preamble_lines.append(t)
 
     finalize_current()
+    flush_italic(None)
 
     if is_regional and preamble_lines:
         articles.insert(
@@ -521,6 +658,7 @@ def parse_norm_html(norm_meta: dict, raw_data: dict) -> dict:
             "body_start_block": body_start_idx,
             "editorial_notes_stripped": editorial_notes_count,
             "superseded_italic_blocks_stripped": italic_skipped_count,
+            "italic_only_articles_kept": italic_only_articles,
             "articles_total": len(articles),
             "articles_in_force": in_force_count,
             "articles_repealed": repealed_count,

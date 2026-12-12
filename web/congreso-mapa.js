@@ -2029,6 +2029,14 @@
       `<h3 class="cg-title" id="cgx-f-${fid}-t">${nb(f.title)}</h3>` +
       `<div class="cg-proof${cross ? " cg-proof--3" : ""}">${sides.map(sideBill).join("")}${sideLaw}</div>` +
       `<div class="cg-body"><p><span class="lead-in">Análisis jurídico.</span> ${esc(f.explanation)}</p><p><span class="lead-in">Consecuencia práctica.</span> ${esc(f.impact)}</p></div>` +
+      (f.theorems?.length
+        ? `<div class="cg-lean"><p class="cg-lean-k">Prueba formal en Lean 4</p><ul class="cg-lean-list">${f.theorems
+            .map(
+              (t) =>
+                `<li><code class="lean-name">${esc(t.name)}</code> <a class="lean-link" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.name)}" aria-label="Teorema ${esc(t.name)} en GitHub, línea ${t.line}">Lean 4 #L${t.line} <span aria-hidden="true">↗</span></a></li>`,
+            )
+            .join("")}</ul></div>`
+        : "") +
       `<details class="proof cg-check"><summary>Contraprueba de la revisión</summary><p>${esc(f.check)}</p></details>` +
       `<footer class="cg-foot"><p class="cg-meta">Revisión: ${esc(f.models.join(" + "))} · Citas cotejadas con SPLey y SPIJ</p>` +
       `<div class="cg-actions"><button type="button" class="btn-cite cgx-copy" data-f="${fid}">Copiar ficha</button>` +

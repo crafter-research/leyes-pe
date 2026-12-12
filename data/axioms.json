@@ -1,6 +1,22 @@
 {
-  "theorems_audited": 453,
-  "theorems_verified": 453,
+  "theorems_audited": 371,
+  "theorems_verified": 371,
+  "theorems_by_module": {
+    "PeLaw.Faults": 244,
+    "PeLaw.Kernel": 5,
+    "PeLaw.Logic": 8,
+    "PeLaw.Refs": 114
+  },
+  "logic_theorems": [
+    "PeLaw.Logic.ley32069_art89_2_unsat_range",
+    "PeLaw.Logic.ley32069_art89_2_unsat_9uit",
+    "PeLaw.Logic.ley32069_art89_3_mype_unsat_range",
+    "PeLaw.Logic.ley32069_art89_3_mype_unsat_10uit",
+    "PeLaw.Logic.ds016_art130_exceeds_ley29733_art40",
+    "PeLaw.Logic.pl00721_tima_overlap_40k",
+    "PeLaw.Logic.pl00721_tima_overlap_100k",
+    "PeLaw.Logic.pl00721_tima_gap_above_1m"
+  ],
   "missing_from_output": [],
   "forbidden_axioms_count": 0,
   "forbidden_hits": [],

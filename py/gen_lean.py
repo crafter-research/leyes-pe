@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Generate sharded parallel Lean 4.36.0 modules (`PeLaw.Data.*`, `PeLaw.Refs.*`, `PeLaw.Faults.*`)
-verified strictly with `decide +kernel` (zero `native_decide`)."""
+verified strictly with `decide +kernel` (zero `native_decide`).
+
+Also writes `data/theorem_locs.json`: the exact 1-based `file:line` of every theorem in the Lean
+package (hand-written `PeLaw/Kernel.lean` and `PeLaw/Logic.lean` plus the generated shards), read back
+from the files on disk, for GitHub deep links such as `lean/PeLaw/Faults/F00.lean#L42`."""
 
 from __future__ import annotations
 
@@ -15,6 +19,8 @@ REFS_PATH = ROOT / "data" / "refs.json"
 FINDINGS_PATH = ROOT / "data" / "findings.json"
 LEAN_DIR = ROOT / "lean"
 PELAW_DIR = LEAN_DIR / "PeLaw"
+THEOREM_LOCS_PATH = ROOT / "data" / "theorem_locs.json"
+HAND_WRITTEN_MODULES = ("Kernel.lean", "Logic.lean")
 
 DATA_SHARDS = 8
 REFS_SHARDS = 8
@@ -271,6 +277,110 @@ def generate_faults(findings: list[dict], law_vars: dict[str, tuple[str, str]]) 
     return theorem_names
 
 
+THEOREM_DECL_RE = re.compile(
+    r"^\s*(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable)\s+)*theorem\s+([^\s:({\[]+)"
+)
+NAMESPACE_RE = re.compile(r"^\s*namespace\s+([^\s]+)\s*$")
+SECTION_RE = re.compile(r"^\s*section(?:\s+([^\s]+))?\s*$")
+END_RE = re.compile(r"^\s*end(?:\s+([^\s]+))?\s*$")
+
+
+def code_lines(src: str) -> list[str]:
+    """Each source line with comments and string literals blanked, so only real declarations match."""
+    out: list[str] = []
+    depth = 0
+    in_str = False
+    for line in src.split("\n"):
+        buf: list[str] = []
+        i = 0
+        while i < len(line):
+            ch, nxt = line[i], line[i + 1 : i + 2]
+            if depth > 0:
+                if ch == "/" and nxt == "-":
+                    depth += 1
+                    i += 2
+                    continue
+                if ch == "-" and nxt == "/":
+                    depth -= 1
+                    i += 2
+                    continue
+                buf.append(" ")
+            elif in_str:
+                if ch == "\\":
+                    buf.append("  ")
+                    i += 2
+                    continue
+                if ch == '"':
+                    in_str = False
+                buf.append(" ")
+            elif ch == "/" and nxt == "-":
+                depth += 1
+                i += 2
+                buf.append("  ")
+                continue
+            elif ch == "-" and nxt == "-":
+                break
+            elif ch == "'" and not (buf and (buf[-1].isalnum() or buf[-1] in "_'!?.")):
+                # Char literal (`'"'`, `'\n'`, `'“'`), never the prime of an identifier such as `d'`.
+                end = line.find("'", i + 3) if nxt == "\\" else (i + 2 if line[i + 2 : i + 3] == "'" else -1)
+                if end == -1:
+                    buf.append(ch)
+                    i += 1
+                    continue
+                buf.append(" " * (end + 1 - i))
+                i = end + 1
+                continue
+            elif ch == '"':
+                in_str = True
+                buf.append(" ")
+            else:
+                buf.append(ch)
+            i += 1
+        out.append("".join(buf))
+    return out
+
+
+def scan_theorems(path: Path) -> list[tuple[str, int]]:
+    """Fully qualified name and 1-based line of every `theorem` declared in a Lean file."""
+    scopes: list[tuple[str, str]] = []
+    found: list[tuple[str, int]] = []
+    for lineno, line in enumerate(code_lines(path.read_text(encoding="utf-8")), start=1):
+        if m := NAMESPACE_RE.match(line):
+            scopes.append(("namespace", m.group(1)))
+        elif m := SECTION_RE.match(line):
+            scopes.append(("section", m.group(1) or ""))
+        elif m := END_RE.match(line):
+            if scopes:
+                scopes.pop()
+        elif m := THEOREM_DECL_RE.match(line):
+            ns = ".".join(name for kind, name in scopes if kind == "namespace")
+            found.append((f"{ns}.{m.group(1)}" if ns else m.group(1), lineno))
+    return found
+
+
+def write_theorem_locs(expected: list[str]) -> dict[str, dict]:
+    """Locate every theorem on disk, verify each line by reading it back, and write data/theorem_locs.json."""
+    files = [PELAW_DIR / name for name in HAND_WRITTEN_MODULES]
+    files += sorted((PELAW_DIR / "Refs").glob("*.lean")) + sorted((PELAW_DIR / "Faults").glob("*.lean"))
+    locs: dict[str, dict] = {}
+    for path in files:
+        rel = path.relative_to(ROOT).as_posix()
+        file_lines = path.read_text(encoding="utf-8").split("\n")
+        for full, lineno in scan_theorems(path):
+            short = full.rsplit(".", 1)[-1] if "." in full else full
+            decl = file_lines[lineno - 1]
+            if not re.match(rf"^\s*(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable)\s+)*theorem\s+(?:\S+\.)?{re.escape(short)}(?=[\s:({{\[]|$)", decl):
+                raise SystemExit(f"{rel}:{lineno} does not declare theorem {full}: {decl!r}")
+            if full in locs:
+                raise SystemExit(f"theorem {full} declared twice ({locs[full]['file']}:{locs[full]['line']} and {rel}:{lineno})")
+            locs[full] = {"file": rel, "line": lineno}
+    missing = [t for t in expected if t not in locs]
+    if missing:
+        raise SystemExit(f"generated theorems not found on disk: {missing[:5]}")
+    THEOREM_LOCS_PATH.write_text(json.dumps(locs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return locs
+
+
 def main() -> int:
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     refs_data = json.loads(REFS_PATH.read_text(encoding="utf-8"))
@@ -281,19 +391,27 @@ def main() -> int:
     fault_thms = generate_faults(findings, law_vars)
 
     (LEAN_DIR / "PeLaw.lean").write_text(
-        "import PeLaw.Kernel\nimport PeLaw.Data\nimport PeLaw.Refs\nimport PeLaw.Faults\n",
+        "import PeLaw.Kernel\nimport PeLaw.Data\nimport PeLaw.Refs\nimport PeLaw.Faults\nimport PeLaw.Logic\n",
         encoding="utf-8",
     )
+
+    locs = write_theorem_locs(ref_thms + fault_thms)
+    kernel_thms = [t for t, loc in locs.items() if loc["file"] == "lean/PeLaw/Kernel.lean"]
+    logic_thms = [t for t, loc in locs.items() if loc["file"] == "lean/PeLaw/Logic.lean"]
 
     index = {
         "ref_theorems": ref_thms,
         "fault_theorems": fault_thms,
         "total_theorems": len(ref_thms) + len(fault_thms),
+        "kernel_theorems": kernel_thms,
+        "logic_theorems": logic_thms,
+        "all_theorems_total": len(locs),
     }
     (ROOT / "data" / "lean_index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
     print(
         f"Generated sharded Lean modules: {len(law_vars)} laws, "
-        f"{len(ref_thms)} ref theorems, {len(fault_thms)} fault theorems"
+        f"{len(ref_thms)} ref theorems, {len(fault_thms)} fault theorems; "
+        f"data/theorem_locs.json: {len(locs)} theorems ({len(kernel_thms)} kernel, {len(logic_thms)} logic)"
     )
     return 0
 

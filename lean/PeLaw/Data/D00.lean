@@ -1043,9 +1043,6 @@ def law_DS_179_2004_EF : Law := {
     ⟨"1", Status.inForce, []⟩,
     ⟨"2", Status.inForce, []⟩,
     ⟨"3", Status.inForce, []⟩,
-    ⟨"1", Status.inForce, []⟩,
-    ⟨"2", Status.inForce, []⟩,
-    ⟨"3", Status.inForce, []⟩,
     ⟨"4", Status.inForce, []⟩,
     ⟨"5", Status.inForce, []⟩,
     ⟨"5-A", Status.inForce, []⟩,
@@ -1100,6 +1097,7 @@ def law_DS_179_2004_EF : Law := {
     ⟨"47", Status.inForce, []⟩,
     ⟨"48", Status.inForce, []⟩,
     ⟨"48-A", Status.inForce, []⟩,
+    ⟨"49", Status.inForce, []⟩,
     ⟨"50", Status.inForce, []⟩,
     ⟨"51", Status.inForce, []⟩,
     ⟨"51-A", Status.inForce, []⟩,
@@ -1134,6 +1132,7 @@ def law_DS_179_2004_EF : Law := {
     ⟨"75", Status.inForce, []⟩,
     ⟨"76", Status.inForce, []⟩,
     ⟨"76-A", Status.inForce, []⟩,
+    ⟨"77", Status.inForce, []⟩,
     ⟨"77-A", Status.inForce, []⟩,
     ⟨"78", Status.inForce, []⟩,
     ⟨"78-A", Status.inForce, []⟩,
@@ -1214,6 +1213,7 @@ def law_LEY_27815 : Law := {
     ⟨"10", Status.inForce, []⟩,
     ⟨"11", Status.inForce, []⟩,
     ⟨"12", Status.inForce, []⟩,
+    ⟨"13", Status.repealed, []⟩,
   ]
 }
 

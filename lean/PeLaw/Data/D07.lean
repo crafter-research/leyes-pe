@@ -172,6 +172,8 @@ def law_LEY_29571 : Law := {
     ⟨"150", Status.inForce, []⟩,
     ⟨"151", Status.inForce, []⟩,
     ⟨"152", Status.inForce, []⟩,
+    ⟨"153", Status.inForce, []⟩,
+    ⟨"154", Status.inForce, []⟩,
     ⟨"155", Status.inForce, []⟩,
     ⟨"156", Status.inForce, []⟩,
     ⟨"157", Status.inForce, []⟩,

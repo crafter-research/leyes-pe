@@ -1,5 +1,6 @@
 import PeLaw.Kernel
 import PeLaw.Data.D00
+import PeLaw.Data.D01
 import PeLaw.Data.D02
 import PeLaw.Data.D03
 import PeLaw.Data.D04
@@ -10,6 +11,7 @@ import PeLaw.Data.D07
 namespace PeLaw.Faults.F01
 open PeLaw
 open PeLaw.Data.D00
+open PeLaw.Data.D01
 open PeLaw.Data.D02
 open PeLaw.Data.D03
 open PeLaw.Data.D04
@@ -22,45 +24,30 @@ def ev_F_34f502fbd1 : Evidence := Evidence.duplicateArt law_DL_635 "1"
 theorem fault_F_34f502fbd1_ok : ev_F_34f502fbd1.check = true := by decide +kernel
 theorem fault_F_34f502fbd1_holds : ev_F_34f502fbd1.Holds := Evidence.check_sound fault_F_34f502fbd1_ok
 
-/-- duplicateArt in DL-635 Art. 2: Duplicate article designation '2' (3 occurrences) in DL-635 -/
-def ev_F_2746fc0c64 : Evidence := Evidence.duplicateArt law_DL_635 "2"
-theorem fault_F_2746fc0c64_ok : ev_F_2746fc0c64.check = true := by decide +kernel
-theorem fault_F_2746fc0c64_holds : ev_F_2746fc0c64.Holds := Evidence.check_sound fault_F_2746fc0c64_ok
+/-- duplicateArt in DL-635 Art. 203: Duplicate article designation '203' (2 occurrences) in DL-635 -/
+def ev_F_65e1bca3ff : Evidence := Evidence.duplicateArt law_DL_635 "203"
+theorem fault_F_65e1bca3ff_ok : ev_F_65e1bca3ff.check = true := by decide +kernel
+theorem fault_F_65e1bca3ff_holds : ev_F_65e1bca3ff.Holds := Evidence.check_sound fault_F_65e1bca3ff_ok
 
-/-- duplicateArt in DL-635 Art. 224: Duplicate article designation '224' (2 occurrences) in DL-635 -/
-def ev_F_1f9ee7bdb4 : Evidence := Evidence.duplicateArt law_DL_635 "224"
-theorem fault_F_1f9ee7bdb4_ok : ev_F_1f9ee7bdb4.check = true := by decide +kernel
-theorem fault_F_1f9ee7bdb4_holds : ev_F_1f9ee7bdb4.Holds := Evidence.check_sound fault_F_1f9ee7bdb4_ok
+/-- duplicateArt in DL-635 Art. 233: Duplicate article designation '233' (18 occurrences) in DL-635 -/
+def ev_F_d1d0a34615 : Evidence := Evidence.duplicateArt law_DL_635 "233"
+theorem fault_F_d1d0a34615_ok : ev_F_d1d0a34615.check = true := by decide +kernel
+theorem fault_F_d1d0a34615_holds : ev_F_d1d0a34615.Holds := Evidence.check_sound fault_F_d1d0a34615_ok
 
-/-- duplicateArt in DL-635 Art. 296-B: Duplicate article designation '296-B' (2 occurrences) in DL-635 -/
-def ev_F_05c1ea3d75 : Evidence := Evidence.duplicateArt law_DL_635 "296-B"
-theorem fault_F_05c1ea3d75_ok : ev_F_05c1ea3d75.check = true := by decide +kernel
-theorem fault_F_05c1ea3d75_holds : ev_F_05c1ea3d75.Holds := Evidence.check_sound fault_F_05c1ea3d75_ok
+/-- duplicateArt in DL-635 Art. 305: Duplicate article designation '305' (3 occurrences) in DL-635 -/
+def ev_F_7709412c2d : Evidence := Evidence.duplicateArt law_DL_635 "305"
+theorem fault_F_7709412c2d_ok : ev_F_7709412c2d.check = true := by decide +kernel
+theorem fault_F_7709412c2d_holds : ev_F_7709412c2d.Holds := Evidence.check_sound fault_F_7709412c2d_ok
 
-/-- duplicateArt in DL-635 Art. 323: Duplicate article designation '323' (3 occurrences) in DL-635 -/
-def ev_F_2413eb977e : Evidence := Evidence.duplicateArt law_DL_635 "323"
-theorem fault_F_2413eb977e_ok : ev_F_2413eb977e.check = true := by decide +kernel
-theorem fault_F_2413eb977e_holds : ev_F_2413eb977e.Holds := Evidence.check_sound fault_F_2413eb977e_ok
+/-- duplicateArt in DL-635 Art. 50-A: Duplicate article designation '50-A' (3 occurrences) in DL-635 -/
+def ev_F_1cb9417d12 : Evidence := Evidence.duplicateArt law_DL_635 "50-A"
+theorem fault_F_1cb9417d12_ok : ev_F_1cb9417d12.check = true := by decide +kernel
+theorem fault_F_1cb9417d12_holds : ev_F_1cb9417d12.Holds := Evidence.check_sound fault_F_1cb9417d12_ok
 
-/-- duplicateArt in DS-133-2013-EF Art. 2: Duplicate article designation '2' (2 occurrences) in DS-133-2013-EF -/
-def ev_F_ae3f6e60b0 : Evidence := Evidence.duplicateArt law_DS_133_2013_EF "2"
-theorem fault_F_ae3f6e60b0_ok : ev_F_ae3f6e60b0.check = true := by decide +kernel
-theorem fault_F_ae3f6e60b0_holds : ev_F_ae3f6e60b0.Holds := Evidence.check_sound fault_F_ae3f6e60b0_ok
-
-/-- duplicateArt in OR-PIURA-H1459436 Art. 2: Duplicate article designation '2' (2 occurrences) in OR-PIURA-H1459436 -/
-def ev_F_b044b05531 : Evidence := Evidence.duplicateArt law_OR_PIURA_H1459436 "2"
-theorem fault_F_b044b05531_ok : ev_F_b044b05531.check = true := by decide +kernel
-theorem fault_F_b044b05531_holds : ev_F_b044b05531.Holds := Evidence.check_sound fault_F_b044b05531_ok
-
-/-- skippedArt in DS-156-2004-EF Art. 79: Skipped article number 80 between Art. 79 and Art. 81 in DS-156-2004-EF -/
-def ev_F_ba3e613ffa : Evidence := Evidence.skippedArt law_DS_156_2004_EF 83 84 "79" "81" "80"
-theorem fault_F_ba3e613ffa_ok : ev_F_ba3e613ffa.check = true := by decide +kernel
-theorem fault_F_ba3e613ffa_holds : ev_F_ba3e613ffa.Holds := Evidence.check_sound fault_F_ba3e613ffa_ok
-
-/-- skippedArt in LEY-26702 Art. 204: Skipped article number 205 between Art. 204 and Art. 206 in LEY-26702 -/
-def ev_F_e0808367f4 : Evidence := Evidence.skippedArt law_LEY_26702 208 209 "204" "206" "205"
-theorem fault_F_e0808367f4_ok : ev_F_e0808367f4.check = true := by decide +kernel
-theorem fault_F_e0808367f4_holds : ev_F_e0808367f4.Holds := Evidence.check_sound fault_F_e0808367f4_ok
+/-- duplicateArt in RM-010-93-JUS Art. 647: Duplicate article designation '647' (2 occurrences) in RM-010-93-JUS -/
+def ev_F_34261e22ba : Evidence := Evidence.duplicateArt law_RM_010_93_JUS "647"
+theorem fault_F_34261e22ba_ok : ev_F_34261e22ba.check = true := by decide +kernel
+theorem fault_F_34261e22ba_holds : ev_F_34261e22ba.Holds := Evidence.check_sound fault_F_34261e22ba_ok
 
 /-- skippedArt in OR-PIURA-H1459435 Art. 6: Skipped article number 7 between Art. 6 and Art. 8 in OR-PIURA-H1459435 -/
 def ev_F_00eba19cb8 : Evidence := Evidence.skippedArt law_OR_PIURA_H1459435 6 7 "6" "8" "7"
@@ -112,49 +99,29 @@ def ev_F_5a367821fa : Evidence := Evidence.missingArt law_CON_1993 "285" "Artíc
 theorem fault_F_5a367821fa_ok : ev_F_5a367821fa.check = true := by decide +kernel
 theorem fault_F_5a367821fa_holds : ev_F_5a367821fa.Holds := Evidence.check_sound fault_F_5a367821fa_ok
 
-/-- missingArt in DS-179-2004-EF Art. 105: Cites Art. 216 of DS-179-2004-EF, which does not exist in DS-179-2004-EF -/
-def ev_F_8b0b1944b2 : Evidence := Evidence.missingArt law_DS_179_2004_EF "216" "1. Cuando se reduce el capital dentro de los cuatro (4) ejercicios gravables siguientes al ejercicio en el cual se realiza la reorganización, excepto cuando dicha reducción se haya producido en " "aplicación de lo dispuesto en el numeral 4 del artículo 216 o en el artículo 220 de la Ley General de Sociedades." "" "1. Cuando se reduce el capital dentro de los cuatro (4) ejercicios gravables siguientes al ejercicio en el cual se realiza la reorganización, excepto cuando dicha reducción se haya producido en aplicación de lo dispuesto en el numeral 4 del artículo 216 o en el artículo 220 de la Ley General de Sociedades."
-theorem fault_F_8b0b1944b2_ok : ev_F_8b0b1944b2.check = true := by decide +kernel
-theorem fault_F_8b0b1944b2_holds : ev_F_8b0b1944b2.Holds := Evidence.check_sound fault_F_8b0b1944b2_ok
+/-- missingArt in LEY-26702 Art. 95: Cites Art. 249 of DL-635, which does not exist in DL-635 -/
+def ev_F_d58a04f4ca : Evidence := Evidence.missingArt law_DL_635 "249" "reserva también es aplicable a los terceros considerados en el numeral 3 del Artículo 99. La infracción de esta obligación se considera falta grave sin perjuicio " "de la responsabilidad que determina el Artículo 249 del Código Penal.\"" "" "reserva también es aplicable a los terceros considerados en el numeral 3 del Artículo 99. La infracción de esta obligación se considera falta grave sin perjuicio de la responsabilidad que determina el Artículo 249 del Código Penal.\""
+theorem fault_F_d58a04f4ca_ok : ev_F_d58a04f4ca.check = true := by decide +kernel
+theorem fault_F_d58a04f4ca_holds : ev_F_d58a04f4ca.Holds := Evidence.check_sound fault_F_d58a04f4ca_ok
 
-/-- missingArt in LEY-27446 Art. 7: Cites Art. 4 of LEY-27446, which does not exist in LEY-27446 -/
-def ev_F_1a18f2dbdf : Evidence := Evidence.missingArt law_LEY_27446 "4" "b) Una propuesta de clasificación de " "conformidad con las categorías establecidas en el Artículo 4 de la presente Ley.\nc) Una propuesta de términos de referencia para el estudio" " de impacto ambiental correspondiente, si fuera el caso." "b) Una propuesta de clasificación de conformidad con las categorías establecidas en el Artículo 4 de la presente Ley.\nc) Una propuesta de términos de referencia para el estudio de impacto ambiental correspondiente, si fuera el caso."
-theorem fault_F_1a18f2dbdf_ok : ev_F_1a18f2dbdf.check = true := by decide +kernel
-theorem fault_F_1a18f2dbdf_holds : ev_F_1a18f2dbdf.Holds := Evidence.check_sound fault_F_1a18f2dbdf_ok
+/-- repealedArt in DL-295 Art. 549: Cites Art. 580 of DL-295, which is repealed in SPIJ -/
+def ev_F_6fe3ed81eb : Evidence := Evidence.repealedArt law_DL_295 596 "580" "4.- Por cesar la incapacidad " "del padre o de la madre en el caso del artículo 580.\n5.- Por ingresar el menor bajo la patria potestad." "" "4.- Por cesar la incapacidad del padre o de la madre en el caso del artículo 580.\n5.- Por ingresar el menor bajo la patria potestad."
+theorem fault_F_6fe3ed81eb_ok : ev_F_6fe3ed81eb.check = true := by decide +kernel
+theorem fault_F_6fe3ed81eb_holds : ev_F_6fe3ed81eb.Holds := Evidence.check_sound fault_F_6fe3ed81eb_ok
 
-/-- repealedArt in DS-006-2026-JUS Art. 194: Cites Art. 713 of RM-010-93-JUS, which is repealed in SPIJ -/
-def ev_F_861b171b2a : Evidence := Evidence.repealedArt law_RM_010_93_JUS 737 "713" "(Texto según el artículo 194 de la Ley Nº 27444 y, modificado por el artículo 1 del Decreto Legislativo Nº 1029 y " "la Ley Nº 29060. Cabe indicar que, el artículo 713 del Código Procesal Civil fue derogado por la Única Disposición Complementaria" " Derogatoria del Decreto Legislativo Nº 1069, Decreto Legislativo que mejora la administración de justicia en materia comercial, modificando normas procesales)" "(Texto según el artículo 194 de la Ley Nº 27444 y, modificado por el artículo 1 del Decreto Legislativo Nº 1029 y la Ley Nº 29060. Cabe indicar que, el artículo 713 del Código Procesal Civil fue derogado por la Única Disposición Complementaria Derogatoria del Decreto Legislativo Nº 1069, Decreto Legislativo que mejora la administración de justicia en materia comercial, modificando normas procesales)"
-theorem fault_F_861b171b2a_ok : ev_F_861b171b2a.check = true := by decide +kernel
-theorem fault_F_861b171b2a_holds : ev_F_861b171b2a.Holds := Evidence.check_sound fault_F_861b171b2a_ok
+/-- repealedArt in RM-010-93-JUS Art. 478: Cites Art. 471 of RM-010-93-JUS, which is repealed in SPIJ -/
+def ev_F_ca16afbcd3 : Evidence := Evidence.repealedArt law_RM_010_93_JUS 482 "471" "10. Cincuenta días para la realización de la audiencia de " "pruebas, conforme al segundo párrafo del Artículo 471.\n11. Diez días contados desde realizada la audiencia de pruebas, para la realización" " de las audiencias especial y complementaria, de ser el caso." "10. Cincuenta días para la realización de la audiencia de pruebas, conforme al segundo párrafo del Artículo 471.\n11. Diez días contados desde realizada la audiencia de pruebas, para la realización de las audiencias especial y complementaria, de ser el caso."
+theorem fault_F_ca16afbcd3_ok : ev_F_ca16afbcd3.check = true := by decide +kernel
+theorem fault_F_ca16afbcd3_holds : ev_F_ca16afbcd3.Holds := Evidence.check_sound fault_F_ca16afbcd3_ok
 
-/-- repealedArt in LEY-27809 Art. 105: Cites Art. 34 of LEY-27809, which is repealed in SPIJ -/
-def ev_F_316fea2c62 : Evidence := Evidence.repealedArt law_LEY_27809 43 "34" "105.1 Sólo tendrán derecho a participar en la Junta del Procedimiento Concursal Preventivo los acreedores que presenten sus solicitudes de reconocimiento de " "créditos en los términos establecidos en el Artículo 34.1. No procede el reconocimiento de créditos que se presenten fuera de dicho" " plazo." "105.1 Sólo tendrán derecho a participar en la Junta del Procedimiento Concursal Preventivo los acreedores que presenten sus solicitudes de reconocimiento de créditos en los términos establecidos en el Artículo 34.1. No procede el reconocimiento de créditos que se presenten fuera de dicho plazo."
-theorem fault_F_316fea2c62_ok : ev_F_316fea2c62.check = true := by decide +kernel
-theorem fault_F_316fea2c62_holds : ev_F_316fea2c62.Holds := Evidence.check_sound fault_F_316fea2c62_ok
+/-- repealedLaw in LEY-32069 Art. 92: In-force article cites TUO anterior de la Ley Nº 27444 (D.S. Nº 004-2019-JUS, derogado) (repealed by DS-006-2026-JUS) -/
+def ev_F_06ac0bedae : Evidence := Evidence.repealedLaw law_DS_004_2019_JUS "dentro del marco de lo establecido en el capítulo III, Procedimiento Sancionador, del Título IV del Texto Único Ordenado de la Ley 27444, Ley del Procedimiento " "Administrativo General, aprobado mediante Decreto Supremo 004-2019-JUS, de acuerdo a cada tipo infractor." " El Tribunal de Contrataciones Públicas debe motivar su decisión cuando se pronuncia sobre estos aspectos." "dentro del marco de lo establecido en el capítulo III, Procedimiento Sancionador, del Título IV del Texto Único Ordenado de la Ley 27444, Ley del Procedimiento Administrativo General, aprobado mediante Decreto Supremo 004-2019-JUS, de acuerdo a cada tipo infractor. El Tribunal de Contrataciones Públicas debe motivar su decisión cuando se pronuncia sobre estos aspectos."
+theorem fault_F_06ac0bedae_ok : ev_F_06ac0bedae.check = true := by decide +kernel
+theorem fault_F_06ac0bedae_holds : ev_F_06ac0bedae.Holds := Evidence.check_sound fault_F_06ac0bedae_ok
 
-/-- repealedLaw in DS-115-2025-PCM Art. 3: In-force article cites TUO anterior de la Ley Nº 27444 (D.S. Nº 004-2019-JUS, derogado) (repealed by DS-006-2026-JUS) -/
-def ev_F_8c8f33f534 : Evidence := Evidence.repealedLaw law_DS_004_2019_JUS "a) Las entidades de la Administración Pública establecidas en el artículo I del Título Preliminar del Texto Único Ordenado de la Ley Nº 27444, Ley del Procedimiento " "Administrativo General, aprobado mediante Decreto Supremo Nº 004-2019-JUS, o norma que lo sustituya." "" "a) Las entidades de la Administración Pública establecidas en el artículo I del Título Preliminar del Texto Único Ordenado de la Ley Nº 27444, Ley del Procedimiento Administrativo General, aprobado mediante Decreto Supremo Nº 004-2019-JUS, o norma que lo sustituya."
-theorem fault_F_8c8f33f534_ok : ev_F_8c8f33f534.check = true := by decide +kernel
-theorem fault_F_8c8f33f534_holds : ev_F_8c8f33f534.Holds := Evidence.check_sound fault_F_8c8f33f534_ok
-
-/-- unbalancedDelims in DS-003-97-TR Art. 30: Unbalanced parentheses in Art. 30 of DS-003-97-TR -/
-def ev_F_978f00a214 : Evidence := Evidence.unbalancedDelims "d ) La inobservancia de medidas de higiene y seguridad que pueda afectar o poner en riesgo la vida y la salud del trabajador;"
-theorem fault_F_978f00a214_ok : ev_F_978f00a214.check = true := by decide +kernel
-theorem fault_F_978f00a214_holds : ev_F_978f00a214.Holds := Evidence.check_sound fault_F_978f00a214_ok
-
-/-- unbalancedDelims in LEY-27287 Art. 247: Unbalanced parentheses in Art. 247 of LEY-27287 -/
-def ev_F_ea1998a0cf : Evidence := Evidence.unbalancedDelims "h ) La declaración del valor patrimonial que hubiere declarado el Cargador, si en ello han convenido las partes;"
-theorem fault_F_ea1998a0cf_ok : ev_F_ea1998a0cf.check = true := by decide +kernel
-theorem fault_F_ea1998a0cf_holds : ev_F_ea1998a0cf.Holds := Evidence.check_sound fault_F_ea1998a0cf_ok
-
-/-- unbalancedDelims in LEY-27785 Art. 9: Unbalanced parentheses in Art. 9 of LEY-27785 -/
-def ev_F_c65e010f94 : Evidence := Evidence.unbalancedDelims "I) El carácter selectivo del control, entendido como el que ejerce el Sistema en las entidades, sus órganos y actividades críticas de los mismos, que denoten mayor riesgo de incurrir en actos contra la probidad administrativa."
-theorem fault_F_c65e010f94_ok : ev_F_c65e010f94.check = true := by decide +kernel
-theorem fault_F_c65e010f94_holds : ev_F_c65e010f94.Holds := Evidence.check_sound fault_F_c65e010f94_ok
-
-/-- unbalancedDelims in LEY-27867 Art. 64: Unbalanced parentheses in Art. 64 of LEY-27867 -/
-def ev_F_7159847ffd : Evidence := Evidence.unbalancedDelims "I) Promover la calidad, la productividad, el valor agregado, la imagen y la diferenciación de los productos artesanales de la región."
-theorem fault_F_7159847ffd_ok : ev_F_7159847ffd.check = true := by decide +kernel
-theorem fault_F_7159847ffd_holds : ev_F_7159847ffd.Holds := Evidence.check_sound fault_F_7159847ffd_ok
+/-- unbalancedDelims in OR-UCAYALI-H1458887 Art. 1: Unbalanced parentheses in Art. 1 of OR-UCAYALI-H1458887 -/
+def ev_F_65d443937b : Evidence := Evidence.unbalancedDelims "Nivel nacional (secto-"
+theorem fault_F_65d443937b_ok : ev_F_65d443937b.check = true := by decide +kernel
+theorem fault_F_65d443937b_holds : ev_F_65d443937b.Holds := Evidence.check_sound fault_F_65d443937b_ok
 
 end PeLaw.Faults.F01

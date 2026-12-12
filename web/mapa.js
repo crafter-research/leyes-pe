@@ -1887,6 +1887,11 @@
       const links = e.links
         .map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)} · SPIJ ${esc(x.spij)}</a>`)
         .join("");
+      const tl = e.theoremLinks || [];
+      const lead = tl.find((t) => t.name.endsWith("_holds")) || tl[0];
+      const lean = lead
+        ? `<a class="lean-link" href="${esc(lead.url)}" target="_blank" rel="noopener noreferrer" title="${esc(lead.name)}" aria-label="Teorema ${esc(lead.name)} en GitHub, línea ${lead.line}">Lean 4 #L${lead.line} <span aria-hidden="true">↗</span></a>`
+        : "";
       return (
         `<article class="m-card m-card--${tone}${S.h === e.id ? " is-target" : ""}" id="m-h-${esc(e.id)}" data-id="${esc(e.id)}">` +
         `<header class="m-card-head"><span class="chip chip--${tone}">${esc(t ? t.label : e.type)}</span>` +
@@ -1896,7 +1901,7 @@
         (e.impact ? `<p class="m-card-imp"><b>Consecuencia práctica.</b> ${esc(e.impact)}</p>` : "") +
         (e.note ? `<p class="m-card-note"><b>Nota del SPIJ.</b> ${esc(e.note)}</p>` : "") +
         `<footer class="m-card-foot"><button type="button" class="btn-cite" data-cite="${esc(e.cite)}">Copiar cita jurídica</button>` +
-        `<div class="m-card-links">${links}<a href="/#h-${esc(e.id)}">Ficha en el buscador</a></div></footer></article>`
+        `<div class="m-card-links">${links}<a href="/#h-${esc(e.id)}">Ficha en el buscador</a>${lean}</div></footer></article>`
       );
     }
 

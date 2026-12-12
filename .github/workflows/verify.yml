@@ -1,0 +1,194 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUNBUFFERED: "1"
+  LC_ALL: C.UTF-8
+
+jobs:
+  kernel:
+    name: Lean 4 kernel, axioms and data
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The SPIJ corpus (data/raw, data/parsed) is not tracked in git. Restore it
+      # read-only when a cache exists so the web drift check can run for real.
+      - name: Restore SPIJ corpus (optional)
+        id: corpus
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw
+            data/parsed
+          key: spij-corpus-v1
+
+      - name: Cache elan toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+          restore-keys: |
+            elan-${{ runner.os }}-
+
+      - name: Cache Lake build
+        uses: actions/cache@v4
+        with:
+          path: lean/.lake/build
+          key: lake-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json', 'lean/**/*.lean') }}
+          restore-keys: |
+            lake-${{ runner.os }}-
+
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Lean toolchain
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan --version
+          cat lean/lean-toolchain
+          (cd lean && lake --version)
+
+      - name: Build Lean 4 shards
+        run: (cd lean && lake build)
+
+      - name: Audit Lean axioms
+        run: python3 py/audit_axioms.py
+
+      - name: Fail on any forbidden axiom
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          report = json.load(open("data/axioms.json", encoding="utf-8"))
+          failures = []
+          if report.get("forbidden_axioms_count"):
+              failures.append(f"forbidden axioms: {report.get('forbidden_hits')}")
+          if report.get("native_decide_used"):
+              failures.append("native_decide leaked into a proof")
+          if report.get("sorry_used"):
+              failures.append("sorryAx leaked into a proof")
+          if report.get("missing_from_output"):
+              failures.append(f"theorems missing from audit: {report['missing_from_output']}")
+          if report.get("theorems_verified") != report.get("theorems_audited"):
+              failures.append(
+                  f"audited {report.get('theorems_verified')} of {report.get('theorems_audited')} theorems"
+              )
+          print(
+              f"axioms audited={report.get('theorems_audited')} "
+              f"verified={report.get('theorems_verified')} "
+              f"distinct={report.get('distinct_axioms_used')}"
+          )
+          for failure in failures:
+              print(f"FAIL: {failure}")
+          sys.exit(1 if failures else 0)
+          PY
+
+      - name: Mutation oracle
+        run: python3 py/mutate_test.py
+
+      - name: Web drift check
+        run: |
+          set -euo pipefail
+          if [ -f data/parsed/CON-1993.json ]; then
+            python3 py/build_web.py --check
+          else
+            echo "::notice title=web drift check skipped::data/parsed is not tracked in git; run py/fetch_spij.py and py/parse_spij.py (or restore the spij-corpus cache) to enable it"
+          fi
+
+      - name: Docs metrics
+        run: python3 py/check_docs.py
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate JS syntax
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(web/*.js)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::notice::no web/*.js files to check"
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            echo "node --check $f"
+            node --check "$f"
+          done
+
+      - name: Validate JSON artifacts
+        run: |
+          python3 - <<'PY'
+          import json, glob, sys
+          paths = sorted(glob.glob("data/*.json") + glob.glob("web/**/*.json", recursive=True) + ["catalog/pilot.json"])
+          failures = []
+          for path in paths:
+              try:
+                  with open(path, encoding="utf-8") as fh:
+                      json.load(fh)
+              except Exception as exc:
+                  failures.append(f"{path}: {exc}")
+          print(f"parsed {len(paths)} JSON files")
+          for failure in failures:
+              print(f"FAIL: {failure}")
+          sys.exit(1 if failures else 0)
+          PY
+
+      - name: Validate XML feeds
+        run: |
+          python3 - <<'PY'
+          import glob, sys
+          import xml.etree.ElementTree as ET
+
+          targets = ["web/sitemap.xml", "web/congreso/feed.xml"]
+          targets += [p for p in sorted(glob.glob("web/**/*.xml", recursive=True)) if p not in targets]
+          failures, checked = [], 0
+          for path in targets:
+              try:
+                  with open(path, "rb") as fh:
+                      payload = fh.read()
+              except FileNotFoundError:
+                  if path == "web/congreso/feed.xml":
+                      print(f"skip {path} (not generated yet)")
+                      continue
+                  failures.append(f"{path}: missing")
+                  continue
+              try:
+                  ET.fromstring(payload)
+              except ET.ParseError as exc:
+                  failures.append(f"{path}: {exc}")
+                  continue
+              checked += 1
+              print(f"ok {path}")
+          print(f"validated {checked} XML file(s)")
+          for failure in failures:
+              print(f"FAIL: {failure}")
+          sys.exit(1 if failures else 0)
+          PY

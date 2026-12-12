@@ -128,32 +128,59 @@ theorem checkSplit_sound {pre needle post hay : String} (h : checkSplit pre need
     SubstringOf needle hay :=
   ⟨pre, post, beq_iff_eq.mp h⟩
 
-/-- Check whether parentheses `()` fail to balance.
-Ignores Peruvian statutory enumeration markers (`a)`, `b)`, `1)`, `1.1)`, `a.3.1)`). -/
-def isEnumTokenChar (c : Char) : Bool :=
-  c.isDigit || ('a' ≤ c && c ≤ 'z') || c == 'ñ' || c == '.'
+/-- Characters of a Peruvian statutory enumeration marker (`a)`, `ii)`, `1.1)`, `b.3)`, `I)`, `C)`, `IV)`). -/
+def isMarkLower (c : Char) : Bool := ('a' ≤ c && c ≤ 'z') || c == 'ñ'
 
-def delimsUnbalancedAux : List Char → Nat → Bool → Nat → Bool
-  | [], d, _, _ => d != 0
-  | c :: cs, d, afterSep, tokLen =>
-    if c == '(' then delimsUnbalancedAux cs (d + 1) true 0
+def isMarkUpper (c : Char) : Bool := ('A' ≤ c && c ≤ 'Z') || c == 'Ñ'
+
+def isEnumTokenChar (c : Char) : Bool :=
+  c.isDigit || c == '.' || isMarkLower c || isMarkUpper c
+
+/-- An uppercase letter that is not a Roman digit (`I`, `V`, `X`). -/
+def isNonRomanUpper (c : Char) : Bool :=
+  isMarkUpper c && !(c == 'I' || c == 'V' || c == 'X')
+
+/-- A token of `n` marker characters (`ups` uppercase letters, `lo` = has lowercase letters,
+`nr` = has a non-Roman uppercase letter) is an enumeration marker when it has 1..7 characters and is
+lowercase/numeric (`a`, `ii`, `b.1`, `12`), a single uppercase letter (`I`, `C`, `A.1`), or an uppercase
+Roman numeral of up to four letters (`IV`, `XII`). Mixed-case words (`Ley`) and acronyms (`SUNAT`) are not. -/
+def markValid (n ups : Nat) (lo nr : Bool) : Bool :=
+  1 ≤ n && n ≤ 7 && (ups == 0 || (!lo && (ups == 1 || (!nr && ups ≤ 4))))
+
+def isDelimSep (c : Char) : Bool :=
+  c == ' ' || c == '\n' || c == '\t' || c == ',' || c == ';' || c == ':' || c == '"' || c == '“'
+
+/-- Check whether parentheses `()` fail to balance, ignoring the closing `)` of enumeration markers that
+start a line or follow whitespace/punctuation, including the spaced form `d )`.
+State: depth `d`; `sep` = inside a token that began after a separator; token counters `n ups lo nr`;
+`gap` = exactly one space followed a valid marker token. -/
+def delimsUnbalancedAux : List Char → Nat → Bool → Nat → Nat → Bool → Bool → Bool → Bool
+  | [], d, _, _, _, _, _, _ => d != 0
+  | c :: cs, d, sep, n, ups, lo, nr, gap =>
+    if c == '(' then delimsUnbalancedAux cs (d + 1) true 0 0 false false false
     else if c == ')' then
       match d with
       | 0 =>
-        if afterSep && tokLen >= 1 && tokLen <= 7 then
-          delimsUnbalancedAux cs 0 false 0
+        if sep && markValid n ups lo nr then
+          delimsUnbalancedAux cs 0 false 0 0 false false false
         else
           true
-      | d' + 1 => delimsUnbalancedAux cs d' false 0
-    else if c == ' ' || c == '\n' || c == '\t' || c == ',' || c == ';' || c == ':' || c == '"' || c == '“' then
-      delimsUnbalancedAux cs d true 0
-    else if afterSep && isEnumTokenChar c then
-      delimsUnbalancedAux cs d true (tokLen + 1)
+      | d' + 1 => delimsUnbalancedAux cs d' false 0 0 false false false
+    else if c == ' ' && sep && !gap && markValid n ups lo nr then
+      delimsUnbalancedAux cs d true n ups lo nr true
+    else if isDelimSep c then
+      delimsUnbalancedAux cs d true 0 0 false false false
+    else if sep && isEnumTokenChar c then
+      let up := if isMarkUpper c then 1 else 0
+      if gap then
+        delimsUnbalancedAux cs d true 1 up (isMarkLower c) (isNonRomanUpper c) false
+      else
+        delimsUnbalancedAux cs d true (n + 1) (ups + up) (lo || isMarkLower c) (nr || isNonRomanUpper c) false
     else
-      delimsUnbalancedAux cs d false 0
+      delimsUnbalancedAux cs d false 0 0 false false false
 
 def delimsUnbalanced (s : String) : Bool :=
-  delimsUnbalancedAux s.toList 0 true 0
+  delimsUnbalancedAux s.toList 0 true 0 0 false false false
 
 inductive Family where
   | reference

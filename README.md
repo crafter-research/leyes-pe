@@ -10,14 +10,18 @@
 Verificación formal de legislación peruana en Lean 4 sobre MINJUSDH SPIJ y monitor legislativo sobre SPLey del Congreso.
 
 [![web](https://img.shields.io/badge/web-leyes--pe.crafter.ing-9e2a2b?style=flat-square&labelColor=141413)](https://leyes-pe.crafter.ing)
-[![lean](https://img.shields.io/badge/lean_4.36-453_theorems-1b5e4a?style=flat-square&labelColor=141413)](lean/PeLaw.lean)
-[![spij](https://img.shields.io/badge/SPIJ-85_normas_%C2%B7_10980_arts-9a6324?style=flat-square&labelColor=141413)](data/manifest.json)
+[![verify](https://github.com/crafter-research/leyes-pe/actions/workflows/verify.yml/badge.svg)](https://github.com/crafter-research/leyes-pe/actions/workflows/verify.yml)
+[![lean](https://img.shields.io/badge/lean_4.36-371_theorems-1b5e4a?style=flat-square&labelColor=141413)](lean/PeLaw.lean)
+[![spij](https://img.shields.io/badge/SPIJ-85_normas_%C2%B7_11029_arts-9a6324?style=flat-square&labelColor=141413)](data/manifest.json)
+[![release](https://img.shields.io/badge/dataset-v0.2.0-141413?style=flat-square&labelColor=141413)](https://github.com/crafter-research/leyes-pe/releases/tag/v0.2.0)
 
 </div>
 
 Auditoría normativa reproducible de [Crafter Research](https://crafter.ing) (Lima). Modela textos consolidados oficiales del SPIJ como estructuras verificables en el kernel de Lean 4 (`decide +kernel` + `omega`, cero `native_decide`, cero `sorry`), cruza referencias vigentes y derogadas, y escanea en vivo proyectos de ley del Congreso vía SPLey v3.5.0.
 
-- **Observatorio público**: [leyes-pe.crafter.ing](https://leyes-pe.crafter.ing) ([plano de 10,980 artículos](https://leyes-pe.crafter.ing/mapa), [monitor del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso), [llms.txt](https://leyes-pe.crafter.ing/llms.txt))
+- **Observatorio público**: [leyes-pe.crafter.ing](https://leyes-pe.crafter.ing) ([plano de 11,029 artículos](https://leyes-pe.crafter.ing/mapa), [monitor del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso), [mapa del Congreso](https://leyes-pe.crafter.ing/congreso/mapa), [linter legislativo en el navegador](https://leyes-pe.crafter.ing/lint), [feed RSS del Congreso](https://leyes-pe.crafter.ing/congreso/feed.xml), [llms.txt](https://leyes-pe.crafter.ing/llms.txt))
+- **Datos abiertos**: [Release v0.2.0](https://github.com/crafter-research/leyes-pe/releases/tag/v0.2.0) con `leyes-pe-articulos.jsonl` (11,029 artículos del SPIJ listos para RAG y embeddings), `leyes-pe-congreso-2026.jsonl` (1,155 expedientes), `leyes-pe-hallazgos.jsonl` y `SHA256SUMS.txt` (`python3 py/export_dataset.py`)
+- **Verificación continua**: [GitHub Actions `verify.yml`](https://github.com/crafter-research/leyes-pe/actions/workflows/verify.yml) recompila con `lake build`, audita los 371 teoremas (0 `sorry`, 0 `native_decide`), corre el oráculo de mutación y bloquea la deriva del sitio; cada teorema citado en la web enlaza a su línea exacta (`#L…`) en GitHub
 - **Preregistro y citación**: [`PREREG.md`](PREREG.md) · [`CITATION.cff`](CITATION.cff)
 - **Snapshot oficial**: [`data/manifest.json`](data/manifest.json) (85 normas de MINJUSDH SPIJ con SHA-256, corte 2026-12-10)
 - **Aviso legal**: los teoremas certifican hechos estructurales, aritméticos y textuales sobre el snapshot oficial; no constituyen dictamen ni asesoría legal
@@ -27,11 +31,12 @@ Auditoría normativa reproducible de [Crafter Research](https://crafter.ing) (Li
 | Métrica | Valor |
 |---|---:|
 | Normas modeladas en Lean 4 | 85 (82 vigentes, 3 derogadas) |
-| Artículos modelados | 10,980 (10,343 vigentes, 637 derogados) |
-| Referencias cruzadas probadas vivas (`decide +kernel`) | 2,802 |
-| Inconsistencias certificadas con `Evidence` en Lean 4 | 165 |
+| Artículos modelados | 11,029 (10,388 vigentes, 641 derogados) |
+| Referencias cruzadas probadas vivas (`decide +kernel`) | 2,817 |
+| Inconsistencias certificadas con `Evidence` en Lean 4 | 122 |
 | Hallazgos lógicos/jurídicos verificados (3 familias de modelos) | 14 (100% citas literales en SPIJ) |
-| Teoremas Lean auditados (`py/audit_axioms.py`) | 453 / 453 (0 `native_decide`, 0 `sorry`) |
+| Teoremas Lean auditados (`py/audit_axioms.py`) | 371 / 371 (0 `native_decide`, 0 `sorry`) |
+| Hallazgos publicados en la web | 93 (14 de lectura profunda + 79 automáticos; 43 señales retenidas, todas por el documento parcial del Código Penal `H682692` en el SPIJ) |
 | Oráculo de mutación (`py/mutate_test.py`) | 9 positivos probados + 4 negativos rechazados |
 | Proyectos de Ley 2026-2031 escaneados en vivo (SPLey v3.5.0) | 102 activos de alto impacto (de 1,155 bicamerales; 17 choques verificados) |
 
@@ -63,9 +68,10 @@ python3 py/mutate_test.py
 python3 py/congreso_ci.py
 python3 py/build_web.py
 python3 py/check_docs.py
+python3 py/export_dataset.py --out /tmp/leyes-pe-release-v0.2.0
 ```
 
-Linter individual para una norma o proyecto de ley:
+Linter de una norma o proyecto de ley: en el navegador, sin servidor, en [leyes-pe.crafter.ing/lint](https://leyes-pe.crafter.ing/lint) (índice estático `web/lint-index.json` generado por `py/build_web.py`), o desde la terminal:
 
 ```sh
 python3 py/lint.py --file ./proyecto.txt
@@ -78,7 +84,7 @@ python3 py/lint.py --spij-id H1379381
 - `lean/PeLaw/`: kernel manual (`Kernel.lean`), pruebas aritméticas (`Logic.lean`) y shards generados (`Data/`, `Refs/`, `Faults/`)
 - `py/`: descarga SPIJ, parser DOM, extractor de citas, verificador, generador Lean, auditoría de axiomas, pruebas de mutación, CI del Congreso (`congreso_ci.py` + `ocr_vision.swift`) y generador del sitio (`build_web.py`)
 - `data/`: manifiesto SHA-256, hallazgos, lectura profunda de 3 familias, salida de SPLey, reporte de axiomas y mutación
-- `web/`: sitio estático jurista-first desplegado en `https://leyes-pe.crafter.ing`
+- `web/`: sitio estático jurista-first desplegado en `https://leyes-pe.crafter.ing` (`/`, `/mapa`, `/congreso`, `/congreso/mapa`, `/lint`, `/congreso/feed.xml`)
 
 ## License
 

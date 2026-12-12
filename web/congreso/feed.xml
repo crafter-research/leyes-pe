@@ -1,0 +1,645 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Monitor del Congreso · leyes-pe</title>
+    <link>https://leyes-pe.crafter.ing/congreso</link>
+    <atom:link href="https://leyes-pe.crafter.ing/congreso/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Choques verificados (17) entre proyectos de ley del Congreso bicameral 2026-2031 y la Constitución o las leyes vigentes del SPIJ, y proyectos activos en agenda del Pleno o con dictamen.</description>
+    <language>es-PE</language>
+    <copyright>Código MIT; textos normativos oficiales de dominio público (D.L. N.° 822, art. 9).</copyright>
+    <lastBuildDate>Thu, 10 Dec 2026 19:45:42 -0500</lastBuildDate>
+    <generator>leyes-pe py/build_web.py</generator>
+    <item>
+      <title>Segundo párrafo del artículo 307-A tipifica la actividad minera sin exigir elemento de ilicitud</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_4</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_MAPE_4</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Choque constitucional</category>
+      <description>Choque constitucional (severidad alta): 00040-2026-2031-S (En agenda del Pleno del Senado) frente a Constitución Política del Perú de 1993, Art. 2, inc. 24, lit. d). En el texto aprobado por la Cámara de Diputados (4 dic 2026) y remitido al Pleno del Senado, el primer párrafo del artículo 307-A exige realizar minería 'sin contar con la autorización de la entidad administrativa competente', pero el segundo párrafo impone la misma pena de cinco a ocho años de prisión a quien realice actividad minera 'según la ley de la materia' que cause o pueda causar perjuicio o alteración ambiental, sin ningún requisito de ilicitud. Al suprimirse la condición vigente ('que se encuentre fuera del proceso de formalización', D.L. N.° 1695) sin eliminar el párrafo, el tipo penal literal abarca incluso la minería formal autorizada y absorbe al primer párrafo, extendiéndose además a la modalidad culposa en el tercer párrafo.</description>
+    </item>
+    <item>
+      <title>Infracciones definidas por remisión al reglamento y tipificación íntegra por decreto supremo</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_2</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_MAPE_2</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Choque constitucional</category>
+      <description>Choque constitucional (severidad alta): 00040-2026-2031-S (En agenda del Pleno del Senado) frente a Constitución Política del Perú de 1993, Art. 2, inc. 24, lit. d). El artículo 22 define como infracción cualquier contravención de obligaciones contenidas en la ley o en su reglamento y defiere a un decreto supremo la tipificación específica, la clasificación en leves, graves y muy graves y la correlación con sanciones que llegan a 200 UIT, al cierre definitivo y a la exclusión definitiva. La ley solo fija los topes de las sanciones; no describe el núcleo de las conductas sancionables. Ese esquema de remisión es el que el Tribunal Constitucional consideró incompatible con el principio de legalidad y tipicidad en la STC 00020-2015-PI/TC.</description>
+    </item>
+    <item>
+      <title>Habilitación minera temporal sin exigir certificación ambiental previa</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_00040_1</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_00040_1</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Colisión con ley vigente</category>
+      <description>Colisión con ley vigente (severidad alta): 00040-2026-2031-S (En agenda del Pleno del Senado) frente a Ley del SEIA (Ley N.° 27446), Art. 3. La disposición habilita la continuidad de las operaciones de quienes ingresen al plazo de adecuación desde el REINFO, sin exigir certificación ambiental previa para las actividades sujetas al SEIA. La Cuarta Transitoria distingue entre instrumentos aprobados y pendientes, pero no excluye a estos últimos de la habilitación. El artículo 3 de la Ley 27446 prohíbe habilitar actividades comprendidas en su ámbito sin certificación previa.</description>
+    </item>
+    <item>
+      <title>Responsabilidad ambiental exclusiva del operador contractual frente a la solidaridad de la LGA</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_1</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_MAPE_1</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Colisión con ley vigente</category>
+      <description>Colisión con ley vigente (severidad media): 00040-2026-2031-S (En agenda del Pleno del Senado) frente a Ley General del Ambiente (Ley N.° 28611), Art. 140. El artículo 11 y la Primera Disposición Complementaria Modificatoria (que modifica el artículo 19 de la Ley 27651) declaran al operador contractual 'los únicos responsables' por los incumplimientos ambientales, sin salvedad respecto de la responsabilidad solidaria que el artículo 140 de la Ley General del Ambiente impone a los profesionales y técnicos responsables de la mala elaboración o inadecuada aplicación de instrumentos de gestión ambiental. El proyecto no modifica la Ley 28611.</description>
+    </item>
+    <item>
+      <title>Suspensión sin límite del plazo para resolver la autorización minera</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_00040_2</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_00040_2</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Colisión con ley vigente</category>
+      <description>Colisión con ley vigente (severidad media): 00040-2026-2031-S (En agenda del Pleno del Senado) frente a TUO de la Ley N.° 27444 - LPAG (D.S. N.° 006-2026-JUS), Art. II del Título Preliminar, num. 2. La mora de otra entidad suspende el plazo del MINEM y la recepción del pronunciamiento es el único hecho previsto para reanudarlo. El artículo 35 del mismo TUO permite que una ley establezca procedimientos de mayor duración, pero el numeral 12.3 no fija una duración mayor determinada: deja el plazo abierto si la entidad requerida no responde. Esto desmejora la garantía temporal del procedimiento general.</description>
+    </item>
+    <item>
+      <title>Asignación contradictoria de la entidad que facilita la negociación de contratos de explotación</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_MAPE_3</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_MAPE_3</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Técnica legislativa</category>
+      <description>Técnica legislativa (severidad media): 00040-2026-2031-S (En agenda del Pleno del Senado) frente a TUO de la Ley N.° 27444 - LPAG (D.S. N.° 006-2026-JUS), Art. 61, num. 61.1. El numeral 13.6 encarga al gobierno regional competente, con asistencia del MINEM, facilitar a pedido del productor la negociación del contrato de explotación o cesión, con plazos de diez y quince días calendario, y el numeral 13.8 le atribuye la propuesta de acuerdo no vinculante. El numeral 17.8 regula el mismo procedimiento, también a solicitud de parte, pero invierte los papeles: el MINEM facilita y el gobierno regional apoya.</description>
+    </item>
+    <item>
+      <title>Sustitución legal de la base pactada de copago y coaseguro en contratos de salud vigentes</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_MED_1</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_MED_1</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Choque constitucional</category>
+      <description>Choque constitucional (severidad alta): 00184-2026-2031-CD (Con dictamen) frente a Constitución Política del Perú de 1993, Art. 62. El numeral 28-B.1 impone la mediana publicada por la ANM como base de cálculo del copago o coaseguro, y el numeral 28-B.3 relega la base pactada a un supuesto residual. Aunque el numeral 28-B.5 mantiene los porcentajes de cobertura, la base sobre la cual se aplican es un término económico del contrato de aseguramiento. El proyecto no limita su aplicación a contratos nuevos; al contrario, obliga a las IAFAS y las IPRESS a adecuarse en noventa días.</description>
+    </item>
+    <item>
+      <title>Artículo 28-C.2 presupone una solidaridad en la restitución inexistente en el texto</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_00184_1</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_00184_1</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Técnica legislativa</category>
+      <description>Técnica legislativa (severidad media): 00184-2026-2031-CD (Con dictamen) frente a Código Civil (D.L. N.° 295), Art. 1183. El numeral 28-C.2 incorporado a la Ley 29459 regula los efectos administrativos de una supuesta solidaridad en la restitución de cobros en exceso. Sin embargo, el numeral 28-B.8 y el resto del texto sustitutorio únicamente atribuyen el deber de restituir en singular a quien efectuó el cobro, sin establecer solidaridad expresa entre farmacia, IPRESS e IAFAS, en contradicción con el artículo 1183 del Código Civil.</description>
+    </item>
+    <item>
+      <title>Iniciativa parlamentaria autoriza gasto remunerativo y exonera leyes presupuestales</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_00721_1</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_00721_1</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Choque constitucional</category>
+      <description>Choque constitucional (severidad alta): 00721-2026-2031-CD (Con dictamen) frente a Constitución Política del Perú de 1993, Art. 79. La proposición es de iniciativa parlamentaria y, mediante su Cuarta Disposición Complementaria Final, exonera a las empresas prestadoras municipales (EPM) de las prohibiciones de reajustes, bonificaciones e incrementos remunerativos de las Leyes de Presupuesto para viabilizar nuevas escalas anuales. Aunque el artículo 2 exige informe previo favorable del MEF y las EPM operan con ingresos propios, estas entidades integran el ámbito presupuestario del sector público (D.L. 1440), por lo que la iniciativa legislativa autoriza gasto público en personal contraviniendo el artículo 79 de la Constitución.</description>
+    </item>
+    <item>
+      <title>Clasificación de EPM por conexiones se superpone en 40 mil y 100 mil y omite más de 1 millón</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_00721_2</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_00721_2</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Técnica legislativa</category>
+      <description>Técnica legislativa (severidad alta): 00721-2026-2031-CD (Con dictamen) frente a TUO de la Ley N.° 27444 - LPAG (D.S. N.° 006-2026-JUS), Art. IV del Título Preliminar, num. 1.15. El numeral 4.1 define intervalos cerrados superpuestos para asignar el Tope de Ingreso Máximo Anual (TIMA): una EPM con exactamente 100,000 conexiones encaja simultáneamente en Grande 1 (S/ 261,000 para Gerente General) y en Grande 2 (S/ 235,000), y una con 40,000 conexiones encaja a la vez en Grande 2 y en Mediana (S/ 202,000). Además, cualquier empresa que supere el millón de conexiones queda fuera de todas las categorías.</description>
+    </item>
+    <item>
+      <title>Contradicción entre tope absoluto TIMA y exigibilidad plena de convenios y sentencias</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_00721_3</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_00721_3</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Técnica legislativa</category>
+      <description>Técnica legislativa (severidad alta): 00721-2026-2031-CD (Con dictamen) frente a Constitución Política del Perú de 1993, Art. 139, inc. 2. El segundo párrafo del artículo 2 ordena que las escalas remunerativas no podrán superar en ningún caso el TIMA luego de consolidar beneficios derivados de convenios colectivos y mandatos judiciales. Sin embargo, el cuarto párrafo dispone de inmediato que los beneficios obtenidos mediante convenios colectivos o mandatos judiciales mantienen plena vigencia, autonomía y exigibilidad sin absorción ni sustitución: si prevalece el tope TIMA se vulnera la cosa juzgada (art. 139.2), y si prevalece la exigibilidad plena el tope queda vaciado.</description>
+    </item>
+    <item>
+      <title>Artículo 4.1 supedita una tabla legal ya fijada a informes previos sin plazo del MVCS y MEF</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_00721_4</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_00721_4</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Técnica legislativa</category>
+      <description>Técnica legislativa (severidad media): 00721-2026-2031-CD (Con dictamen) frente a Constitución Política del Perú de 1993, Art. 109. El numeral 4.1 usa la fórmula imperativa 'Apruébese' para sancionar por ley una tabla numérica del TIMA ya escrita en el propio artículo, pero la condiciona a un 'previo informe favorable del MVCS y del MEF' sin plazo ni procedimiento. Queda indeterminado si el TIMA entra en vigor al día siguiente de su publicación conforme al artículo 109 de la Constitución o queda suspendido indefinidamente.</description>
+    </item>
+    <item>
+      <title>Numeral 48-A.4 permite disponer de bienes no perecibles sin armonizar con el artículo 48 de la LOM</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_00077_1</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_00077_1</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Colisión con ley vigente</category>
+      <description>Colisión con ley vigente (severidad alta): 00077-2026-2031-CD (Aprobado) frente a Ley Orgánica de Municipalidades (Ley N.° 27972), Art. 48. El dictamen aprobado en Diputados incorpora el artículo 48-A sin modificar el artículo 48 de la Ley Orgánica de Municipalidades, que reserva el decomiso a bienes adulterados, descompuestos o prohibidos y garantiza la devolución inmediata al cumplirse la sanción. En contraste, el numeral 48-A.4 habilita a cada ordenanza municipal a fijar plazos y disponer libremente del destino de los demás bienes no perecibles no reclamados, sin fijar en la ley un plazo mínimo ni reglas de abandono.</description>
+    </item>
+    <item>
+      <title>Numeral 48-A.3 remite al 48-A.6 para sancionar una omisión que ese numeral no tipifica</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_00077_2</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_00077_2</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Técnica legislativa</category>
+      <description>Técnica legislativa (severidad media): 00077-2026-2031-CD (Aprobado) frente a TUO de la Ley N.° 27444 - LPAG (D.S. N.° 006-2026-JUS), Art. 230, num. 4. Cuando no existen condiciones de seguridad en campo y tampoco se obtuvo soporte fotográfico o audiovisual, el numeral 48-A.3 prohíbe completar el inventario en el depósito municipal y ordena que el servidor responda conforme al párrafo 48-A.6. Sin embargo, el 48-A.6 solo tipifica responsabilidad por pérdida, deterioro o disposición indebida de bienes y por alteración, sustitución o supresión de registros, sin contemplar la omisión de registro audiovisual.</description>
+    </item>
+    <item>
+      <title>Exoneración prospectiva de leyes de presupuesto futuras vulnera anualidad y lex posterior</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_00006_1</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_00006_1</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Choque constitucional</category>
+      <description>Choque constitucional (severidad alta): 00006-2026-2031-CR (En comisión) frente a Constitución Política del Perú de 1993, Art. 77. El artículo 3 busca exonerar anticipadamente al Poder Judicial de las 'disposiciones equivalentes' que se aprueben en las Leyes de Presupuesto de años fiscales futuros. Conforme a los artículos 77 y 103 de la Constitución, las leyes anuales de presupuesto tienen vigencia anual y el mismo rango legal, por lo que una ley ordinaria de 2026 no puede inmunizar a una entidad frente a prohibiciones que el Congreso apruebe en presupuestos posteriores.</description>
+    </item>
+    <item>
+      <title>Exoneración de reglas salariales y de personal sin crédito presupuestario viola el D.L. 1440</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_00006_2</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_00006_2</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Colisión con ley vigente</category>
+      <description>Colisión con ley vigente (severidad alta): 00006-2026-2031-CR (En comisión) frente a Sistema Nacional de Presupuesto Público (D.L. N.° 1440), Art. 34, num. 34.2. El proyecto exonera al Poder Judicial de los topes remunerativos, restricciones de ingreso de personal y límites a modificaciones presupuestarias de los artículos 6, 8 y 9 de la Ley 32513 sin consignar fuente de financiamiento, costo estimado ni sujeción al crédito presupuestario autorizado, en choque directo con el artículo 34.2 del Decreto Legislativo 1440.</description>
+    </item>
+    <item>
+      <title>Dos proyectos en trámite incorporan literales i) distintos al mismo artículo 60 de la LOGR</title>
+      <link>https://leyes-pe.crafter.ing/congreso?id=PL_CROSS_LOGR60_I</link>
+      <guid isPermaLink="false">leyes-pe:congreso:PL_CROSS_LOGR60_I</guid>
+      <pubDate>Thu, 10 Dec 2026 19:45:00 -0500</pubDate>
+      <category>Colisión entre proyectos</category>
+      <description>Colisión entre proyectos (severidad media): 00019-2026-2031-CD y 00410-2026-2031-CD (En debate en el Pleno; Con dictamen) frente a Ley Orgánica de Gobiernos Regionales (Ley N.° 27867), Art. 60, lit. h). El artículo 60 de la Ley Orgánica de Gobiernos Regionales (Ley N.° 27867) termina actualmente en el literal h). Dos dictámenes activos de distintas bancadas ocupan el mismo espacio libre: el PL 00019-2026-2031-CD (En debate en el Pleno, Juntos por el Perú) incorpora un literal i) sobre recursos para municipalidades de centros poblados, mientras el PL 00410-2026-2031-CD (Con dictamen, Fuerza Popular) incorpora otro literal i) sobre barreras a la participación laboral de mujeres.</description>
+    </item>
+    <item>
+      <title>00041-2026-2031-S · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00041-2026-2031-S</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00041-2026-2031-S</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Senado de la República · En agenda del Pleno · Proponente: Cámara de Diputados. PROPUESTA LEGISLATIVA REMITIDA POR LA CÁMARA DE DIPUTADOS - LEY QUE MODIFICA LA LEY 32712 - PROYECTO DE LEY QUE FOMENTA LA COLABORACIÓN ENTRE LOS GOBIERNOS REGIONALES Y LOS GOBIERNOS LOCALES A FAVOR DE LA POLICÍA NACIONAL DEL PERÚ Y LA AUTORIDAD MARÍTIMA NACIONAL, CON LA FINALIDA…… Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>01091-2026-2031-CD · En reconsideración</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=01091-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:01091-2026-2031-CD</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En reconsideración · Bancada: Partido Cívico Obras. PROPOSICIÓN DE RESOLUCIÓN LEGISLATIVA DE LA CÁMARA DE DIPUTADOS CON LA QUE SE IMPONE AL DIPUTADO JULIAN LUIS PÉREZ MALLQUI LA SANCIÓN DE SUSPENSIÓN EN EL EJERCICIO DEL CARGO Y DESCUENTO DE SUS HABERES POR CIENTO VEINTE DÍAS DE LEGISLATURA…… Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00040-2026-2031-S · En agenda del Pleno del Senado</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00040-2026-2031-S</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00040-2026-2031-S</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Senado de la República · En agenda del Pleno del Senado · Proponente: Cámara de Diputados. PROPUESTA LEGISLATIVA REMITIDA POR LA CÁMARA DE DIPUTADOS - PROYECTO DE LEY DE LA PEQUEÑA MINERÍA Y MINERÍA ARTESANAL Revisión de leyes-pe: con choques verificados, 6 choques verificados.</description>
+    </item>
+    <item>
+      <title>00007-2026-2031-CR · En agenda del Pleno del Congreso</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00007-2026-2031-CR</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00007-2026-2031-CR</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Congreso de la República · En agenda del Pleno del Congreso · Proponente: Congreso de la República. PROYECTO DE RESOLUCIÓN LEGISLATIVA DEL CONGRESO QUE DELEGA EN LA COMISIÓN PERMANENTE LA FACULTAD DE LEGISLAR - LA JUNTA DE PORTAVOCES CONJUNTA, EN SESIÓN DEL 4 DE DICIEMBRE DE 2026, ACORDÓ DELEGAR FACULTADES LEGISLATIVAS A LA COMISIÓN PERMANENTE…… Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00033-2026-2031-S · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00033-2026-2031-S</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00033-2026-2031-S</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Senado de la República · Con dictamen · Proponente: Cámara de Diputados. PROPUESTA LEGISLATIVA REMITIDA POR LA CÁMARA DE DIPUTADOS - PROYECTO DE LEY QUE PROMUEVE LA ENTREGA VOLUNTARIA DE ARMAS DE FUEGO ILEGALES O IRREGULARES DE USO CIVIL Y DE ARMAS DE FUEGO DE USO POLICIAL O MILITAR, MUNICIONES, EXPLOSIVOS Y GRANADAS, A FIN DE CONTRIBUIR AL FORTALECIM…… Revisión de leyes-pe: sin choques confirmados.</description>
+    </item>
+    <item>
+      <title>00947-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00947-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00947-2026-2031-CD</guid>
+      <pubDate>Wed, 25 Nov 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 27337, CÓDIGO DE LOS NIÑOS Y ADOLESCENTES, A FIN DE GARANTIZAR EL CUMPLIMIENTO DEL RÉGIMEN DE VISITAS Y PROTEGER EL INTERÉS SUPERIOR DEL NIÑO. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00915-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00915-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00915-2026-2031-CD</guid>
+      <pubDate>Mon, 23 Nov 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Partido Cívico Obras. PROPOSICIÓN LEGISLATIVA QUE OPTIMIZA EL SISTEMA DE VIDEOVIGILANCIA INTEGRADA, INTEROPERABILIDAD TECNOLÓGICA Y ARTICULACIÓN OPERATIVA POLICIAL CON LOS GOBIERNOS REGIONALES Y LOCALES PARA LA SEGURIDAD CIUDADANA…… Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00023-2026-2031-S · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00023-2026-2031-S</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00023-2026-2031-S</guid>
+      <pubDate>Tue, 17 Nov 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Senado de la República · Con dictamen · Proponente: Cámara de Diputados. PROPUESTA LEGISLATIVA REMITIDA POR LA CÁMARA DE DIPUTADOS - PROYECTO DE LEY QUE MODIFICA EL CÓDIGO PENAL, DECRETO LEGISLATIVO 635, Y EL NUEVO CÓDIGO PROCESAL PENAL, DECRETO LEGISLATIVO 957, Y DEROGA LA LEY 32104, LEY QUE PRECISA LA APLICACIÓN DEL PÁRRAFO SEGUNDO DEL ARTÍCULO 84 D…… Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00824-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00824-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00824-2026-2031-CD</guid>
+      <pubDate>Wed, 11 Nov 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE FORTALECE LA CAPACIDAD DE RESPUESTA Y DE REHABILITACIÓN DE LOS GOBIERNOS REGIONALES Y LOCALES ANTE EL FENÓMENO EL NIÑO. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00782-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00782-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00782-2026-2031-CD</guid>
+      <pubDate>Fri, 06 Nov 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE OPTIMIZA EL MONITOREO Y LA VIDEOVIGILANCIA A CARGO DE LOS GOBIERNOS REGIONALES Y GOBIERNOS LOCALES PARA LA PREVENCIÓN DEL DELITO Y LA SEGURIDAD CIUDADANA. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00721-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00721-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00721-2026-2031-CD</guid>
+      <pubDate>Fri, 30 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Ahora Nación. PROPOSICIÓN LEGISLATIVA PARA GARANTIZAR LOS DERECHOS DE TRABAJADORES DE LAS EMPRESAS PRESTADORAS DE SERVICIOS DE AGUA POTABLE Y SANEAMIENTO PÚBLICAS DE ACCIONARIADO MUNICIPAL. Revisión de leyes-pe: con choques verificados, 4 choques verificados.</description>
+    </item>
+    <item>
+      <title>00632-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00632-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00632-2026-2031-CD</guid>
+      <pubDate>Wed, 21 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL ARTÍCULO 3 DE LA LEY N.° 30580 PARA GARANTIZAR LA CONTINUIDAD DE LA CADENA LOGÍSTICA Y FACILITAR LA PARTICIPACIÓN DE EMBARCACIONES NACIONALES Y EXTRANJERAS ANTE SITUACIONES DE EMERGENCIA. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00603-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00603-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00603-2026-2031-CD</guid>
+      <pubDate>Mon, 19 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE INCENTIVA LA PARTICIPACIÓN DE EMPRESAS EXTRANJERAS ESPECIALIZADAS EN LA CONSTRUCCIÓN Y GESTIÓN DE CENTROS PENITENCIARIOS PARA FORTALECER LA LUCHA CONTRA EL CRIMEN. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00582-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00582-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00582-2026-2031-CD</guid>
+      <pubDate>Tue, 13 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 31336, LEY NACIONAL DEL CÁNCER, PARA FORTALECER LA OPORTUNIDAD Y CONTINUIDAD DE LA ATENCIÓN ONCOLÓGICA. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00568-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00568-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00568-2026-2031-CD</guid>
+      <pubDate>Mon, 12 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL DECRETO LEGISLATIVO 1297 PARA INCORPORAR DISPOSICIONES SOBRE LA COLABORACIÓN DE INSTITUCIONES PRIVADAS SIN FINES DE LUCRO PARA LA PROTECCIÓN DE NIÑAS, NIÑOS Y ADOLESCENTES SIN CUIDADOS PARENTALES O EN RIESGO DE PERDERLOS. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00559-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00559-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00559-2026-2031-CD</guid>
+      <pubDate>Fri, 09 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE ESTABLECE LA RESPONSABILIDAD PENAL DE ADULTOS PARA ADOLESCENTES DE 14 A 17 AÑOS POR DELITOS GRAVES Revisión de leyes-pe: sin choques confirmados.</description>
+    </item>
+    <item>
+      <title>00542-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00542-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00542-2026-2031-CD</guid>
+      <pubDate>Wed, 07 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Juntos por el Perú. PROPOSICIÓN LEGISLATIVA QUE INCORPORA EL NOMBRE DEL PAPA LEÓN XIV A LA DENOMINACIÓN DE LA UNIVERSIDAD NACIONAL AUTÓNOMA DE CHICLAYO Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00543-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00543-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00543-2026-2031-CD</guid>
+      <pubDate>Wed, 07 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Partido del Buen Gobierno. PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL NUEVO CÓDIGO PROCESAL PENAL Y EL CÓDIGO PENAL MILITAR POLICIAL PARA GARANTIZAR EL PRINCIPIO DEL JUEZ NATURAL, LA EFICACIA DE LA ACCIÓN PENAL Y LA TUTELA JUDICIAL EFECTIVA…… Revisión de leyes-pe: sin choques confirmados.</description>
+    </item>
+    <item>
+      <title>00515-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00515-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00515-2026-2031-CD</guid>
+      <pubDate>Tue, 06 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Partido Cívico Obras. PROPOSICIÓN LEGISLATIVA QUE GARANTIZA EL DERECHO DE ACCESO A LA INFORMACIÓN DEL TACÓGRAFO DIGITAL Y SISTEMAS DE VIDEOVIGILANCIA VEHICULAR COMO MECANISMO DE PROTECCIÓN AL USUARIO DE TRANSPORTE TERRESTRE. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00532-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00532-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00532-2026-2031-CD</guid>
+      <pubDate>Tue, 06 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Partido Cívico Obras. PROPOSICIÓN LEGISLATIVA QUE INCORPORA UNA BONIFICACIÓN EN LOS CONCURSOS PÚBLICOS DE MÉRITOS A FAVOR DE LOS BOMBEROS ACTIVOS DEL CUERPO GENERAL DE BOMBEROS VOLUNTARIOS DEL PERÚ. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00480-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00480-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00480-2026-2031-CD</guid>
+      <pubDate>Fri, 02 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE FORTALECE LA RESPUESTA FRENTE A LOS DELITOS GRAVES COMETIDOS POR ADOLESCENTES Y SANCIONA SU RECLUTAMIENTO CRIMINAL. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00500-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00500-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00500-2026-2031-CD</guid>
+      <pubDate>Fri, 02 Oct 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Ahora Nación. PROPOSICIÓN LEGISLATIVA QUE FORTALECE LA PROTECCIÓN, CONSERVACIÓN DE FUENTES DE AGUA, GLACIARES Y ECOSISTEMAS DE MONTAÑA Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00461-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00461-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00461-2026-2031-CD</guid>
+      <pubDate>Wed, 30 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Proponente: Poder Ejecutivo. PROPOSICIÓN LEGISLATIVA QUE ESTABLECE UN PERIODO DE MORATORIA PARA LA CREACIÓN Y AUTORIZACIÓN DE FUNCIONAMIENTO DE NUEVAS UNIVERSIDADES PÚBLICA. Revisión de leyes-pe: sin choques confirmados.</description>
+    </item>
+    <item>
+      <title>00440-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00440-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00440-2026-2031-CD</guid>
+      <pubDate>Mon, 28 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 32461, A FIN DE CAMBIAR LA DENOMINACIÓN DE LA UNIVERSIDAD NACIONAL AUTÓNOMA DE CHICLAYO POR LA DE UNIVERSIDAD NACIONAL LEÓN XIV DE CHICLAYO. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00447-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00447-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00447-2026-2031-CD</guid>
+      <pubDate>Mon, 28 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE FORTALECE LA PROTECCIÓN PENAL DE NIÑOS Y ADOLESCENTES FRENTE AL USO MALICIOSO DE SISTEMAS BASADOS EN INTELIGENCIA ARTIFICIAL Y REGULA EL RETIRO URGENTE DE CONTENIDO DIGITAL LESIVO…… Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00435-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00435-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00435-2026-2031-CD</guid>
+      <pubDate>Fri, 25 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE ESTABLECE MEDIDAS ESPECIALES PARA LA PROTECCIÓN DE LAS ESPECIES NATIVAS DE ALGARROBO. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00428-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00428-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00428-2026-2031-CD</guid>
+      <pubDate>Wed, 23 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Juntos por el Perú. PROPOSICIÓN LEGISLATIVA QUE FORTALECE LA PROTECCIÓN DE LA HOJA DE COCA Y SUS USOS CULTURALES TRADICIONALES, Y PROMUEVE LA INVESTIGACIÓN CIENTÍFICA, EL DESARROLLO TECNOLÓGICO Y EL APROVECHAMIENTO LÍCITO. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00413-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00413-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00413-2026-2031-CD</guid>
+      <pubDate>Tue, 22 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Partido del Buen Gobierno. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY Nº 28044, LEY GENERAL DE EDUCACIÓN, PARA GARANTIZAR LA CONTINUIDAD Y NIVELACIÓN EDUCATIVA DE NIÑAS, NIÑOS Y ADOLESCENTES EN SITUACIÓN DE EXTRAEDAD O ATRASO ESCOLAR. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00415-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00415-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00415-2026-2031-CD</guid>
+      <pubDate>Tue, 22 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Juntos por el Perú. PROPOSICIÓN LEGISLATIVA QUE FORTALECE LA ATENCIÓN DE EMERGENCIAS Y DEL FENÓMENO EL NIÑO MEDIANTE OBRAS POR IMPUESTOS, SERVICIOS POR IMPUESTOS Y OTROS MECANISMOS DE INVERSIÓN Y EJECUCIÓN DE MANERA OPORTUNA. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00410-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00410-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00410-2026-2031-CD</guid>
+      <pubDate>Mon, 21 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 27972, LEY ORGÁNICA DE MUNICIPALIDADES, PARA PROMOVER LA AUTONOMÍA DE LAS MUJERES VÍCTIMAS DE VIOLENCIA MEDIANTE LA ESTRATEGIA DE DESARROLLO MUNICIPAL “FLORECE MUJER”. Revisión de leyes-pe: con choques verificados, 1 choque verificado.</description>
+    </item>
+    <item>
+      <title>00362-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00362-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00362-2026-2031-CD</guid>
+      <pubDate>Fri, 18 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Proponente: Poder Ejecutivo. PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL DECRETO LEGISLATIVO 1126, DECRETO LEGISLATIVO QUE ESTABLECE MEDIDAS DE CONTROL EN LOS INSUMOS QUÍMICOS Y PRODUCTOS FISCALIZADOS, MAQUINARIAS Y EQUIPOS UTILIZADOS PARA LA ELABORACIÓN DE DROGAS ILÍCITAS, RESPECTO DE LA BAJA DEFINITIVA DE LA I…… Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00371-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00371-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00371-2026-2031-CD</guid>
+      <pubDate>Fri, 18 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Proponente: Poder Ejecutivo. PROPOSICIÓN LEGISLATIVA QUE ESTABLECE LA UNIVERSALIZACIÓN DE LA FORTIFICACIÓN DEL ARROZ DESTINADO AL CONSUMO HUMANO DIRECTO ACTUALIZACIÓN DE CONFORMIDAD CON LA SEGUNDA DISPOSICIÓN COMPLEMENTARIA TRANSITORIA DEL REGLAMENTO DEL CONGRESO - (ANTES PL 07940/2023-CR - CONGRESO) Revisión de leyes-pe: nota de cita.</description>
+    </item>
+    <item>
+      <title>00385-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00385-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00385-2026-2031-CD</guid>
+      <pubDate>Fri, 18 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Proponente: Poder Ejecutivo. ACTUALIZACIÓN DE CONFORMIDAD CON LA SEGUNDA DISPOSICIÓN COMPLEMENTARIA TRANSITORIA DEL REGLAMENTO DEL CONGRESO - (ANTES PL 9305/2024-CR - CONGRESO). PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 31980, LEY DE CREACIÓN DE UN RÉGIMEN ESPECIAL PARA EL CENTRO HISTÓRICO DE LIMA, A FIN D…… Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00305-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00305-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00305-2026-2031-CD</guid>
+      <pubDate>Thu, 17 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Proponente: Poder Ejecutivo. PROPOSICIÓN LEGISLATIVA DE PROMOCIÓN Y REACTIVACIÓN DE LA MICRO Y PEQUEÑA EMPRESA (MYPE) ALIMENTARIA A TRAVÉS DE LA IMPLEMENTACIÓN DE LA CERTIFICACIÓN DEL SISTEMA DE ANÁLISIS DE PELIGROS Y PUNTOS CRÍTICOS DE CONTROL (HACCP) EN EL PERÚ. ACTUALIZACIÓN DE CONFORMIDAD CON LA SEGUNDA…… Revisión de leyes-pe: sin choques confirmados.</description>
+    </item>
+    <item>
+      <title>00279-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00279-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00279-2026-2031-CD</guid>
+      <pubDate>Wed, 16 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Proponente: Poder Ejecutivo. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 28553, LEY GENERAL DE PROTECCIÓN A LAS PERSONAS CON DIABETES, CON LA FINALIDAD DE AMPLIAR LAS MEDIDAS PARA PREVENIR Y TRATAR DICHA ENFERMEDAD. ACTUALIZACIÓN DE CONFORMIDAD CON LA SEGUNDA DISPOSICIÓN COMPLEMENTARIA TRANSITORIA DEL REGLAM…… Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00235-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00235-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00235-2026-2031-CD</guid>
+      <pubDate>Tue, 15 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Proponente: Poder Ejecutivo. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 27336, LEY DE DESARROLLO DE LAS FUNCIONES Y FACULTADES DEL ORGANISMO SUPERVISOR DE INVERSIÓN PRIVADA EN TELECOMUNICACIONES - OSIPTEL, PARA EXTENDER EL PERIODO DE CONSERVACIÓN DEL REGISTRO DE LLAMADAS. ACTUALIZACIÓN DE CONFORMIDAD CON LA…… Revisión de leyes-pe: sin choques confirmados.</description>
+    </item>
+    <item>
+      <title>00238-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00238-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00238-2026-2031-CD</guid>
+      <pubDate>Tue, 15 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 27056, LEY DE CREACIÓN DEL SEGURO SOCIAL DE SALUD (ESSALUD), PARA FORTALECER LA ATENCIÓN OPORTUNA DE SUS ASEGURADOS. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00211-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00211-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00211-2026-2031-CD</guid>
+      <pubDate>Mon, 14 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA DE RESPUESTA INMEDIATA FRENTE AL DELITO Y LAS EMERGENCIAS CON VIDEOVIGILANCIA PRIVADA Y APOYO AÉREO. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00201-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00201-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00201-2026-2031-CD</guid>
+      <pubDate>Fri, 11 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE FORTALECE EL ACCESO A LAS PRESTACIONES DE SALUD MEDIANTE LA ATENCIÓN DOMICILIARIA DE LAS PERSONAS CON DISCAPACIDAD SEVERA. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00184-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00184-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00184-2026-2031-CD</guid>
+      <pubDate>Thu, 10 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE GARANTIZA PRECIOS JUSTOS DE LOS MEDICAMENTOS EN LAS FARMACIAS DE LOS ESTABLECIMIENTOS DE SALUD PRIVADOS PARA EVITAR PERJUDICAR AL CONSUMIDOR. Revisión de leyes-pe: con choques verificados, 2 choques verificados.</description>
+    </item>
+    <item>
+      <title>00189-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00189-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00189-2026-2031-CD</guid>
+      <pubDate>Thu, 10 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Partido Cívico Obras. PROPOSICIÓN LEGISLATIVA QUE GARANTIZA EL PROCESO DE LOS DELITOS COMUNES ATRIBUIDOS AL PERSONAL POLICIAL Y MILITAR Y OTORGA SEGURIDAD JURÍDICA A QUIEN ACTÚA EN CUMPLIMIENTO LEGÍTIMO DE SU FUNCIÓN Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00190-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00190-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00190-2026-2031-CD</guid>
+      <pubDate>Thu, 10 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Juntos por el Perú. PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL DECRETO LEGISLATIVO 1158 Y FORTALECE LA SUPERVISIÓN INOPINADA Y BASADA EN RIESGO DE LOS SERVICIOS DE SALUD, CON ÉNFASIS EN LA PROTECCIÓN DE POBLACIONES EN SITUACIÓN DE VULNERABILIDAD Y LA PREVENCIÓN DE RIESGOS EN SALUD MATERNA. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00157-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00157-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00157-2026-2031-CD</guid>
+      <pubDate>Tue, 08 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL DECRETO LEGISLATIVO 1057, DECRETO LEGISLATIVO QUE REGULA EL RÉGIMEN ESPECIAL DE CONTRATACIÓN ADMINISTRATIVA DE SERVICIOS, PARA PROTEGER LOS DERECHOS LABORALES DE LOS TRABAJADORES CON DIAGNÓSTICO DE CÁNCER…… Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00150-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00150-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00150-2026-2031-CD</guid>
+      <pubDate>Mon, 07 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA LEY QUE GARANTIZA EL ACCESO OPORTUNO A LOS SERVICIOS DE SALUD EN SITUACIONES DE EMERGENCIA Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00153-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00153-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00153-2026-2031-CD</guid>
+      <pubDate>Mon, 07 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE FORTALECE LOS SERVICIOS DE ATENCIÓN CONSULAR A LOS PERUANOS EN EL EXTERIOR MEDIANTE EL CENTRO DE RESPUESTA RÁPIDA (CRR) Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00134-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00134-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00134-2026-2031-CD</guid>
+      <pubDate>Fri, 04 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE FORTALECE LOS CENTROS DE VIDEOVIGILANCIA DE LOS GOBIERNOS REGIONALES, MUNICIPALIDADES PROVINCIALES Y MUNICIPALIDADES DISTRITALES, CON MIEMBROS DE LA POLICIA NACIONAL DEL PERÚ. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00111-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00111-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00111-2026-2031-CD</guid>
+      <pubDate>Tue, 01 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Partido del Buen Gobierno. PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL ARTÍCULO 34 DEL CÓDIGO PENAL PARA AMPLIAR LA PRESTACIÓN DE SERVICIOS A LA COMUNIDAD EN PROGRAMAS PÚBLICOS DE INTERÉS NACIONAL. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00112-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00112-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00112-2026-2031-CD</guid>
+      <pubDate>Tue, 01 Sep 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 31733, LEY DEL INSTITUTO GEOFÍSICO DEL PERÚ, PARA FORTALECER LA INVESTIGACIÓN Y LA INFRAESTRUCTURA CIENTIFICA EN ASTRONOMÍA. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00099-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00099-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00099-2026-2031-CD</guid>
+      <pubDate>Mon, 31 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE FORTALECE EL SISTEMA NACIONAL DE SEGURIDAD CIUDADANA MEDIANTE LA CREACIÓN DE LA RED NACIONAL INTEGRADA DE VIDEOVIGILANCIA Y RESPUESTA INMEDIATA. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00102-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00102-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00102-2026-2031-CD</guid>
+      <pubDate>Mon, 31 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE IMPULSA LA PREVENCIÓN Y RIESGO DE DESASTRES MEDIANTE LA EJECUCIÓN DE OBRAS POR IMPUESTOS DURANTE ESTADOS DE EMERGENCIA. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00094-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00094-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00094-2026-2031-CD</guid>
+      <pubDate>Thu, 27 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL CÓDIGO PENAL PARA INCORPORAR LA EXPLOTACIÓN PARA LA COMISIÓN DE ACTIVIDADES DELICTIVAS COMO FINALIDAD DE LA TRATA DE PERSONAS Y ESTABLECER LA NO PUNIBILIDAD DE SUS VÍCTIMAS. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00092-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00092-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00092-2026-2031-CD</guid>
+      <pubDate>Wed, 26 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Ahora Nación. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 28044, LEY GENERAL DE EDUCACIÓN, PARA GARANTIZAR LA CONTINUIDAD EDUCATIVA DE NIÑAS, NIÑOS Y ADOLESCENTES EN SITUACIÓN DE EXTRAEDAD Y ATRASO ESCOLAR Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00090-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00090-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00090-2026-2031-CD</guid>
+      <pubDate>Mon, 24 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 29230, LEY QUE IMPULSA LA INVERSIÓN PÚBLICA REGIONAL Y LOCAL CON PARTICIPACIÓN DEL SECTOR PRIVADO, PARA ACTUALIZAR LA PRIORIZACIÓN DE INVERSIONES DE PREVENCIÓN Y REDUCCIÓN DEL RIESGO DE DESASTRES MEDIANTE OBRAS POR IMPUESTOS. Revisión de leyes-pe: sin choques confirmados.</description>
+    </item>
+    <item>
+      <title>00085-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00085-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00085-2026-2031-CD</guid>
+      <pubDate>Fri, 21 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE FACILITA Y GARANTIZA EL ACCESO A SERVICIOS DE PROTECCIÓN SOCIAL Y RESIDENCIA A LOS PERUANOS MIGRANTES RETORNADO Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00065-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00065-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00065-2026-2031-CD</guid>
+      <pubDate>Thu, 20 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE ESTABLECE SANCIONES A LA OBSTRUCCIÓN DEL RÉGIMEN DE VISITAS. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00067-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00067-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00067-2026-2031-CD</guid>
+      <pubDate>Thu, 20 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Fuerza Popular. PROPOSICIÓN LEGISLATIVA QUE PROMUEVE LA PARTICIPACIÓN DE LAS FUERZAS ARMADAS EN EL DESARROLLO DE LA INFRAESTRUCTURA DEL PAÍS Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00054-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00054-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00054-2026-2031-CD</guid>
+      <pubDate>Tue, 18 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Ahora Nación. PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 29906 PARA FORTALECER LA PREVENCIÓN, CONTROL DE LA CONTAMINACIÓN Y RECUPERACIÓN AMBIENTAL DEL LAGO TITICACA Y SUS AFLUENTES. Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00045-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00045-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00045-2026-2031-CD</guid>
+      <pubDate>Mon, 17 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL DECRETO LEGISLATIVO 1153, DECRETO LEGISLATIVO QUE REGULA LA POLÍTICA INTEGRAL DE COMPENSACIONES Y ENTREGAS ECONÓMICAS DEL PERSONAL DE LA SALUD AL SERVICIO DEL ESTADO, PARA INCORPORAR A PROFESIONALES EN FORMACIÓN ESPECIALIZADA MEDIANTE RESID…… Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00037-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00037-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00037-2026-2031-CD</guid>
+      <pubDate>Fri, 14 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Renovación Popular. PROPOSICIÓN LEGISLATIVA QUE PROMUEVE EL TURISMO SEGURO Y FORTALECE LA SEGURIDAD OPERACIONAL Y LA VIGILANCIA CONTINUA DEL TRANSPORTE AÉREO TURÍSTICO Y DE LA AVIACIÓN COMERCIAL NO REGULAR Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00019-2026-2031-CD · En debate en el Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00019-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00019-2026-2031-CD</guid>
+      <pubDate>Tue, 11 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En debate en el Pleno · Bancada: Juntos por el Perú. PROPOSICIÓN LEGISLATIVA QUE FORTALECE EL DESARROLLO INTEGRAL DE LAS MUNICIPALIDADES DE CENTROS POBLADOS Revisión de leyes-pe: con choques verificados, 1 choque verificado.</description>
+    </item>
+    <item>
+      <title>00004-2026-2031-CD · Con dictamen</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00004-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00004-2026-2031-CD</guid>
+      <pubDate>Wed, 05 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Con dictamen</category>
+      <description>Cámara de Diputados · Con dictamen · Bancada: Ahora Nación. PROPOSICIÓN LEGISLATIVA QUE DEROGA LA LEY 32735, CONOCIDA COMO LEY DE IMPUNIDAD MILITAR POLICIAL Y RESTITUYE LA COMPETENCIA DE LA JUSTICIA PENAL ORDINARIA Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+    <item>
+      <title>00006-2026-2031-CD · En agenda del Pleno</title>
+      <link>https://leyes-pe.crafter.ing/congreso/mapa?pl=00006-2026-2031-CD</link>
+      <guid isPermaLink="false">leyes-pe:proyecto:00006-2026-2031-CD</guid>
+      <pubDate>Wed, 05 Aug 2026 00:00:00 -0500</pubDate>
+      <category>Agenda y debate</category>
+      <description>Cámara de Diputados · En agenda del Pleno · Bancada: Ahora Nación. PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL CÓDIGO PENAL PARA PREVENIR Y SANCIONAR LA VIOLENCIA SEXUAL DIGITAL MEDIANTE INTELIGENCIA ARTIFICIAL Revisión de leyes-pe: escaneo automático.</description>
+    </item>
+  </channel>
+</rss>

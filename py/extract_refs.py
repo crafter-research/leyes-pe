@@ -28,8 +28,17 @@ REL_REF_RE = re.compile(
     re.I,
 )
 
+# Coordinated designators that share the law named after them
+# (`numeral 4 del artículo 216 o en el artículo 220 de la Ley General de Sociedades`, `artículo 317 y 317-B del Código Penal`).
+COORD_ITEM = (
+    r"(?:(?:,|\by\b|\bo\b|\be\b|\bu\b)\s*(?:en\s+)?(?:el\s+|los\s+|al\s+|del\s+)?(?:art[ií]culos?\s+)?"
+    r"\d+(?:-[A-Z0-9]+)?(?:[°º])?)"
+)
+SUBDIV_ITEM = r"(?:numeral\s+[\d\.]+(?:\))?|inciso\s+[\w]+(?:\))?|literal\s+[a-z](?:\))?|p[aá]rrafo\s+\w+)"
+LEAD_ITEMS = rf"^[\s,]*(?:(?:{COORD_ITEM}|{SUBDIV_ITEM})[\s,]*)*"
+
 EXTERNAL_OTHER_LAW_RE = re.compile(
-    r"^[\s,]*(?:(?:y\s+\d+|numeral\s+[\d\.]+(?:\))?|inciso\s+[\w]+(?:\))?|literal\s+[a-z](?:\))?|p[aá]rrafo\s+\w+)[\s,]*)*"
+    LEAD_ITEMS +
     r"(?:de\s+la\s+|del\s+|de\s+este\s+)?(?:"
     r"Ley\s+(?:N\.?\s*[°º]\.?|Org[aá]nica|General|Marco)?\s*\d+|"
     r"Ley\s+Org[aá]nica|"
@@ -61,6 +70,27 @@ GENERIC_REG_TAIL_RE = re.compile(
 )
 
 TUO_SOURCE_NOTE_RE = re.compile(r"\(\s*Texto\s+(?:seg[úu]n|modificado|incorporado)", re.I)
+
+# `delito(s) previsto(s) en el artículo N`: a criminal offense. When the citing law has no article N, the
+# offense is the one typified in the Código Penal (e.g. `delito previsto en el artículo 108-B` in the Código Procesal Penal).
+CRIME_LIST_ITEM = (
+    r"(?:\d+(?:-[A-Z0-9]+)?(?:\.\d+)*|(?:primer|segundo|tercer|cuarto|quinto|[úu]ltimo)\s+p[aá]rrafo"
+    r"|(?:numeral|inciso|literal)\s+[\w\.]+\)?|p[aá]rrafos?)"
+)
+CRIME_CTX_RE = re.compile(
+    r"\b(?:delitos?|delictiv[oa]s?)\s+(?:previstos?|tipificados?|contemplados?|sancionados?|regulados?|descritos?|comprendidos?)\s+"
+    r"(?:en\s+)?(?:el\s+|los\s+)?(?:art[ií]culos?\s+)?"
+    r"(?:" + CRIME_LIST_ITEM + r"(?:\s*,\s*|\s+[yo]\s+|\s+(?:del|de\s+los|de\s+la)\s+|\s+))*(?:el\s+|los\s+|del\s+)?$",
+    re.I,
+)
+
+# The text itself states that the cited article is no longer in force (`el artículo 713 del Código Procesal Civil
+# fue derogado por ...`, `el derogado artículo 5`): an explanatory remark, not a live remission.
+DECLARED_REPEALED_TAIL_RE = re.compile(
+    r"^(?:\s*(?:de\s+la|del|de)\s+[^.;,\n]{0,90}?)?\s*,?\s*(?:(?:fue|fueron|ha\s+sido|han\s+sido|hab[ií]an?\s+sido|qued[óo]|quedaron)\s+derogad|derogad[oa]s?\s+(?:por|mediante)\b)",
+    re.I,
+)
+DECLARED_REPEALED_PRE_RE = re.compile(r"\b(?:el|los|del|al)\s+derogados?\s+$", re.I)
 
 
 def build_law_patterns(catalog: dict) -> list[tuple[str, re.Pattern]]:
@@ -137,11 +167,7 @@ def resolve_target_law(
         return None, "external_out_of_catalog"
 
     near_tail = tail[:95]
-    if re.match(
-        r"^[\s,]*(?:(?:y\s+\d+|numeral\s+[\d\.]+(?:\))?|inciso\s+[\w]+(?:\))?|literal\s+[a-z](?:\))?|p[aá]rrafo\s+\w+)[\s,]*)*(?:de\s+la\s+|del\s+|de\s+)",
-        near_tail,
-        re.I,
-    ):
+    if re.match(LEAD_ITEMS + r"(?:de\s+la\s+|del\s+|de\s+)", near_tail, re.I):
         # Find earliest matching law in near_tail so "artículo 252 del TUO de la Ley 27444, aprobado por D.S. 004-2019-JUS"
         # resolves to the first named law (DS-006-2026-JUS for Ley 27444), while repealedLaw scan catches DS-004-2019-JUS!
         best: tuple[int, str] | None = None
@@ -192,6 +218,8 @@ def extract_all() -> dict:
     failed_refs: list[dict] = []
     repealed_law_mentions: list[dict] = []
     skipped_out_of_catalog = 0
+    skipped_declared_repealed = 0
+    penal_code = next((pid for pid, pat in patterns if pat.fullmatch("Código Penal")), None)
 
     for lid, law in laws.items():
         if law["status"] != "inForce":
@@ -221,8 +249,12 @@ def extract_all() -> dict:
 
                 raw_num = m.group(1).upper()
                 tail = m.group("tail") or ""
+                lead = text[max(0, m.start() - 120) : m.start() + m.group(0).lower().index("art")]
                 if re.match(r"^\s*(?:de\s+la\s+secci[óo]n|del\s+anexo|del\s+tratado|del\s+convenio|del\s+acuerdo|del\s+estatuto)", tail, re.I):
                     skipped_out_of_catalog += 1
+                    continue
+                if DECLARED_REPEALED_TAIL_RE.match(tail) or DECLARED_REPEALED_PRE_RE.search(lead):
+                    skipped_declared_repealed += 1
                     continue
 
                 dst_id, res_kind = resolve_target_law(law, tail, patterns)
@@ -231,6 +263,14 @@ def extract_all() -> dict:
                     continue
                 if res_kind == "internal_tp":
                     continue
+                if (
+                    res_kind == "internal"
+                    and penal_code
+                    and dst_id != penal_code
+                    and raw_num not in art_index[dst_id]
+                    and CRIME_CTX_RE.search(lead)
+                ):
+                    dst_id, res_kind = penal_code, "external_in_catalog"
 
                 dst_law = laws[dst_id]
                 dst_map = art_index[dst_id]
@@ -391,13 +431,15 @@ def extract_all() -> dict:
         "resolved_live_count": len(dedup_live),
         "failed_refs_count": len(dedup_fail),
         "skipped_out_of_catalog": skipped_out_of_catalog,
+        "skipped_declared_repealed": skipped_declared_repealed,
         "resolved_live": dedup_live,
         "failed_refs": dedup_fail,
     }
     REFS_PATH.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(
         f"Refs extracted: live_proved_candidates={len(dedup_live)}, "
-        f"failed_ref_candidates={len(dedup_fail)}, out_of_catalog_skipped={skipped_out_of_catalog}"
+        f"failed_ref_candidates={len(dedup_fail)}, out_of_catalog_skipped={skipped_out_of_catalog}, "
+        f"declared_repealed_skipped={skipped_declared_repealed}"
     )
     return out
 

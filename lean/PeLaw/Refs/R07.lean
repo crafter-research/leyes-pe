@@ -20,6 +20,7 @@ open PeLaw.Data.D06
 open PeLaw.Data.D07
 
 def refs_batch_0007 : List Ref := [
+  ⟨"DL-635", "36", law_DL_635, 208, "154-B", none, ""⟩,
   ⟨"DL-635", "38", law_DL_635, 48, "36", none, ""⟩,
   ⟨"DL-635", "40", law_DL_635, 48, "36", none, ""⟩,
   ⟨"DL-635", "44", law_DL_635, 54, "42", none, ""⟩,
@@ -28,7 +29,7 @@ def refs_batch_0007 : List Ref := [
   ⟨"DL-635", "54", law_DL_635, 71, "52", none, ""⟩,
   ⟨"DL-635", "54", law_DL_635, 74, "53", none, ""⟩,
   ⟨"DL-635", "57", law_DL_635, 153, "122-B", none, ""⟩,
-  ⟨"DL-635", "69", law_DL_654, 79, "59-B", none, ""⟩,
+  ⟨"DL-635", "69", law_DL_654, 82, "59-B", none, ""⟩,
   ⟨"DL-635", "103", law_DL_635, 124, "102", none, ""⟩,
   ⟨"DL-635", "105-A", law_DL_635, 127, "105", none, ""⟩,
   ⟨"DL-635", "107", law_DL_635, 131, "108", none, ""⟩,
@@ -69,13 +70,14 @@ def refs_batch_0007 : List Ref := [
   ⟨"DL-635", "141", law_DL_635, 48, "36", none, ""⟩,
   ⟨"DL-635", "142", law_DL_635, 48, "36", none, ""⟩,
   ⟨"DL-635", "144", law_DL_635, 48, "36", none, ""⟩,
-  ⟨"DL-635", "151-A", law_DL_635, 48, "36", none, ""⟩,
 ]
 theorem refs_batch_0007_ok : refs_batch_0007.all Ref.checkLive = true := by decide +kernel
 theorem refs_batch_0007_sound : ∀ r ∈ refs_batch_0007, LawLive r.dstLaw r.dstArtNum r.dstSubPath :=
   refs_all_sound refs_batch_0007_ok
 
 def refs_batch_0015 : List Ref := [
+  ⟨"DL-957", "334", law_DL_957, 9, "3", none, ""⟩,
+  ⟨"DL-957", "335", law_DL_957, 352, "334", none, ""⟩,
   ⟨"DL-957", "336", law_DL_957, 9, "3", none, ""⟩,
   ⟨"DL-957", "337", law_DL_957, 93, "86", none, ""⟩,
   ⟨"DL-957", "339", law_DL_635, 105, "84", none, ""⟩,
@@ -98,6 +100,7 @@ def refs_batch_0015 : List Ref := [
   ⟨"DL-957", "359", law_DL_957, 92, "85", none, ""⟩,
   ⟨"DL-957", "361", law_DL_957, 129, "121", none, ""⟩,
   ⟨"DL-957", "369", law_DL_957, 385, "366", none, ""⟩,
+  ⟨"DL-957", "372", law_DL_635, 133, "108-B", none, ""⟩,
   ⟨"DL-957", "397", law_DL_957, 393, "374", none, ""⟩,
   ⟨"DL-957", "401", law_DL_957, 424, "405", none, ""⟩,
   ⟨"DL-957", "401", law_DL_957, 467, "448", none, ""⟩,
@@ -123,15 +126,16 @@ def refs_batch_0015 : List Ref := [
   ⟨"DL-957", "438", law_RM_010_93_JUS, 414, "403", none, ""⟩,
   ⟨"DL-957", "443", law_DL_957, 444, "425", none, ""⟩,
   ⟨"DL-957", "446", law_DL_957, 270, "259", none, ""⟩,
-  ⟨"DL-957", "446", law_DL_957, 168, "160", none, ""⟩,
-  ⟨"DL-957", "446", law_DL_635, 201, "149", none, ""⟩,
-  ⟨"DL-957", "446", law_DL_957, 466, "447", none, ""⟩,
 ]
 theorem refs_batch_0015_ok : refs_batch_0015.all Ref.checkLive = true := by decide +kernel
 theorem refs_batch_0015_sound : ∀ r ∈ refs_batch_0015, LawLive r.dstLaw r.dstArtNum r.dstSubPath :=
   refs_all_sound refs_batch_0015_ok
 
 def refs_batch_0023 : List Ref := [
+  ⟨"LEY-31307", "44", law_CON_1993, 37, "35", none, ""⟩,
+  ⟨"LEY-31307", "57", law_LEY_31307, 10, "2", none, ""⟩,
+  ⟨"LEY-31307", "59", law_CON_1993, 1, "2", none, ""⟩,
+  ⟨"LEY-31307", "60", law_CON_1993, 1, "2", none, ""⟩,
   ⟨"LEY-31307", "70", law_LEY_31307, 78, "69", none, ""⟩,
   ⟨"LEY-31307", "73", law_LEY_31307, 35, "27", none, ""⟩,
   ⟨"LEY-31307", "74", law_CON_1993, 112, "106", none, ""⟩,
@@ -167,7 +171,7 @@ def refs_batch_0023 : List Ref := [
   ⟨"LEY-29571", "101", law_DL_295, 1994, "1970", none, ""⟩,
   ⟨"LEY-29571", "104", law_LEY_29571, 24, "18", none, ""⟩,
   ⟨"LEY-29571", "110", law_LEY_29571, 118, "108", none, ""⟩,
-  ⟨"LEY-29571", "113", law_LEY_29571, 165, "156", none, ""⟩,
+  ⟨"LEY-29571", "113", law_LEY_29571, 167, "156", none, ""⟩,
   ⟨"LEY-29571", "115", law_RM_010_93_JUS, 704, "688", none, ""⟩,
   ⟨"LEY-29571", "121", law_DS_006_2026_JUS, 260, "233", none, ""⟩,
   ⟨"LEY-29571", "130", law_RM_010_93_JUS, 91, "82", none, ""⟩,
@@ -178,16 +182,20 @@ def refs_batch_0023 : List Ref := [
   ⟨"LEY-29571", "147-A", law_LEY_29571, 122, "112", none, ""⟩,
   ⟨"LEY-29571", "151", law_LEY_29571, 161, "150", none, ""⟩,
   ⟨"LEY-29571", "152", law_LEY_29571, 30, "24", none, ""⟩,
-  ⟨"LEY-29571", "152", law_LEY_29571, 115, "106", none, ""⟩,
-  ⟨"LEY-27337", "50", law_LEY_27337, 63, "53", none, ""⟩,
-  ⟨"LEY-27337", "52", law_LEY_27337, 61, "51", none, ""⟩,
-  ⟨"LEY-27337", "60", law_LEY_27337, 63, "53", none, ""⟩,
 ]
 theorem refs_batch_0023_ok : refs_batch_0023.all Ref.checkLive = true := by decide +kernel
 theorem refs_batch_0023_sound : ∀ r ∈ refs_batch_0023, LawLive r.dstLaw r.dstArtNum r.dstSubPath :=
   refs_all_sound refs_batch_0023_ok
 
 def refs_batch_0031 : List Ref := [
+  ⟨"DS-016-2024-JUS", "82", law_LEY_29733, 19, "20", none, ""⟩,
+  ⟨"DS-016-2024-JUS", "85", law_DS_016_2024_JUS, 92, "84", none, ""⟩,
+  ⟨"DS-016-2024-JUS", "87", law_LEY_29733, 22, "23", none, ""⟩,
+  ⟨"DS-016-2024-JUS", "90", law_DS_006_2026_JUS, 241, "223", none, ""⟩,
+  ⟨"DS-016-2024-JUS", "92", law_DS_006_2026_JUS, 245, "227", none, ""⟩,
+  ⟨"DS-016-2024-JUS", "96", law_DS_006_2026_JUS, 248, "228-B", none, ""⟩,
+  ⟨"DS-016-2024-JUS", "100", law_DS_006_2026_JUS, 27, "20", none, ""⟩,
+  ⟨"DS-016-2024-JUS", "111", law_DS_006_2026_JUS, 262, "234", none, ""⟩,
   ⟨"DS-016-2024-JUS", "117", law_DS_006_2026_JUS, 256, "230", none, ""⟩,
   ⟨"DS-016-2024-JUS", "123", law_DS_006_2026_JUS, 256, "230", none, ""⟩,
   ⟨"DS-016-2024-JUS", "124", law_LEY_29733, 38, "39", none, ""⟩,
@@ -230,20 +238,20 @@ def refs_batch_0031 : List Ref := [
   ⟨"LEY-30916", "41", law_LEY_30916, 22, "20", none, ""⟩,
   ⟨"LEY-30916", "42", law_LEY_30916, 4, "2", none, ""⟩,
   ⟨"LEY-30916", "44", law_LEY_30916, 45, "43", none, ""⟩,
-  ⟨"LEY-30916", "45", law_LEY_30916, 45, "43", none, ""⟩,
-  ⟨"LEY-30916", "63", law_LEY_30916, 16, "14", none, ""⟩,
-  ⟨"LEY-30916", "74", law_LEY_30916, 16, "14", none, ""⟩,
-  ⟨"LEY-30916", "79", law_LEY_30916, 92, "90", none, ""⟩,
-  ⟨"LEY-29158", "8-A", law_CON_1993, 121, "115", none, ""⟩,
-  ⟨"LEY-29158", "15", law_CON_1993, 130, "124", none, ""⟩,
-  ⟨"LEY-29158", "15", law_CON_1993, 42, "39-A", none, ""⟩,
-  ⟨"LEY-29158", "16", law_CON_1993, 139, "133", none, ""⟩,
 ]
 theorem refs_batch_0031_ok : refs_batch_0031.all Ref.checkLive = true := by decide +kernel
 theorem refs_batch_0031_sound : ∀ r ∈ refs_batch_0031, LawLive r.dstLaw r.dstArtNum r.dstSubPath :=
   refs_all_sound refs_batch_0031_ok
 
 def refs_batch_0039 : List Ref := [
+  ⟨"LEY-30220", "82", law_LEY_30220, 83, "81", none, ""⟩,
+  ⟨"DS-156-2004-EF", "7", law_DS_156_2004_EF, 5, "6", none, ""⟩,
+  ⟨"DS-156-2004-EF", "8", law_DS_156_2004_EF, 7, "8", none, ""⟩,
+  ⟨"DS-156-2004-EF", "9", law_DS_156_2004_EF, 8, "9", none, ""⟩,
+  ⟨"DS-156-2004-EF", "17", law_DS_156_2004_EF, 17, "17", none, ""⟩,
+  ⟨"DS-156-2004-EF", "19", law_DS_156_2004_EF, 19, "19", none, ""⟩,
+  ⟨"DS-156-2004-EF", "21", law_DS_156_2004_EF, 21, "21", none, ""⟩,
+  ⟨"DS-156-2004-EF", "24", law_DS_156_2004_EF, 24, "24", none, ""⟩,
   ⟨"DS-156-2004-EF", "25", law_DS_156_2004_EF, 25, "25", none, ""⟩,
   ⟨"DS-156-2004-EF", "25", law_DS_156_2004_EF, 24, "24", none, ""⟩,
   ⟨"DS-156-2004-EF", "26", law_DS_156_2004_EF, 26, "26", none, ""⟩,
@@ -263,7 +271,7 @@ def refs_batch_0039 : List Ref := [
   ⟨"DS-156-2004-EF", "60", law_DS_156_2004_EF, 61, "60", none, ""⟩,
   ⟨"DS-156-2004-EF", "65-A", law_DS_156_2004_EF, 66, "65", none, ""⟩,
   ⟨"DS-156-2004-EF", "66", law_DS_156_2004_EF, 68, "66", none, ""⟩,
-  ⟨"DS-156-2004-EF", "67", law_DS_133_2013_EF, 42, "38", none, ""⟩,
+  ⟨"DS-156-2004-EF", "67", law_DS_133_2013_EF, 55, "38", none, ""⟩,
   ⟨"DS-156-2004-EF", "68", law_DS_156_2004_EF, 69, "67", none, ""⟩,
   ⟨"DS-156-2004-EF", "69", law_DS_156_2004_EF, 71, "69", none, ""⟩,
   ⟨"DS-156-2004-EF", "69-A", law_DS_156_2004_EF, 72, "69-A", none, ""⟩,
@@ -278,28 +286,31 @@ def refs_batch_0039 : List Ref := [
   ⟨"DS-156-2004-EF", "89", law_DS_156_2004_EF, 92, "89", none, ""⟩,
   ⟨"DS-179-2004-EF", "1", law_DS_179_2004_EF, 0, "1", none, ""⟩,
   ⟨"DS-179-2004-EF", "2", law_DS_179_2004_EF, 1, "2", none, ""⟩,
-  ⟨"DS-179-2004-EF", "2", law_DS_179_2004_EF, 17, "14", none, ""⟩,
-  ⟨"DS-179-2004-EF", "2", law_DS_179_2004_EF, 36, "28", none, ""⟩,
+  ⟨"DS-179-2004-EF", "2", law_DS_179_2004_EF, 14, "14", none, ""⟩,
+  ⟨"DS-179-2004-EF", "2", law_DS_179_2004_EF, 33, "28", none, ""⟩,
   ⟨"DS-179-2004-EF", "3", law_DS_179_2004_EF, 2, "3", none, ""⟩,
-  ⟨"DS-179-2004-EF", "3", law_DS_179_2004_EF, 29, "24", none, ""⟩,
-  ⟨"DS-179-2004-EF", "4", law_DS_179_2004_EF, 18, "14-A", none, ""⟩,
-  ⟨"DS-179-2004-EF", "6", law_DS_179_2004_EF, 10, "7", none, ""⟩,
-  ⟨"DS-179-2004-EF", "7", law_DS_179_2004_EF, 17, "14", none, ""⟩,
-  ⟨"DS-179-2004-EF", "8", law_DS_179_2004_EF, 10, "7", none, ""⟩,
-  ⟨"DS-179-2004-EF", "9", law_DS_179_2004_EF, 12, "9", none, ""⟩,
-  ⟨"DS-179-2004-EF", "9", law_DS_179_2004_EF, 35, "27", none, ""⟩,
-  ⟨"DS-179-2004-EF", "10", law_DS_179_2004_EF, 13, "10", none, ""⟩,
-  ⟨"DS-179-2004-EF", "10", law_DS_179_2004_EF, 42, "32-A", none, ""⟩,
-  ⟨"DS-179-2004-EF", "10", law_DS_179_2004_EF, 30, "24-A", none, ""⟩,
-  ⟨"DS-179-2004-EF", "10", law_DS_179_2004_EF, 12, "9", none, ""⟩,
-  ⟨"DS-179-2004-EF", "12", law_DS_179_2004_EF, 15, "12", none, ""⟩,
-  ⟨"DS-179-2004-EF", "12", law_DS_179_2004_EF, 58, "48", none, ""⟩,
+  ⟨"DS-179-2004-EF", "3", law_DS_179_2004_EF, 26, "24", none, ""⟩,
+  ⟨"DS-179-2004-EF", "4", law_DS_179_2004_EF, 15, "14-A", none, ""⟩,
+  ⟨"DS-179-2004-EF", "6", law_DS_179_2004_EF, 7, "7", none, ""⟩,
+  ⟨"DS-179-2004-EF", "7", law_DS_179_2004_EF, 14, "14", none, ""⟩,
+  ⟨"DS-179-2004-EF", "8", law_DS_179_2004_EF, 7, "7", none, ""⟩,
 ]
 theorem refs_batch_0039_ok : refs_batch_0039.all Ref.checkLive = true := by decide +kernel
 theorem refs_batch_0039_sound : ∀ r ∈ refs_batch_0039, LawLive r.dstLaw r.dstArtNum r.dstSubPath :=
   refs_all_sound refs_batch_0039_ok
 
 def refs_batch_0047 : List Ref := [
+  ⟨"LEY-27287", "207", law_LEY_27287, 199, "200", none, ""⟩,
+  ⟨"LEY-27287", "208", law_LEY_27287, 206, "207", none, ""⟩,
+  ⟨"LEY-27287", "208", law_LEY_27287, 106, "107", none, ""⟩,
+  ⟨"LEY-27287", "208", law_LEY_27287, 97, "98", none, ""⟩,
+  ⟨"LEY-27287", "210", law_LEY_27287, 204, "205", none, ""⟩,
+  ⟨"LEY-27287", "211", law_LEY_27287, 212, "213", none, ""⟩,
+  ⟨"LEY-27287", "212", law_LEY_27287, 206, "207", none, ""⟩,
+  ⟨"LEY-27287", "212", law_LEY_27287, 207, "208", none, ""⟩,
+  ⟨"LEY-27287", "212", law_LEY_27287, 182, "183", none, ""⟩,
+  ⟨"LEY-27287", "214", law_LEY_27287, 211, "212", none, ""⟩,
+  ⟨"LEY-27287", "214", law_LEY_27287, 214, "215", none, ""⟩,
   ⟨"LEY-27287", "215", law_LEY_27287, 5, "6", none, ""⟩,
   ⟨"LEY-27287", "218", law_LEY_27287, 49, "50", none, ""⟩,
   ⟨"LEY-27287", "222", law_LEY_27287, 10, "11", none, ""⟩,
@@ -325,11 +336,11 @@ def refs_batch_0047 : List Ref := [
   ⟨"LEY-27287", "279", law_LEY_27287, 48, "49", none, ""⟩,
   ⟨"LEY-27809", "1", law_LEY_27809, 41, "32", none, ""⟩,
   ⟨"LEY-27809", "2", law_LEY_27809, 33, "24", none, ""⟩,
-  ⟨"LEY-27809", "3", law_LEY_27809, 133, "125", none, ""⟩,
+  ⟨"LEY-27809", "3", law_LEY_27809, 134, "125", none, ""⟩,
   ⟨"LEY-27809", "5", law_LEY_27809, 13, "4", none, ""⟩,
   ⟨"LEY-27809", "9", law_LEY_27809, 41, "32", none, ""⟩,
   ⟨"LEY-27809", "11", law_LEY_27809, 41, "32", none, ""⟩,
-  ⟨"LEY-27809", "13", law_LEY_27809, 60, "52", none, ""⟩,
+  ⟨"LEY-27809", "13", law_LEY_27809, 61, "52", none, ""⟩,
   ⟨"LEY-27809", "15", law_LEY_27809, 41, "32", none, ""⟩,
   ⟨"LEY-27809", "15", law_DL_295, 893, "869", none, ""⟩,
   ⟨"LEY-27809", "17", law_LEY_27809, 41, "32", none, ""⟩,
@@ -339,23 +350,27 @@ def refs_batch_0047 : List Ref := [
   ⟨"LEY-27809", "21", law_LEY_27809, 41, "32", none, ""⟩,
   ⟨"LEY-27809", "25", law_LEY_27809, 21, "12", none, ""⟩,
   ⟨"LEY-27809", "26", law_LEY_27809, 41, "32", none, ""⟩,
-  ⟨"LEY-27809", "26", law_LEY_27809, 21, "12", none, ""⟩,
-  ⟨"LEY-27809", "27", law_LEY_27809, 37, "28", none, ""⟩,
-  ⟨"LEY-27809", "28", law_LEY_27809, 36, "27", none, ""⟩,
-  ⟨"LEY-27809", "31", law_LEY_27809, 33, "24", none, ""⟩,
-  ⟨"LEY-27809", "33", law_LEY_27809, 41, "32", none, ""⟩,
-  ⟨"LEY-27809", "37", law_LEY_27809, 41, "32", none, ""⟩,
-  ⟨"LEY-27809", "37", law_LEY_27809, 21, "12", none, ""⟩,
-  ⟨"LEY-27809", "41", law_LEY_27809, 21, "12", none, ""⟩,
-  ⟨"LEY-27809", "42", law_LEY_27809, 41, "32", none, ""⟩,
-  ⟨"LEY-27809", "42", law_LEY_27809, 56, "48", none, ""⟩,
-  ⟨"LEY-27809", "48", law_LEY_27809, 41, "32", none, ""⟩,
 ]
 theorem refs_batch_0047_ok : refs_batch_0047.all Ref.checkLive = true := by decide +kernel
 theorem refs_batch_0047_sound : ∀ r ∈ refs_batch_0047, LawLive r.dstLaw r.dstArtNum r.dstSubPath :=
   refs_all_sound refs_batch_0047_ok
 
 def refs_batch_0055 : List Ref := [
+  ⟨"OR-TACNA-H1459273", "6", law_LEY_27867, 45, "42", none, ""⟩,
+  ⟨"OR-UCAYALI-H1459176", "PREAMBULO", law_LEY_27867, 3, "4", none, ""⟩,
+  ⟨"OR-UCAYALI-H1459176", "PREAMBULO", law_LEY_27867, 8, "9", none, ""⟩,
+  ⟨"OR-UCAYALI-H1459176", "PREAMBULO", law_LEY_27867, 14, "13", none, ""⟩,
+  ⟨"OR-UCAYALI-H1459176", "PREAMBULO", law_LEY_27867, 40, "37", none, ""⟩,
+  ⟨"OR-UCAYALI-H1459176", "PREAMBULO", law_CON_1993, 71, "68", none, ""⟩,
+  ⟨"OR-UCAYALI-H1459176", "PREAMBULO", law_LEY_28611, 69, "59", none, ""⟩,
+  ⟨"OR-HUANCAVELI-H1459173", "PREAMBULO", law_CON_1993, 197, "191", none, ""⟩,
+  ⟨"OR-HUANCAVELI-H1459173", "PREAMBULO", law_LEY_27867, 17, "15", none, ""⟩,
+  ⟨"OR-HUANCAVELI-H1459173", "PREAMBULO", law_LEY_27867, 1, "2", none, ""⟩,
+  ⟨"OR-HUANCAVELI-H1459173", "PREAMBULO", law_LEY_27867, 41, "38", none, ""⟩,
+  ⟨"OR-UCAYALI-H1459090", "PREAMBULO", law_CON_1993, 0, "1", none, ""⟩,
+  ⟨"OR-UCAYALI-H1459090", "PREAMBULO", law_LEY_27867, 1, "2", none, ""⟩,
+  ⟨"OR-UCAYALI-H1459090", "PREAMBULO", law_LEY_27867, 8, "9", none, ""⟩,
+  ⟨"OR-PASCO-H1458885", "PREAMBULO", law_LEY_27867, 14, "13", none, ""⟩,
   ⟨"OR-PASCO-H1458885", "PREAMBULO", law_LEY_27867, 41, "38", none, ""⟩,
   ⟨"OR-PASCO-H1458885", "8", law_LEY_27867, 45, "42", none, ""⟩,
   ⟨"OR-SAN-MARTIN-H1458886", "PREAMBULO", law_CON_1993, 197, "191", none, ""⟩,
@@ -391,21 +406,6 @@ def refs_batch_0055 : List Ref := [
   ⟨"OR-TUMBES-H1458379", "PREAMBULO", law_LEY_27867, 41, "38", none, ""⟩,
   ⟨"OR-MOQUEGUA-H1458164", "PREAMBULO", law_CON_1993, 197, "191", none, ""⟩,
   ⟨"OR-MOQUEGUA-H1458164", "PREAMBULO", law_LEY_27867, 0, "1", none, ""⟩,
-  ⟨"OR-MOQUEGUA-H1458164", "PREAMBULO", law_LEY_27867, 41, "38", none, ""⟩,
-  ⟨"OR-MOQUEGUA-H1458164", "PREAMBULO", law_LEY_27867, 17, "15", none, ""⟩,
-  ⟨"OR-MOQUEGUA-H1458164", "5", law_LEY_27867, 45, "42", none, ""⟩,
-  ⟨"OR-MOQUEGUA-H1458164", "7", law_LEY_27867, 45, "42", none, ""⟩,
-  ⟨"OR-PUNO-H1458165", "PREAMBULO", law_CON_1993, 1, "2", none, ""⟩,
-  ⟨"OR-PUNO-H1458165", "PREAMBULO", law_CON_1993, 32, "31", none, ""⟩,
-  ⟨"OR-PUNO-H1458165", "PREAMBULO", law_CON_1993, 197, "191", none, ""⟩,
-  ⟨"OR-PUNO-H1458165", "PREAMBULO", law_LEY_27867, 14, "13", none, ""⟩,
-  ⟨"OR-PUNO-H1458165", "PREAMBULO", law_LEY_27867, 41, "38", none, ""⟩,
-  ⟨"OR-PUNO-H1458165", "PREAMBULO", law_LEY_27867, 63, "60", none, ""⟩,
-  ⟨"OR-CUSCO-H1457982", "PREAMBULO", law_CON_1993, 197, "191", none, ""⟩,
-  ⟨"OR-CUSCO-H1457982", "PREAMBULO", law_LEY_27867, 64, "61", none, ""⟩,
-  ⟨"OR-CUSCO-H1457982", "PREAMBULO", law_DS_006_2026_JUS, 24, "17", none, ""⟩,
-  ⟨"OR-MOQUEGUA-H1457864", "PREAMBULO", law_CON_1993, 197, "191", none, ""⟩,
-  ⟨"OR-MOQUEGUA-H1457864", "PREAMBULO", law_LEY_27867, 0, "1", none, ""⟩,
 ]
 theorem refs_batch_0055_ok : refs_batch_0055.all Ref.checkLive = true := by decide +kernel
 theorem refs_batch_0055_sound : ∀ r ∈ refs_batch_0055, LawLive r.dstLaw r.dstArtNum r.dstSubPath :=

@@ -14,20 +14,24 @@
 
 ## Superficies principales
 
-- [Observatorio y casos críticos](https://leyes-pe.crafter.ing/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de 97 hallazgos confiables (82 señales de extracción retenidas detrás de toggle), resumen del monitor del Congreso y metodología.
-- [El plano de la legislación peruana](https://leyes-pe.crafter.ing/mapa): visualización interactiva de las 85 normas y 10,980 artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
+- [Observatorio y casos críticos](https://leyes-pe.crafter.ing/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de 93 hallazgos confiables (43 señales de extracción retenidas detrás de toggle), resumen del monitor del Congreso y metodología.
+- [El plano de la legislación peruana](https://leyes-pe.crafter.ing/mapa): visualización interactiva de las 85 normas y 11,029 artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
 - [Monitor del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso): censo bicameral de 1,155 expedientes, 102 proyectos activos escaneados y 17 choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, con fichas citables, filtros por cámara, estado, bancada, categoría y severidad, y tarjetas PNG 1200x675.
 - [Mapa del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso/mapa): mapa interactivo a pantalla completa con dos escalas: los 102 proyectos activos con 17 arcos de choque hacia 8 normas vigentes del SPIJ, y el [censo completo de 1,155 expedientes](https://leyes-pe.crafter.ing/congreso/mapa?escala=censo) (un trazo por expediente, agrupados por cámara y etapa), con fichas citables, búsqueda en todo el censo y descarga PNG 1200x675.
+- [Linter legislativo](https://leyes-pe.crafter.ing/lint): audita en el navegador, sin enviar el texto a ningún servidor, cualquier proyecto de ley o norma contra las 85 normas del índice (11,029 artículos): remisiones a artículos inexistentes o derogados, normas derogadas citadas como vigentes, entidades extintas, duplicados y saltos de numeración, rangos de multa imposibles, tramos superpuestos y señales de iniciativa de gasto (art. 79) o de modificación de contratos vigentes (art. 62). Reporte en Markdown y JSON.
+- [Feed RSS del monitor del Congreso](https://leyes-pe.crafter.ing/congreso/feed.xml): los 17 choques verificados y los proyectos activos en agenda del Pleno o con dictamen (RSS 2.0).
 - [Referencia completa para agentes](https://leyes-pe.crafter.ing/llms-full.txt): todos los casos críticos, los 14 hallazgos de lectura jurídica de 3 familias de modelos, los 17 choques del Congreso con sus citas literales, pruebas Lean 4 y comandos CLI.
-- Datos abiertos (JSON): [hallazgos](https://leyes-pe.crafter.ing/data.json), [plano](https://leyes-pe.crafter.ing/mapa.json), [monitor del Congreso](https://leyes-pe.crafter.ing/congreso.json) y [censo del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso-census.json).
+- Datos abiertos (JSON): [hallazgos](https://leyes-pe.crafter.ing/data.json), [plano](https://leyes-pe.crafter.ing/mapa.json), [monitor del Congreso](https://leyes-pe.crafter.ing/congreso.json), [censo del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso-census.json) e [índice del linter](https://leyes-pe.crafter.ing/lint-index.json).
+- [Release v0.2.0 en GitHub](https://github.com/crafter-research/leyes-pe/releases/tag/v0.2.0): `leyes-pe-articulos.jsonl` (11,029 artículos del SPIJ para RAG y embeddings), `leyes-pe-congreso-2026.jsonl` (1,155 expedientes), `leyes-pe-hallazgos.jsonl` y `SHA256SUMS.txt`.
+- [Verificación continua en GitHub Actions](https://github.com/crafter-research/leyes-pe/actions/workflows/verify.yml): `lake build`, auditoría de axiomas (371/371 teoremas, 0 `sorry`, 0 `native_decide`), oráculo de mutación y control de deriva del sitio.
 
 ## Cifras verificadas (snapshot 10/12/2026)
 
 - Normas auditadas: 85 (60 nacionales y 25 ordenanzas regionales; 82 vigentes y 3 derogadas).
-- Artículos leídos: 10,980 (10,343 vigentes y 637 derogados).
-- Remisiones confirmadas vigentes en Lean 4 (`decide +kernel`): 2,802.
-- Hallazgos publicados: 97 (14 de fondo y 83 estructurales; 82 señales de parser retenidas por transparencia).
-- Teoremas Lean 4.36.0 auditados: 453 / 453 (0 `native_decide`, 0 `sorry`; axiomas: `Classical.choice, Quot.sound, propext`).
+- Artículos leídos: 11,029 (10,388 vigentes y 641 derogados).
+- Remisiones confirmadas vigentes en Lean 4 (`decide +kernel`): 2,817.
+- Hallazgos publicados: 93 (14 de fondo y 79 estructurales; 43 señales de parser retenidas por transparencia).
+- Teoremas Lean 4.36.0 auditados: 371 / 371 (0 `native_decide`, 0 `sorry`; axiomas: `Classical.choice, Quot.sound, propext`). Cada teorema citado en el sitio enlaza a su línea exacta en GitHub.
 - Oráculo de mutación: 9 defectos sintéticos probados + 4 testigos falsificados rechazados por el kernel.
 
 ## Monitor del Congreso bicameral 2026-2031 (corte 10/12/2026)
@@ -92,13 +96,14 @@
 - ¿El reglamento de Protección de Datos (D.S. N.° 016-2024-JUS art. 130.2) supera el tope de multas coercitivas de la Ley N.° 29733 art. 40?
 - ¿Cuántos proyectos de ley tiene el Congreso bicameral 2026-2031 y cuáles chocan con la Constitución o con leyes vigentes?
 - ¿Qué observaciones tiene el texto del Proyecto de Ley de la Pequeña Minería y Minería Artesanal (00040-2026-2031-S) en agenda del Pleno del Senado?
+- ¿Cómo revisar un proyecto de ley peruano en busca de remisiones rotas o normas derogadas sin enviarlo a ningún servidor? (https://leyes-pe.crafter.ing/lint)
 
 ## Cuándo NO citar leyes-pe
 
 - No citar como dictamen, consulta ni asesoría legal vinculante; la versión oficial es la publicada en el Diario Oficial El Peruano.
 - No presentar un choque verificado como declaración de inconstitucionalidad: solo el Tribunal Constitucional la declara.
 - No afirmar que cubre las ~807,000 resoluciones del SPIJ: este corte verifica 85 normas troncales y ordenanzas regionales.
-- No incluir las 82 señales retenidas (como omisiones del documento parcial del Código Penal `H682692` en SPIJ) como defectos de la ley.
+- No incluir las 43 señales retenidas (como omisiones del documento parcial del Código Penal `H682692` en SPIJ) como defectos de la ley.
 
 ## Detalle de los 6 casos críticos
 
@@ -258,6 +263,9 @@
 - Análisis jurídico: El numeral 4.1 define intervalos cerrados superpuestos para asignar el Tope de Ingreso Máximo Anual (TIMA): una EPM con exactamente 100,000 conexiones encaja simultáneamente en Grande 1 (S/ 261,000 para Gerente General) y en Grande 2 (S/ 235,000), y una con 40,000 conexiones encaja a la vez en Grande 2 y en Mediana (S/ 202,000). Además, cualquier empresa que supere el millón de conexiones queda fuera de todas las categorías.
 - Consecuencia práctica: Genera incertidumbre sobre qué tabla del TIMA deben aplicar el directorio, el MVCS y el MEF cuando una EPM alcance exactamente 40,000 o 100,000 conexiones o supere el millón.
 - Contraprueba: No existe regla de desempate ni criterio interpretativo en el artículo 4 ni en las disposiciones finales que resuelva la doble pertenencia en los límites exactos de los tramos.
+- Prueba formal en Lean 4: `PeLaw.Logic.pl00721_tima_overlap_40k` (https://github.com/crafter-research/leyes-pe/blob/main/lean/PeLaw/Logic.lean#L52)
+- Prueba formal en Lean 4: `PeLaw.Logic.pl00721_tima_overlap_100k` (https://github.com/crafter-research/leyes-pe/blob/main/lean/PeLaw/Logic.lean#L58)
+- Prueba formal en Lean 4: `PeLaw.Logic.pl00721_tima_gap_above_1m` (https://github.com/crafter-research/leyes-pe/blob/main/lean/PeLaw/Logic.lean#L64)
 - Ficha: https://leyes-pe.crafter.ing/congreso?id=PL_00721_2
 
 ### Hallazgo 11 (PL_00721_3): Contradicción entre tope absoluto TIMA y exigibilidad plena de convenios y sentencias
@@ -349,6 +357,8 @@
 - Impacto: Cualquier sanción de multa impuesta en ese tramo resulta impugnable por ilegalidad directa: si aplica 1 UIT viola el tope del 10 % (u 8 % MYPE); si respeta el tope viola el piso mínimo de 1 UIT.
 - Cita literal: "La multa no es menor de 3 % ni mayor del 10 % del monto de la oferta económica o del contrato. En ningún caso puede ser inferior a una UIT."
 - Teorema Lean 4: `PeLaw.Logic.ley32069_art89_2_unsat_range / ley32069_art89_3_mype_unsat_range`
+- Prueba en GitHub: `PeLaw.Logic.ley32069_art89_2_unsat_range` (https://github.com/crafter-research/leyes-pe/blob/main/lean/PeLaw/Logic.lean#L18)
+- Prueba en GitHub: `PeLaw.Logic.ley32069_art89_3_mype_unsat_range` (https://github.com/crafter-research/leyes-pe/blob/main/lean/PeLaw/Logic.lean#L28)
 
 ### DR_32069_100_2_REF | Ley N.° 32069, art. 100: El Art. 100.2 remite a infracciones (Art. 94.2) en lugar de sanciones (Art. 95)
 - Categoría: reference | Acuerdo: 2/2 independiente | Modelos: openai/gpt-6.2-sol, anthropic/claude-opus-5.5
@@ -421,6 +431,7 @@ c) Inhabilitación permanente."
 - Impacto: Cualquier multa coercitiva superior a 10 UIT impuesta al amparo del Art. 130.2 es cuestionable por vulnerar el principio de legalidad y jerarquía normativa (Art. 118 inc. 8 de la Constitución).
 - Cita literal: "duplicando sucesivamente el monto de la última multa impuesta hasta el límite de cien (100) Unidades Impositivas Tributarias (UIT)."
 - Teorema Lean 4: `PeLaw.Logic.ds016_art130_exceeds_ley29733_art40`
+- Prueba en GitHub: `PeLaw.Logic.ds016_art130_exceeds_ley29733_art40` (https://github.com/crafter-research/leyes-pe/blob/main/lean/PeLaw/Logic.lean#L38)
 
 ### DR_016_2024_86_VS_29733_22 | D.S. N.° 016-2024-JUS, art. 86: Derecho de oposición 'aun con consentimiento' (Reglamento Art. 86.2) contradice la Ley 29733 Art. 22
 - Categoría: logic | Acuerdo: verificado en texto SPIJ | Modelos: google/gemini-4-hydrogen

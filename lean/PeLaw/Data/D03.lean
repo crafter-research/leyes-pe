@@ -1752,6 +1752,7 @@ def law_LEY_27446 : Law := {
     ⟨"1", Status.inForce, []⟩,
     ⟨"2", Status.inForce, []⟩,
     ⟨"3", Status.inForce, []⟩,
+    ⟨"4", Status.inForce, []⟩,
     ⟨"5", Status.inForce, []⟩,
     ⟨"6", Status.inForce, []⟩,
     ⟨"7", Status.inForce, []⟩,

@@ -39,39 +39,69 @@ def find_agency_in_text(text: str, agency: str) -> int:
     return text.find(agency)
 
 
+def _is_mark_lower(c: str) -> bool:
+    return ("a" <= c <= "z") or c == "ñ"
+
+
+def _is_mark_upper(c: str) -> bool:
+    return ("A" <= c <= "Z") or c == "Ñ"
+
+
 def _is_enum_token_char(c: str) -> bool:
-    return c.isdigit() or ("a" <= c <= "z") or c == "ñ" or c == "."
+    # Lean `Char.isDigit` is ASCII-only, so is this check.
+    return ("0" <= c <= "9") or c == "." or _is_mark_lower(c) or _is_mark_upper(c)
+
+
+def _is_non_roman_upper(c: str) -> bool:
+    return _is_mark_upper(c) and c not in "IVX"
+
+
+def _mark_valid(n: int, ups: int, lo: bool, nr: bool) -> bool:
+    """Enumeration marker token: `a`, `ii`, `b.1`, `12`, `I`, `C`, `A.1`, `IV`, `XII` (never `Ley`, `SUNAT`)."""
+    return 1 <= n <= 7 and (ups == 0 or (not lo and (ups == 1 or (not nr and ups <= 4))))
+
+
+DELIM_SEPS = ' \n\t,;:"“'
 
 
 def delims_unbalanced_py(s: str) -> bool:
-    """Exact mirror of `PeLaw.delimsUnbalanced` in Lean 4."""
+    """Exact mirror of `PeLaw.delimsUnbalanced` in Lean 4.
+
+    Counts `(` against `)` while ignoring the closing `)` of Peruvian statutory enumeration markers that
+    open a line or follow whitespace/punctuation: `a)`, `l)`, `ii)`, `1)`, `1.1)`, `b.3)`, `I)`, `C)`,
+    `IV)` and the spaced form `d )`. Any other unmatched `)` or unclosed `(` is unbalanced.
+    """
     depth = 0
-    after_sep = True
-    tok_len = 0
+    sep = True
+    n = ups = 0
+    lo = nr = gap = False
     for c in s:
         if c == "(":
             depth += 1
-            after_sep = True
-            tok_len = 0
+            sep, n, ups, lo, nr, gap = True, 0, 0, False, False, False
         elif c == ")":
             if depth == 0:
-                if after_sep and 1 <= tok_len <= 7:
-                    after_sep = False
-                    tok_len = 0
+                if sep and _mark_valid(n, ups, lo, nr):
+                    sep, n, ups, lo, nr, gap = False, 0, 0, False, False, False
                 else:
                     return True
             else:
                 depth -= 1
-                after_sep = False
-                tok_len = 0
-        elif c in ' \n\t,;:"“':
-            after_sep = True
-            tok_len = 0
-        elif after_sep and _is_enum_token_char(c):
-            tok_len += 1
+                sep, n, ups, lo, nr, gap = False, 0, 0, False, False, False
+        elif c == " " and sep and not gap and _mark_valid(n, ups, lo, nr):
+            gap = True
+        elif c in DELIM_SEPS:
+            sep, n, ups, lo, nr, gap = True, 0, 0, False, False, False
+        elif sep and _is_enum_token_char(c):
+            up = 1 if _is_mark_upper(c) else 0
+            if gap:
+                n, ups, lo, nr, gap = 1, up, _is_mark_lower(c), _is_non_roman_upper(c), False
+            else:
+                n, ups = n + 1, ups + up
+                lo = lo or _is_mark_lower(c)
+                nr = nr or _is_non_roman_upper(c)
         else:
-            after_sep = False
-            tok_len = 0
+            sep, n, ups, lo, nr, gap = False, 0, 0, False, False, False
     return depth != 0
 
 

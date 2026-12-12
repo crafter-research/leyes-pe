@@ -385,7 +385,19 @@
             `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} · SPIJ ${esc(l.spij)}</a>`,
         )
         .join("");
-      const thms = e.theorems.map((t) => `<code>${esc(t)}</code>`).join("");
+      const tl = e.theoremLinks || [];
+      const lead = tl.find((t) => t.name.endsWith("_holds")) || tl[0];
+      const lean = lead
+        ? `<a class="lean-link" href="${esc(lead.url)}" target="_blank" rel="noopener noreferrer" title="${esc(lead.name)}" aria-label="Teorema ${esc(lead.name)} en GitHub, línea ${lead.line}">Lean 4 #L${lead.line} <span aria-hidden="true">↗</span></a>`
+        : "";
+      const thms = tl.length
+        ? tl
+            .map(
+              (t) =>
+                `<a class="thm-link" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer"><code>${esc(t.name)}</code><span class="thm-loc">${esc(t.file)}#L${t.line}</span></a>`,
+            )
+            .join("")
+        : e.theorems.map((t) => `<code>${esc(t)}</code>`).join("");
       return `<li class="rec rec--${tone}" id="h-${esc(e.id)}">
 <div class="rec-meta"><span class="chip chip--${tone}">${esc(types.get(e.type).label)}</span><p class="rec-norma">${esc(law.label)}</p><p class="rec-art">${esc(cap(e.artLabel))}</p>${e.artHeading ? `<p class="rec-heading">${esc(e.artHeading)}</p>` : ""}<p class="rec-rama">${esc(ramas.get(e.rama)?.label || "")}</p></div>
 <div class="rec-main">
@@ -396,7 +408,7 @@ ${e.quote ? `<blockquote class="rec-quote">“${esc(e.quote)}”</blockquote>` :
 ${e.impact ? `<p class="rec-impact"><b>Consecuencia práctica.</b> ${esc(e.impact)}</p>` : ""}
 ${e.note ? `<p class="rec-note"><b>Nota del SPIJ.</b> ${esc(e.note)}</p>` : ""}
 ${e.hold ? `<p class="rec-hold"><b>${esc(e.hold.title)}.</b> ${esc(e.hold.reason)}</p>` : ""}
-<div class="rec-actions"><button type="button" class="btn-cite" data-id="${esc(e.id)}">Copiar cita jurídica</button>${links}<details class="rec-proof"><summary>Verificación</summary><p>${esc(e.provenance)}</p>${thms}</details><a class="rec-perma" href="#h-${esc(e.id)}" title="Enlace permanente a este hallazgo">#${esc(e.id)}</a></div>
+<div class="rec-actions"><button type="button" class="btn-cite" data-id="${esc(e.id)}">Copiar cita jurídica</button>${links}${lean}<details class="rec-proof"><summary>Verificación</summary><p>${esc(e.provenance)}</p>${thms}</details><a class="rec-perma" href="#h-${esc(e.id)}" title="Enlace permanente a este hallazgo">#${esc(e.id)}</a></div>
 </div>
 </li>`;
     }

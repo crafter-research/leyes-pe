@@ -1,0 +1,210 @@
+name: congreso-watch
+
+on:
+  schedule:
+    # 13:00 UTC = 08:00 America/Lima
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: congreso-watch
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: "1"
+  LC_ALL: C.UTF-8
+  TZ: America/Lima
+
+jobs:
+  snapshot:
+    name: Daily SPLey bicameral snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # py/congreso_ci.py shells out to pdftotext/pdftoppm (poppler) and openssl.
+      - name: Install poppler-utils and openssl
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils openssl
+          command -v pdftotext pdftoppm openssl
+
+      # data/raw and data/parsed are not tracked in git. The SPLey scan degrades
+      # silently without them (cross-law article checks need the SPIJ corpus), so
+      # restore the cached corpus and bootstrap it only on a cold cache.
+      - name: Restore SPIJ corpus
+        id: corpus
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw
+            data/parsed
+          key: spij-corpus-v1
+
+      - name: Bootstrap SPIJ corpus
+        if: steps.corpus.outputs.cache-hit != 'true'
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python3 py/fetch_spij.py
+          python3 py/parse_spij.py
+
+      - name: Verify SPIJ corpus completeness
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys
+
+          catalog = json.load(open("catalog/pilot.json", encoding="utf-8"))["norms"]
+          parsed = {p.rsplit("/", 1)[-1][:-5] for p in glob.glob("data/parsed/*.json")}
+          missing = sorted({n["id"] for n in catalog} - parsed)
+          print(f"corpus: {len(parsed)} of {len(catalog)} norms parsed")
+          if missing:
+              print(f"::error::SPIJ corpus incomplete, refusing to scan: {', '.join(missing[:10])}")
+              sys.exit(1)
+          PY
+
+      - name: Save SPIJ corpus
+        if: steps.corpus.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/raw
+            data/parsed
+          key: spij-corpus-v1
+
+      - name: Scan SPLey bicameral 2026-2031
+        run: python3 py/congreso_ci.py
+
+      - name: Rebuild site
+        continue-on-error: true
+        run: |
+          python3 py/build_web.py
+
+      - name: Docs metrics (advisory)
+        run: |
+          if ! python3 py/check_docs.py; then
+            echo "::warning title=README metrics out of date::data/ was refreshed but README counts need a manual update (py/build_web.py + README table)"
+          fi
+
+      - name: Guard against regressions
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys
+
+
+          def head_copy(path):
+              out = subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True)
+              return json.loads(out.stdout) if out.returncode == 0 else None
+
+
+          prev = head_copy("data/congreso_ci.json")
+          new = json.load(open("data/congreso_ci.json", encoding="utf-8"))
+          census = new.get("census_2026_2031") or {}
+          prev_census = (prev or {}).get("census_2026_2031") or {}
+          print(f"bills_scanned {prev.get('bills_scanned') if prev else 'n/a'} -> {new.get('bills_scanned')}")
+          print(f"total_issues {prev.get('total_issues') if prev else 'n/a'} -> {new.get('total_issues')}")
+          print(f"census total {prev_census.get('total') if prev else 'n/a'} -> {census.get('total')}")
+
+          failures = []
+          if not census.get("total"):
+              failures.append("SPLey census is empty")
+          if prev is None:
+              print("no previous snapshot to compare against")
+          else:
+              if new.get("bills_scanned", 0) < prev.get("bills_scanned", 0):
+                  failures.append("bills_scanned dropped, the SPLey scan regressed")
+              if new.get("total_issues", 0) < prev.get("total_issues", 0):
+                  failures.append("total_issues dropped, cross-law checks probably ran without the SPIJ corpus")
+              if census.get("total", 0) < prev_census.get("total", 0):
+                  failures.append("census total dropped")
+
+          for failure in failures:
+              print(f"::error::{failure}")
+          sys.exit(1 if failures else 0)
+          PY
+
+      - name: Commit and push snapshot
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          tracked="data/congreso_ci.json data/congreso_census_2026.json data/manifest.json web/"
+          changed=0
+          git diff --quiet -- $tracked || changed=1
+          git add -A -- $tracked
+          git diff --cached --quiet || changed=1
+          if [ "$changed" -eq 0 ]; then
+            echo "no data changes, nothing to commit"
+            exit 0
+          fi
+
+          git diff --cached --stat
+          git commit -m "chore(congreso): daily SPLey bicameral snapshot"
+          git push origin HEAD:main || {
+            echo "push rejected, rebasing on origin/main once"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          }
+
+      # Vercel already deploys main on push, so this hook is optional: set the
+      # VERCEL_DEPLOY_HOOK secret only if the site needs an explicit rebuild.
+      - name: Optional deploy hook
+        if: ${{ env.VERCEL_DEPLOY_HOOK != '' }}
+        run: |
+          set -euo pipefail
+          curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null \
+            || echo "::warning title=deploy hook failed::site still redeploys from the push to main"
+
+      - name: Upload snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: congreso-snapshot
+          if-no-files-found: ignore
+          retention-days: 14
+          path: |
+            data/congreso_ci.json
+            data/congreso_census_2026.json
+
+      - name: Job summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+
+          path = "data/congreso_ci.json"
+          lines = ["## congreso-watch", ""]
+          if os.path.exists(path):
+              report = json.load(open(path, encoding="utf-8"))
+              census = report.get("census_2026_2031") or {}
+              lines += [
+                  f"- scanned_at_utc: `{report.get('scanned_at_utc', '')}`",
+                  f"- bills_scanned: **{report.get('bills_scanned')}**",
+                  f"- bills_with_issues: **{report.get('bills_with_issues')}**",
+                  f"- total_issues: **{report.get('total_issues')}**",
+                  f"- census_2026_2031: **{census.get('total')}** bills",
+              ]
+          else:
+              lines.append("- no congreso_ci.json produced")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PY
