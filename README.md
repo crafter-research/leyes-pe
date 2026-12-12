@@ -10,6 +10,7 @@
 Verificación formal de legislación peruana en Lean 4 sobre MINJUSDH SPIJ y monitor legislativo sobre SPLey del Congreso.
 
 [![web](https://img.shields.io/badge/web-leyes--pe.crafter.ing-9e2a2b?style=flat-square&labelColor=141413)](https://leyes-pe.crafter.ing)
+[![pypi](https://img.shields.io/pypi/v/leyes-pe?style=flat-square&label=pypi&color=9a6324&labelColor=141413)](https://pypi.org/project/leyes-pe/)
 [![verify](https://github.com/crafter-research/leyes-pe/actions/workflows/verify.yml/badge.svg)](https://github.com/crafter-research/leyes-pe/actions/workflows/verify.yml)
 [![lean](https://img.shields.io/badge/lean_4.36-371_theorems-1b5e4a?style=flat-square&labelColor=141413)](lean/PeLaw.lean)
 [![spij](https://img.shields.io/badge/SPIJ-85_normas_%C2%B7_11029_arts-9a6324?style=flat-square&labelColor=141413)](data/manifest.json)
