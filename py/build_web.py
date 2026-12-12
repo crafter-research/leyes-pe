@@ -2179,9 +2179,16 @@ def cg_dataset_node(K: dict, iso: str) -> dict:
             "vigentes del SPIJ."
         ),
         "url": url,
+        "version": RELEASE_TAG.removeprefix("v"),
+        "keywords": [
+            "proyectos de ley", "Congreso del Perú 2026-2031", "SPLey", "Senado", "Cámara de Diputados",
+            "choques constitucionales", "Peru bills", "legislative monitoring",
+        ],
+        "spatialCoverage": DATASET_SPATIAL,
         "inLanguage": "es-PE",
         "dateModified": iso,
         "license": "https://opensource.org/licenses/MIT",
+        "copyrightNotice": DATASET_COPYRIGHT,
         "isAccessibleForFree": True,
         "creator": {"@id": "https://www.railly.dev/#person"},
         "publisher": {"@id": "https://crafter.ing/#organization"},
@@ -2199,6 +2206,12 @@ def cg_dataset_node(K: dict, iso: str) -> dict:
                 "encodingFormat": "application/json",
                 "contentUrl": f"{SITE}/congreso-census.json",
                 "name": f"Censo bicameral 2026-2031: {K['cg_census']} expedientes del SPLey (JSON)",
+            },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/x-ndjson",
+                "contentUrl": f"{REPO_URL}/releases/download/{RELEASE_TAG}/{RELEASE_ASSETS[1]}",
+                "name": f"{K['cg_census']} expedientes del Congreso 2026-2031 en JSONL (release {RELEASE_TAG})",
             },
         ],
     }
@@ -2604,6 +2617,13 @@ def _base_entities() -> list[dict]:
     ]
 
 
+DATASET_SPATIAL = {"@type": "Place", "name": "Perú", "sameAs": "https://www.wikidata.org/wiki/Q419"}
+DATASET_COPYRIGHT = (
+    "Código, anotaciones y hallazgos bajo licencia MIT. Los textos normativos oficiales del Perú "
+    "son de dominio público conforme al artículo 9 del Decreto Legislativo N.° 822."
+)
+
+
 def _dataset_node(K: dict, snap_iso: str) -> dict:
     return {
         "@type": "Dataset",
@@ -2615,9 +2635,17 @@ def _dataset_node(K: dict, snap_iso: str) -> dict:
             f"con manifiesto SHA-256 y {K['theorems']} teoremas verificados en Lean {K['lean_version']}."
         ),
         "url": f"{SITE}/",
+        "sameAs": RELEASE_URL,
+        "version": RELEASE_TAG.removeprefix("v"),
+        "keywords": [
+            "legislación peruana", "SPIJ", "Lean 4", "verificación formal", "remisiones rotas",
+            "normas derogadas", "Peruvian law", "formal verification", "legal informatics",
+        ],
+        "spatialCoverage": DATASET_SPATIAL,
         "inLanguage": "es-PE",
         "dateModified": snap_iso,
         "license": "https://opensource.org/licenses/MIT",
+        "copyrightNotice": DATASET_COPYRIGHT,
         "isAccessibleForFree": True,
         "creator": {"@id": "https://www.railly.dev/#person"},
         "publisher": {"@id": "https://crafter.ing/#organization"},
@@ -2652,6 +2680,12 @@ def _dataset_node(K: dict, snap_iso: str) -> dict:
                 "encodingFormat": "application/x-ndjson",
                 "contentUrl": f"{REPO_URL}/releases/download/{RELEASE_TAG}/{RELEASE_ASSETS[1]}",
                 "name": f"{K['cg_census']} expedientes del Congreso 2026-2031 en JSONL (release {RELEASE_TAG})",
+            },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/x-ndjson",
+                "contentUrl": f"{REPO_URL}/releases/download/{RELEASE_TAG}/{RELEASE_ASSETS[2]}",
+                "name": f"Hallazgos del SPIJ y choques del Congreso con citas literales en JSONL (release {RELEASE_TAG})",
             },
         ],
     }
@@ -2738,9 +2772,9 @@ def render_jsonld_home(K: dict, snap_iso: str) -> str:
                 "https://wb2server.congreso.gob.pe/spley-portal/",
             ],
             "about": [
-                {"@type": "Thing", "name": "Legislación del Perú", "sameAs": "https://www.wikidata.org/wiki/Q419"},
+                {"@type": "Thing", "name": "Legislación del Perú", "sameAs": "https://www.wikidata.org/wiki/Q9350554"},
                 {"@type": "Thing", "name": "Verificación formal", "sameAs": "https://www.wikidata.org/wiki/Q173326"},
-                {"@type": "SoftwareApplication", "name": "Lean 4", "sameAs": "https://www.wikidata.org/wiki/Q56317752"},
+                {"@type": "SoftwareApplication", "name": "Lean 4", "sameAs": "https://www.wikidata.org/wiki/Q6509476"},
             ],
         },
         _dataset_node(K, snap_iso),
