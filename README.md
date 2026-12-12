@@ -74,11 +74,12 @@ python3 py/export_dataset.py --out /tmp/leyes-pe-release-v0.2.0
 Linter de una norma o proyecto de ley: en el navegador, sin servidor, en [leyes-pe.crafter.ing/lint](https://leyes-pe.crafter.ing/lint) (índice estático `web/lint-index.json` generado por `py/build_web.py`), o desde la terminal con el CLI `leyes-pe` (100 % offline, JSON automático sin TTY, exit code `2` en hallazgos críticos para CI y `skills/leyes-pe/SKILL.md` para agentes):
 
 ```sh
-# Sin clonar el repo (vía uvx)
-uvx --from git+https://github.com/crafter-research/leyes-pe leyes-pe lint --preset ley-32069
-uvx --from git+https://github.com/crafter-research/leyes-pe leyes-pe ref DS-006-2026-JUS 252
-uvx --from git+https://github.com/crafter-research/leyes-pe leyes-pe congreso --pl 00040-2026-2031-S
-uvx --from git+https://github.com/crafter-research/leyes-pe leyes-pe schema
+# Directo desde PyPI (sin clonar el repo)
+uvx leyes-pe lint --preset ley-32069
+uvx leyes-pe ref DS-006-2026-JUS 252
+uvx leyes-pe congreso --pl 00040-2026-2031-S
+uvx leyes-pe schema
+# o: pip install leyes-pe
 
 # Desde un clon limpio (sin descargar data/raw ni data/parsed)
 python3 py/lint.py lint ./proyecto.txt --json
