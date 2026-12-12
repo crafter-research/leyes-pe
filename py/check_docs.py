@@ -74,7 +74,7 @@ def main() -> int:
         f"[![verify]({REPO}/actions/workflows/verify.yml/badge.svg)]({REPO}/actions/workflows/verify.yml)",
         f"{REPO}/releases/tag/{RELEASE}",
     ]
-    expected_snippets += [f"({SITE}{route})" for route in ("/mapa", "/congreso", "/congreso/mapa", "/lint", "/congreso/feed.xml")]
+    expected_snippets += [f"({SITE}{route})" for route in ("/mapa", "/congreso", "/congreso/mapa", "/lint", "/changelog", "/congreso/feed.xml")]
     if web_stats:
         expected_snippets.append(
             f"| Hallazgos publicados en la web | {web_stats['published_total']} ({web_stats['deep_total']} de lectura profunda + "

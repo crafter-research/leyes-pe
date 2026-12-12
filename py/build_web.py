@@ -248,7 +248,7 @@ CG_LEAD = "00040-2026-2031-S"
 CG_LEAD_FEATURED = "PL_MAPE_4"
 CG_LEAD_NAME = "Proyecto de Ley de la Pequeña Minería y Minería Artesanal"
 CG_LEAD_TITLE_KEY = "PEQUEÑA MINERÍA Y MINERÍA ARTESANAL"
-CG_HOME = ("PL_MAPE_4", "PL_MED_1", "PL_00721_1")
+CG_HOME = ("PL_MAPE_4", "PL_MED_1", "PL_CROSS_LOGR60_I")
 CG_NOTE_BILL = "00371-2026-2031-CD"
 CG_SECTIONS = {"exposicion_motivos": "exposición de motivos", "formula_legal": "fórmula legal"}
 CG_LOCATOR = {
@@ -335,6 +335,53 @@ RELEASE_URL = f"{REPO_URL}/releases/tag/{RELEASE_TAG}"
 RELEASE_ASSETS = ("leyes-pe-articulos.jsonl", "leyes-pe-congreso-2026.jsonl", "leyes-pe-hallazgos.jsonl", "SHA256SUMS.txt")
 RELEASE_VAULT = "leyes-pe-obsidian-vault.zip"
 CI_URL = f"{REPO_URL}/actions/workflows/verify.yml"
+PYPI_URL = "https://pypi.org/project/leyes-pe/"
+LINT_PY = ROOT / "py" / "lint.py"
+RELEASE_VAULT_BYTES = 2_697_188
+CLI_CMD = "uvx leyes-pe lint --preset ley-32069"
+CHANGELOG_HTML = WEB / "changelog.html"
+CHANGELOG_TITLE = "Changelog · leyes-pe"
+NAV = (("/mapa", "Mapa"), ("/congreso", "Congreso"), ("/lint", "Linter"), ("/changelog", "Changelog"))
+TOPBARS = {
+    "web/index.html": {"current": ""},
+    "web/mapa.html": {"current": "/mapa", "png": ("m-png", "Descargar PNG de 1200 por 675 píxeles")},
+    "web/congreso.html": {"current": "/congreso", "rss": True},
+    "web/congreso/mapa.html": {"current": "/congreso", "rss": True,
+                               "png": ("cgx-png", "Descargar PNG de 1200 por 675 píxeles de la escala activa")},
+    "web/lint.html": {"current": "/lint"},
+    "web/changelog.html": {"current": "/changelog"},
+}
+CG_HOME_ROWS = {
+    "PL_MAPE_4": ("Ley MAPE", "Art. 307-A tipifica minería sin exigir ilicitud"),
+    "PL_MED_1": ("Medicamentos", "Altera contratos de salud vigentes en 90 días (Const. art. 62)"),
+    "PL_CROSS_LOGR60_I": ("Choque cruzado", "Dos bancadas insertan literales i) distintos en el art. 60 de la LOGR"),
+}
+HIER_TIER_NOTE = {
+    "constitucional": "Constitución Política de 1993",
+    "rangoLey": "Leyes, decretos legislativos y de urgencia, ordenanzas",
+    "decretoSupremo": "Reglamentos aprobados por decreto supremo",
+    "resolucionMinisterial": "Actos de un solo ministro",
+}
+HIER_STRIP = (
+    {
+        "case": "DR_016_2024_130_VS_29733_40",
+        "tone": "live",
+        "title": "Ley 29733 prevalece sobre el D.S. 016-2024-JUS",
+        "text": "Tope de 10 UIT en la ley (art. 40) frente a 100 UIT en el reglamento (art. 130.2). "
+                "Que el reglamento sea posterior no lo salva.",
+        "href": "#h-DR_016_2024_130_VS_29733_40",
+        "cta": "Ver la ficha",
+    },
+    {
+        "case": "LEY-32069:89",
+        "tone": "alert",
+        "title": "Ley 32069, arts. 89.2 y 89.3",
+        "text": "Misma ley, mismo rango y misma fecha: ni el rango, ni la regla especial, ni la fecha "
+                "permiten elegir entre el tope y el piso.",
+        "href": "#caso-01",
+        "cta": "Ver el caso 01",
+    },
+)
 HIERARCHY = DATA / "hierarchy.json"
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 HIER_WEB = {
@@ -899,6 +946,10 @@ def case_specs(F: dict, deep: dict, laws: dict[str, Law]) -> list[dict]:
                 "La excepción del numeral 89.4 solo alcanza a los contratos menores, es decir, a los de hasta 8 UIT (art. 34.1)."
             ),
             "impact": dr["DR_32069_89_UNSAT"]["legal_impact"],
+            "lede": (
+                "El art. 89.2 exige que la multa no supere el 10 % del contrato y que nunca sea menor de una UIT. "
+                "Para contratos de más de 8 y menos de 10 UIT (12.5 UIT en MYPE) ningún monto cumple ambas reglas."
+            ),
             "observation": (
                 "Para contratos de más de 8 y menos de 10 UIT (12.5 UIT en MYPE) ninguna multa cumple a la vez el tope "
                 "porcentual del art. 89 y el piso de una UIT"
@@ -1230,8 +1281,9 @@ def render_case_foot(c: dict, laws: dict[str, Law]) -> str:
     return (f'<footer class="case-foot"><ul class="src-links" aria-label="Fuentes oficiales">{items}</ul>'
             f'<div class="case-actions"><button type="button" class="btn-cite" data-cite="{esc(c["cite"])}">'
             f'Copiar cita jurídica</button>'
-            f'<a class="btn-text" href="?q={esc(c["query"])}#explorador" data-q="{esc(c["query"])}">Ver en el buscador</a>'
             + (lean_anchor(c["lean"]) if c.get("lean") else "")
+            + f'<a class="btn-text" href="?q={esc(c["query"])}#explorador" data-q="{esc(c["query"])}">Ver en el explorador</a>'
+            f'<a class="btn-text" href="/mapa?caso={c["n"]}">Ver en plano <span aria-hidden="true">↗</span></a>'
             + '</div></footer>')
 
 
@@ -1249,12 +1301,18 @@ def render_case01(c: dict, laws: dict[str, Law]) -> str:
         f'{c["leanLinks"][n]["line"]}">Lean 4 #L{c["leanLinks"][n]["line"]} <span aria-hidden="true">↗</span></a></span></li>'
         for n, s in c["theorems"]
     )
-    return (render_case_head(c)
-            + f'<p class="case-norma">{esc(c["norma"])}</p>'
-            + f'<h3 class="case-title case-title--feature" id="caso-01-t">{esc(c["title"])}</h3>'
+    head = (f'<header class="case-head"><span class="case-n">Caso {c["n"]}</span>'
+            f'<span class="case-rama">{esc(SUM_NORMA[c["n"]])}</span>'
+            f'<span class="chip chip--{CHIP[c["type"]]}">{esc(TYPES[c["type"]])}</span></header>')
+    _l, _n, label, text = c["quotes"][0]
+    return (head
+            + f'<h3 class="lead-title" id="caso-01-t">{esc(c["sumario"])}</h3>'
+            + f'<p class="lead-dek">{esc(c["lede"])}</p>'
+            + render_quote(label, text)
+            + (render_hier_note(c["hier"], "hier-note lead-hier") if c.get("hier") else "")
+            + f'<details class="proof"><summary>Prueba formal y análisis completo</summary>'
             + f'<div class="quotes">{quotes}</div>' + render_body(c)
-            + f'<details class="proof"><summary>Prueba formal en Lean 4</summary><ul class="thm-list">{thms}</ul>'
-            + (render_hier_note(c["hier"]) if c.get("hier") else "")
+            + f'<ul class="thm-list">{thms}</ul>'
             + '<p class="proof-note">Montos expresados en milésimas de UIT; la táctica <code>omega</code> descarta '
               'cualquier multa entera que cumpla ambos límites.</p></details>'
             + render_case_foot(c, laws))
@@ -1267,34 +1325,25 @@ def render_hier_note(h: dict, cls: str = "hier-note") -> str:
 
 
 def render_cases(cases: list[dict], laws: dict[str, Law]) -> str:
-    out = []
-    for i, c in enumerate(cases[1:]):
+    rows = []
+    for c in cases[1:]:
         quotes = "".join(render_quote(label, text) for _l, _n, label, text in c["quotes"])
         ev = "".join(f'<div class="ev ev--{tone}"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v, tone in c["evidence"])
         evidence = f'<dl class="evidence">{ev}</dl>' if ev else ""
-        lead = (render_case_head(c) + f'<p class="case-norma">{esc(c["norma"])}</p>'
-                + f'<h3 class="case-title" id="caso-{c["n"]}-t">{esc(c["title"])}</h3>')
-        wide = i == 0 and len(cases[1:]) % 2 == 1
-        if wide:
-            inner = (f'<div class="wide-a">{lead}{render_body(c)}</div>'
-                     f'<div class="wide-b">{quotes}{evidence}</div>')
-        else:
-            inner = lead + quotes + render_body(c) + evidence
-        out.append(
-            f'<article class="case{" case--wide" if wide else ""}" id="caso-{c["n"]}" aria-labelledby="caso-{c["n"]}-t">'
-            + inner + render_case_foot(c, laws) + "</article>"
+        rows.append(
+            f'<li class="ix-row"><details class="ix-d" id="caso-{c["n"]}">'
+            f'<summary class="ix-s"><span class="ix-n">{c["n"]}</span>'
+            f'<span class="ix-t">{esc(c["sumario"])}</span>'
+            f'<span class="ix-law">{esc(SUM_NORMA[c["n"]])}</span>'
+            f'<span class="ix-x" aria-hidden="true"></span></summary>'
+            f'<div class="ix-body"><div class="ix-a">{render_case_head(c)}'
+            f'<p class="case-norma">{esc(c["norma"])}</p>'
+            f'<h3 class="case-title" id="caso-{c["n"]}-t">{esc(c["title"])}</h3>{render_body(c)}</div>'
+            f'<div class="ix-b">{quotes}{evidence}</div>'
+            + render_case_foot(c, laws) + '</div></details>'
+            f'<a class="ix-map" href="/mapa?caso={c["n"]}" tabindex="-1">Ver en plano <span aria-hidden="true">↗</span></a></li>'
         )
-    return "\n".join(out)
-
-
-def render_sumario(cases: list[dict]) -> str:
-    rows = "".join(
-        f'<li><a href="#caso-{c["n"]}"><span class="s-n">{c["n"]}</span><span class="s-body">'
-        f'<span class="s-norma">{esc(SUM_NORMA[c["n"]])}</span><span class="s-title">{esc(c["sumario"])}</span>'
-        f"</span></a></li>"
-        for c in cases
-    )
-    return f'<ol class="sumario-list">{rows}</ol>'
+    return f'<ol class="ix">{"".join(rows)}</ol>'
 
 
 def no_dash(s: str) -> str:
@@ -1721,6 +1770,10 @@ def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
+def nowrap(text: str) -> str:
+    return f'<span class="nb">{esc(text)}</span>'
+
+
 def nb(text: str) -> str:
     return re.sub(r"[\w.°]+(?:-[\w.°]+)+", lambda m: f'<span class="nb">{m.group(0)}</span>', esc(text))
 
@@ -2005,27 +2058,63 @@ def render_cg_index(CG: dict) -> str:
                     "Índice de expedientes activos escaneados", "cg-table-wrap--index")
 
 
+def home_stage(b: dict) -> str:
+    st = b["estado"].upper()
+    if "AGENDA" in st:
+        return "Agenda"
+    if "DEBATE" in st:
+        return "Debate"
+    if "DICTAMEN" in st:
+        return "Dictamen"
+    return b["estadoLabel"]
+
+
 def render_cg_home(CG: dict) -> str:
-    cards = []
+    labels = congreso_issues.STATE_LABELS
+    counts = Counter(v["issue"]["state"] for v in CG["views"])
+    steps = (
+        (congreso_issues.ABIERTO, ""),
+        (congreso_issues.CAMBIO_TEXTO_REVISAR, ""),
+        (congreso_issues.CORREGIDO_VERIFICADO, "solo con revisión humana"),
+    )
+    life = "".join(
+        f'<li class="life-s life-s--{CG_STATE_TONE[k]}"><span class="life-dot" aria-hidden="true"></span>'
+        f'<span class="life-l">{esc(labels[k])}</span>'
+        + (f'<span class="life-note">{esc(note)}</span>' if note else "")
+        + f'<span class="life-n" title="Issues en este estado">{counts.get(k, 0)}</span></li>'
+        for k, note in steps
+    )
+    if set(CG_HOME_ROWS) != set(CG_HOME):
+        raise SystemExit("CG_HOME_ROWS must describe exactly the CG_HOME collisions")
+    rows = []
     for fid in CG_HOME:
         v = CG["byId"][fid]
-        s = v["sides"][0]
-        b = s["bill"]
-        law = v["law"]
-        cards.append(
-            f'<article class="cgh-card"><header class="cgh-head">'
-            f'<span class="chip chip--{CG_CAT_TONE[v["cat"]]}">{esc(v["catLabel"])}</span> '
-            f'<span class="mono">Expediente {esc(b["id"])}</span></header>'
-            f'<p class="cgh-meta">{esc(b["camara"])} · {esc(b["estadoLabel"])} · {esc(b["grupoKind"])}: {esc(b["grupo"])}</p>'
-            f'<h3 class="cgh-title">{nb(v["title"])}</h3>'
-            f'<figure class="cgh-q"><figcaption>Proyecto de ley · {nb(s["ref"])}</figcaption>'
-            f'<blockquote><p>“{esc(s["quote"])}”</p></blockquote></figure>'
-            f'<figure class="cgh-q cgh-q--law"><figcaption>{nb(law["name"])} · {nb(law["artLabel"])}</figcaption>'
-            f'<blockquote><p>“{esc(v["lawQuote"])}”</p></blockquote></figure>'
-            f'<footer class="cgh-foot"><span class="cgh-agree{" is-independent" if v["independent"] else ""}">Acuerdo {esc(v["agreement"])}</span> '
-            f'<a class="btn-text" href="/congreso?id={fid}">Ver ficha completa</a></footer></article>'
+        tag, title = CG_HOME_ROWS[fid]
+        bills = [s["bill"] for s in v["sides"]]
+        cross = v["cat"] == "colision_entre_proyectos"
+        if cross != (len(bills) == 2):
+            raise SystemExit(f"{fid}: CG_HOME row expects one bill or a two-bill collision")
+        pl = " ↔ ".join(b["id"].split("-", 1)[0] for b in bills) if cross else bills[0]["id"]
+        meta = [" y ".join(dict.fromkeys(b["camara"] for b in bills)), " y ".join(dict.fromkeys(home_stage(b) for b in bills))]
+        if cross:
+            meta.append(plural(len({b["grupo"] for b in bills}), "bancada", "bancadas"))
+        if v["independent"]:
+            meta.append(f'{v["agreement"].split()[0]} modelos')
+        iss = v["issue"]
+        rows.append(
+            f'<li><a class="iss-row" href="/congreso?id={fid}">'
+            f'<span class="iss-no">#{v["n"]}</span>'
+            f'<span class="iss-state iss-state--{CG_STATE_TONE[iss["state"]]}"><span class="iss-dot" aria-hidden="true"></span>'
+            f'{esc(iss["label"])}</span>'
+            f'<span class="iss-main"><span class="iss-t">{esc(title)}</span>'
+            f'<span class="iss-pl">{esc(pl)} · {esc(tag)}</span></span>'
+            f'<span class="iss-meta">{" · ".join(nowrap(m) for m in meta)}</span>'
+            f'<span class="iss-go" aria-hidden="true">→</span></a></li>'
         )
-    return f'<div class="cgh-grid">{"".join(cards)}</div>'
+    head = ('<div class="iss-head" aria-hidden="true"><span>Issue</span><span>Estado</span>'
+            '<span>Observación y expediente</span><span>Etapa</span></div>')
+    return (f'<ol class="life" aria-label="Ciclo de vida de cada issue">{life}</ol>'
+            f'<div class="iss-wrap">{head}<ol class="iss" aria-label="Issues destacados">{"".join(rows)}</ol></div>')
 
 
 CG_TITLE = "Monitor de proyectos del Congreso 2026-2031 · leyes-pe"
@@ -2907,8 +2996,8 @@ def _dataset_node(K: dict, snap_iso: str) -> dict:
     }
 
 
-def render_jsonld_home(K: dict, snap_iso: str) -> str:
-    faqs = [
+def home_faqs(K: dict) -> list[tuple[str, str]]:
+    return [
         (
             "¿Qué es leyes-pe y quién lo desarrolla?",
             f"leyes-pe es un observatorio abierto de verificación formal de legislación peruana en Lean {K['lean_version']}, "
@@ -2949,6 +3038,10 @@ def render_jsonld_home(K: dict, snap_iso: str) -> str:
             "revisión jurídica profesional.",
         ),
     ]
+
+
+def render_jsonld_home(K: dict, snap_iso: str) -> str:
+    faqs = home_faqs(K)
     graph = _base_entities() + [
         {
             "@type": "SoftwareSourceCode",
@@ -3077,6 +3170,12 @@ def render_sitemap(snap_iso: str, congreso_iso: str) -> str:
         "    <changefreq>weekly</changefreq>\n"
         "    <priority>0.8</priority>\n"
         "  </url>\n"
+        "  <url>\n"
+        f"    <loc>{SITE}/changelog</loc>\n"
+        f"    <lastmod>{CHANGELOG[0]['date']}</lastmod>\n"
+        "    <changefreq>weekly</changefreq>\n"
+        "    <priority>0.6</priority>\n"
+        "  </url>\n"
         "</urlset>\n"
     )
 
@@ -3117,12 +3216,13 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 
 ## Superficies principales
 
-- [Observatorio y casos críticos]({SITE}/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de {K['published_total']} hallazgos confiables ({K['holds_total']} señales de extracción retenidas detrás de toggle), resumen del monitor del Congreso y metodología.
+- [Observatorio y casos críticos]({SITE}/): portada en cinco capítulos: 6 casos verificados con calculadora interactiva de multas del art. 89 de la Ley N.° 32069 y la jerarquía normativa en Lean 4, issue tracker del Congreso ({K['cg_issue_range']}), herramientas (linter, vault de Obsidian y CLI), explorador de {K['published_total']} hallazgos confiables ({K['holds_total']} señales de extracción retenidas detrás de toggle) y metodología con preguntas frecuentes.
 - [El plano de la legislación peruana]({SITE}/mapa): visualización interactiva de las {K['laws_total']} normas y {K['articles_total']} artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
 - [Monitor del Congreso 2026-2031]({SITE}/congreso): censo bicameral de {K['cg_census']} expedientes, {K['cg_scanned']} proyectos activos escaneados y {K['cg_findings']} choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, con fichas citables, filtros por cámara, estado, bancada, categoría y severidad, y tarjetas PNG 1200x675.
 - [Mapa del Congreso 2026-2031]({SITE}/congreso/mapa): mapa interactivo a pantalla completa con dos escalas: los {K['cg_scanned']} proyectos activos con {K['cg_findings']} arcos de choque hacia {K['cg_norms']} normas vigentes del SPIJ, y el [censo completo de {K['cg_census']} expedientes]({SITE}/congreso/mapa?escala=censo) (un trazo por expediente, agrupados por cámara y etapa), con fichas citables, búsqueda en todo el censo y descarga PNG 1200x675.
 - [Linter legislativo]({SITE}/lint): audita en el navegador, sin enviar el texto a ningún servidor, cualquier proyecto de ley o norma contra las {K['laws_total']} normas del índice ({K['articles_total']} artículos): remisiones a artículos inexistentes o derogados, normas derogadas citadas como vigentes, entidades extintas, duplicados y saltos de numeración, rangos de multa imposibles, tramos superpuestos y señales de iniciativa de gasto (art. 79) o de modificación de contratos vigentes (art. 62). Reporte en Markdown y JSON.
 - [Feed RSS del monitor del Congreso]({SITE}/congreso/feed.xml): los {K['cg_findings']} choques verificados y los proyectos activos en agenda del Pleno o con dictamen (RSS 2.0).
+- [Changelog]({SITE}/changelog): registro de cambios por versión ({changelog_versions()}), con cifras verificadas y enlaces a cada release, PyPI y GitHub.
 - [Referencia completa para agentes]({SITE}/llms-full.txt): todos los casos críticos, los {K['deep_total']} hallazgos de lectura jurídica de {K['deep_families']} familias de modelos, los {K['cg_findings']} choques del Congreso con sus citas literales, pruebas Lean 4 y comandos CLI.
 - Datos abiertos (JSON): [hallazgos]({SITE}/data.json), [plano]({SITE}/mapa.json), [monitor del Congreso]({SITE}/congreso.json), [censo del Congreso 2026-2031]({SITE}/congreso-census.json) e [índice del linter]({SITE}/lint-index.json).
 - [Release {RELEASE_TAG} en GitHub]({RELEASE_URL}): `{RELEASE_ASSETS[0]}` ({K['articles_total']} artículos del SPIJ para RAG y embeddings), `{RELEASE_ASSETS[1]}` ({K['cg_census']} expedientes), `{RELEASE_ASSETS[2]}`, `{RELEASE_VAULT}` (bóveda de Obsidian: {K['vault_notes']} notas y {K['refs_live']} remisiones verificadas como wikilinks) y `{RELEASE_ASSETS[3]}`.
@@ -3266,6 +3366,19 @@ def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, CG: dict, 
             sections.append(f"- Teorema Lean 4: `{d['lean_theorem']}`")
             for t in entry_by[d["id"]]["theoremLinks"]:
                 sections.append(f"- Prueba en GitHub: `{t['name']}` ({t['url']})")
+        sections.append("")
+
+    sections.append(f"## Changelog ({SITE}/changelog)")
+    sections.append("")
+    for r in CHANGELOG:
+        sections.append(f"### v{r['v']} ({r['label']}): {r['title']}")
+        for lead, body in r["items"]:
+            sections.append(f"- {lead} {html.unescape(re.sub(r'<[^>]+>', '', body))}")
+        refs = [f"{SITE}/changelog#v{r['v'].replace('.', '-')}"] + [
+            u if u.startswith("https://") else SITE + u
+            for _t, u in r["links"] if "/releases/" not in u or u.endswith(f"/{RELEASE_TAG}")
+        ]
+        sections.append("- Enlaces: " + ", ".join(refs))
         sections.append("")
 
     sections.append("## Uso de la herramienta CLI y verificación local")
@@ -3937,37 +4050,333 @@ def render_method_hierarchy(K: dict, H: dict) -> str:
     )
 
 
-def render_open_data(K: dict) -> str:
+OUT_ARROW = '<span aria-hidden="true">↗</span>'
+LINT_ICON = ('<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 2.75h6.5L15 6.25v11H5z" '
+             'fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m7.6 11.4 1.8 1.8 3.4-3.6" '
+             'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+CLI_ICON = ('<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.75" y="3.75" width="14.5" height="12.5" '
+            'rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m6 8 2.2 2L6 12m4.2 0H14" fill="none" '
+            'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def render_tools(K: dict) -> str:
     dl = f"{REPO_URL}/releases/download/{RELEASE_TAG}"
-    assets = (
-        (RELEASE_ASSETS[0], f"{K['articles_total']} artículos del SPIJ, uno por línea, listos para RAG y embeddings"),
-        (RELEASE_ASSETS[1], f"{K['cg_census']} expedientes del Congreso bicameral 2026-2031"),
-        (RELEASE_ASSETS[2], "Hallazgos publicados del SPIJ y choques del Congreso, con citas literales"),
-        (RELEASE_VAULT, f"{K['vault_notes']} notas · {K['laws_total']} normas · {K['refs_live']} citas verificadas con "
-                        "[[wikilinks]] · listo para Obsidian Graph View"),
-        (RELEASE_ASSETS[3], "Sumas SHA-256 compatibles con sha256sum para verificar la descarga"),
+    vault_mb = f"{RELEASE_VAULT_BYTES / 1048576:.1f} MB"
+    files = "".join(f'<li>{ext(f"{dl}/{n}", esc(n))}</li>' for n in RELEASE_ASSETS)
+    return (
+        '<div class="bento">'
+        '<article class="tool" aria-labelledby="tool-lint-t">'
+        f'<p class="tool-k"><span class="tool-ic">{LINT_ICON}</span>Linter legislativo</p>'
+        '<h3 class="tool-t" id="tool-lint-t">Audita un proyecto de ley antes de que se vote</h3>'
+        f'<p class="tool-p">Pega cualquier texto y cotéjalo con las {K["laws_total"]} normas del SPIJ, sin cuentas y sin servidor.</p>'
+        '<ul class="tool-facts"><li><b>100 %</b> local</li><li><b>&lt; 1 ms</b> por auditoría</li><li><b>0</b> bytes enviados</li></ul>'
+        '<a class="tool-cta" href="/lint">Abrir linter <span aria-hidden="true">→</span></a></article>'
+        '<article class="tool tool--vault" aria-labelledby="tool-vault-t">'
+        '<p class="tool-k"><img class="tool-logo" src="/obsidian.svg" width="20" height="20" alt="">Vault de Obsidian</p>'
+        '<h3 class="tool-t" id="tool-vault-t">Todo el corpus como un grafo navegable</h3>'
+        f'<p class="tool-p">Cada norma es una nota y cada remisión probada en Lean 4 es un <code>[[wikilink]]</code>.</p>'
+        f'<ul class="tool-facts"><li><b>{K["vault_notes"]}</b> notas Markdown</li><li><b>{K["refs_live"]}</b> '
+        '<code>[[wikilinks]]</code> verificados</li><li><code>graph.json</code> listo</li></ul>'
+        + ext(f"{dl}/{RELEASE_VAULT}", f"Descargar vault ({vault_mb}) {OUT_ARROW}", "tool-cta")
+        + '</article>'
+        '<article class="tool tool--cli" aria-labelledby="tool-cli-t">'
+        f'<p class="tool-k"><span class="tool-ic">{CLI_ICON}</span>CLI offline · leyes-pe {K["release_version"]}</p>'
+        '<h3 class="tool-t" id="tool-cli-t">Lo mismo desde la terminal, sin red</h3>'
+        f'<div class="cli"><code class="cli-cmd"><span class="cli-p" aria-hidden="true">$</span> '
+        f'{" ".join(nowrap(t) for t in CLI_CMD.split())}</code>'
+        f'<button type="button" class="cli-copy" data-copy="{esc(CLI_CMD)}" aria-label="Copiar el comando">Copiar</button></div>'
+        '<ul class="tool-facts"><li>JSON automático</li><li><b>exit 2</b> en críticos</li>'
+        '<li><code>skills/leyes-pe/SKILL.md</code></li></ul>'
+        + ext(PYPI_URL, f"Ver en PyPI {OUT_ARROW}", "tool-cta")
+        + '</article></div>'
+        '<div class="rel-strip">'
+        f'<p class="rel-k">{ext(RELEASE_URL, f"Release {RELEASE_TAG}")}</p>'
+        f'<ul class="rel-files" aria-label="Archivos del release {RELEASE_TAG}">{files}</ul>'
+        + ext(CI_URL, f'<span class="rel-dot" aria-hidden="true"></span>verify.yml · '
+                      f'{K["theorems_verified"]}/{K["theorems"]} teoremas', "rel-ci")
+        + '</div>'
     )
+
+
+def render_hierarchy(K: dict, hierarchy: dict, H: dict, locs: dict) -> str:
+    model = hierarchy["model"]
+    tiers = sorted(model["tiers"], key=lambda t: -t["level"])
+    if set(HIER_TIER_NOTE) != {t["id"] for t in tiers}:
+        raise SystemExit("HIER_TIER_NOTE must describe exactly the tiers of data/hierarchy.json")
     rows = "".join(
-        f'<li><a class="od-file" href="{dl}/{name}" target="_blank" rel="noopener noreferrer">{esc(name)}</a>'
-        f'<span>{esc(text)}</span></li>' for name, text in assets
+        f'<li class="tier tier--{t["level"]}"><span class="tier-bar"><span class="tier-l">{esc(t["label"])}</span>'
+        f'<span class="tier-s">{esc(HIER_TIER_NOTE[t["id"]])}</span></span></li>'
+        for t in tiers
+    )
+    by_case = {c["id"]: c for c in hierarchy["cases"]}
+    cards = []
+    for spec in HIER_STRIP:
+        case = by_case.get(spec["case"])
+        if not case or spec["case"] not in HIER_WEB:
+            raise SystemExit(f"HIER_STRIP: {spec['case']} is not a published hierarchy case")
+        links = " ".join(lean_anchor(lean_link(n, locs)) for n in HIER_WEB[spec["case"]]["theorems"])
+        cards.append(
+            f'<article class="vc vc--{spec["tone"]}"><p class="vc-k"><span class="vc-dot" aria-hidden="true"></span>'
+            f'{esc(case["label"])}</p><h4 class="vc-t">{esc(spec["title"])}</h4><p class="vc-p">{esc(spec["text"])}</p>'
+            f'<p class="vc-foot">{links}<a class="btn-text" href="{spec["href"]}">{esc(spec["cta"])}</a></p></article>'
+        )
+    html_out = (
+        '<section class="hier" aria-labelledby="hier-t"><div class="hier-a">'
+        '<p class="hier-k">Jerarquía normativa en Lean 4 · <code class="code-plain">PeLaw.Hierarchy</code></p>'
+        '<h3 class="hier-t" id="hier-t">Cuando dos normas chocan, el kernel decide cuál prevalece o prueba que nada lo decide</h3>'
+        '<p class="hier-p">Cuatro rangos y tres criterios, en este orden: rango superior, regla especial y publicación posterior.</p>'
+        f'<ol class="tiers" aria-label="Rangos del modelo, de mayor a menor">{rows}</ol>'
+        f'<p class="hier-basis">Const. arts. 51, 118.8 y 200.4-5 · LOPE art. 11 {lean_anchor(H["basis_theorem"])}</p></div>'
+        f'<div class="hier-b">{"".join(cards)}'
+        '<p class="hier-scope"><b>Frontera de ámbito.</b> Entre lo nacional y lo regional manda la competencia, no el rango: '
+        'solo la Constitución desplaza entre ámbitos (STC 00020-2005-PI/TC).</p>'
+        f'<p class="hier-foot"><span class="hier-n">{K["theorems_hierarchy"]} teoremas</span> {K["theorems_hierarchy_model"]} del modelo y '
+        f'{K["theorems_hierarchy_cases"]} casos atados al texto del SPIJ. Asignar rangos y competencias sigue siendo una '
+        'decisión jurídica humana.</p></div></section>'
+    )
+    if HIER_LATIN.search(re.sub(r"<[^>]+>", " ", html_out)):
+        raise SystemExit("hierarchy strip on / must use plain Spanish (Latin terms only in #metodologia)")
+    return html_out
+
+
+GH_SVG = ('<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 '
+          '2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-'
+          '1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-'
+          '2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 '
+          '6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 '
+          '4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 '
+          '17.52 2 12 2Z"/></svg>')
+RSS_SVG = ('<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M2.5 11.5a2 2 0 1 0 0 '
+           '4 2 2 0 0 0 0-4Zm-1-5.4v2.1a6.4 6.4 0 0 1 6.3 6.3h2.1A8.5 8.5 0 0 0 1.5 6.1Zm0-4.6v2.1c6 0 10.9 4.9 10.9 10.9h2.1C14.5 '
+           '7.3 8.7 1.5 1.5 1.5Z"/></svg>')
+THEME_BTN = (
+    '<button class="theme-btn" type="button" id="theme-btn" aria-pressed="false" aria-label="Activar tema oscuro">\n'
+    '        <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M15.5 12.6A6.5 6.5 0 0 1 '
+    '7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>\n'
+    '        <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.4" '
+    'fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 '
+    '1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+    '</svg>\n      </button>'
+)
+
+
+def render_topbar(current: str, rss: bool = False, png: tuple[str, str] | None = None) -> str:
+    links = "\n".join(
+        f'      <a href="{href}"' + (' aria-current="page"' if href == current else "") + f">{label}</a>"
+        for href, label in NAV
+    )
+    acts = []
+    if png:
+        acts.append(f'<button class="m-png" type="button" id="{png[0]}" aria-label="{esc(png[1])}"><span class="m-png-l">'
+                    'Descargar PNG (1200×675)</span><span class="m-png-s" aria-hidden="true">PNG</span></button>')
+    if rss:
+        acts.append(f'<a class="icon-btn icon-btn--rss" href="/congreso/feed.xml" aria-label="Feed RSS del monitor del Congreso">'
+                    f"{RSS_SVG}</a>")
+    acts.append(f'<a class="icon-btn icon-btn--gh" href="{REPO_URL}" target="_blank" rel="noopener noreferrer" '
+                f'aria-label="Código y pruebas en GitHub">{GH_SVG}</a>')
+    acts.append(THEME_BTN)
+    actions = "\n".join(f"      {a}" for a in acts)
+    return (
+        '<header class="topbar">\n  <div class="wrap topbar-in">\n'
+        '    <a class="brand" href="/" aria-label="leyes-pe, inicio">\n'
+        '      <span class="brand-mark" aria-hidden="true">§</span>\n'
+        '      <span class="brand-name">leyes-pe</span>\n'
+        '      <span class="brand-by">Crafter Research</span>\n    </a>\n'
+        f'    <nav class="nav" aria-label="Secciones">\n{links}\n    </nav>\n'
+        f'    <div class="top-actions">\n{actions}\n    </div>\n  </div>\n</header>'
+    )
+
+
+def render_footer(K: dict) -> str:
+    links = (
+        ('<a href="/changelog">Changelog</a>'),
+        ext(REPO_URL, "GitHub"),
+        ext(PYPI_URL, "PyPI"),
+        '<a href="/congreso/feed.xml">RSS</a>',
+        '<a href="/llms.txt">llms.txt</a>',
+        '<a href="/data.json">data.json</a>',
     )
     return (
-        '<div class="open-data">'
-        '<section class="od-col" aria-labelledby="od-rel-t">'
-        f'<p class="od-k">Datos abiertos</p><h3 class="od-t" id="od-rel-t">'
-        f'{ext(RELEASE_URL, f"Release {RELEASE_TAG} en GitHub", "od-link")}</h3>'
-        f'<ul class="od-list">{rows}</ul></section>'
-        '<section class="od-col" aria-labelledby="od-ci-t">'
-        f'<p class="od-k">Verificación continua</p><h3 class="od-t" id="od-ci-t">'
-        f'{ext(CI_URL, "GitHub Actions · verify.yml", "od-link")}</h3>'
-        f'<p class="od-p">Cada cambio recompila los shards con <code>lake build</code> y audita los axiomas: '
-        f'<span class="od-n">{K["theorems_verified"]}/{K["theorems"]}</span> teoremas verificados, '
-        f'<span class="od-n">{K["sorry"]}</span> <code>sorry</code> y <span class="od-n">{K["native_decide"]}</span> '
-        f'<code>native_decide</code>. También comprueba que el sitio coincida con los datos.</p>'
-        f'<p class="od-p">Feed del monitor del Congreso: <a class="od-link" href="/congreso/feed.xml">RSS 2.0</a>. '
-        f'Linter en el navegador: <a class="od-link" href="/lint">/lint</a>.</p></section>'
-        '</div>'
+        '<footer class="footer">\n  <div class="wrap">\n'
+        '    <div class="foot-top">\n      <p class="foot-mark" aria-hidden="true">leyes-pe</p>\n'
+        f'      <nav class="foot-nav" aria-label="Recursos">{"".join(links)}</nav>\n    </div>\n'
+        '    <div class="foot-grid">\n'
+        f'      <p>Un proyecto de {ext("https://crafter.ing", "Crafter Research")}, Lima, hecho por '
+        f'{ext("https://www.railly.dev", "Railly Hugo")}. Código bajo licencia MIT.</p>\n'
+        f'      <p>Datos: SPIJ (MINJUSDH) y Portal de Proyectos de Ley del Congreso (SPLey). Snapshot del {K["snapshot_short"]}.</p>\n'
+        '      <p>Información técnica. No constituye dictamen ni asesoría legal.</p>\n'
+        '    </div>\n  </div>\n</footer>'
     )
+
+
+def render_home_faq(faqs: list[tuple[str, str]]) -> str:
+    items = "".join(
+        f'<details class="faq-i"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faqs
+    )
+    return f'<div class="faq" aria-labelledby="faq-t">{items}</div>'
+
+
+CHANGELOG = (
+    {
+        "v": "0.3.0",
+        "date": "2026-12-12",
+        "label": "12 dic 2026",
+        "title": "Jerarquía normativa en Lean 4, vault de Obsidian e issue tracker legislativo",
+        "stats": (("401/401", "teoremas"), ("228", "notas de Obsidian"), ("#01 a #17", "issues abiertos")),
+        "items": (
+            ("Jerarquía normativa en Lean 4.",
+             "<code>PeLaw.Hierarchy</code> y <code>PeLaw.HierarchyCases</code>: 401/401 teoremas y 616 definiciones "
+             "auditadas, modelo de 4 rangos (Const. arts. 51, 118.8 y 200.4-5; LOPE art. 11), frontera de ámbito "
+             "nacional y regional (STC 00020-2005-PI/TC) y 9+6 pruebas de mutación."),
+            ("Vault de Obsidian.",
+             "<code>leyes-pe-obsidian-vault.zip</code>: 228 notas Markdown, 11,029 artículos, 2,817 "
+             "<code>[[wikilinks]]</code> verificados y <code>.obsidian/graph.json</code> listo para Graph View."),
+            ("Issue tracker del Congreso.",
+             "Seguimiento <code>#01</code> a <code>#17</code> en <a href=\"/congreso\">/congreso</a>: línea base inmutable, "
+             "compuerta contra cierres falsos (48/48 tests), botón «Copiar observación técnica» y transiciones en "
+             "<a href=\"/congreso/feed.xml\">/congreso/feed.xml</a>."),
+            ("CLI y sitio.",
+             "<code>leyes-pe==0.3.0</code> publicado en PyPI con OIDC, portada editorial en cinco capítulos y este "
+             "registro de cambios."),
+        ),
+        "links": (
+            ("Release v0.3.0", f"{REPO_URL}/releases/tag/v0.3.0"),
+            ("PyPI 0.3.0", f"{PYPI_URL}0.3.0/"),
+            ("/congreso", "/congreso"),
+            ("PeLaw/Hierarchy.lean", f"{REPO_URL}/blob/main/lean/PeLaw/Hierarchy.lean"),
+        ),
+    },
+    {
+        "v": "0.2.0",
+        "date": "2026-12-12",
+        "label": "12 dic 2026",
+        "title": "Linter en el navegador, CLI en PyPI, GitHub Actions y dataset abierto",
+        "stats": (("< 1 ms", "por auditoría"), ("93", "hallazgos limpios"), ("0", "falsos positivos del parser")),
+        "items": (
+            ("Linter legislativo.",
+             "100 % en el navegador (<a href=\"/lint\">/lint</a>): menos de 1 ms, 6 verificaciones deterministas y "
+             "0 bytes enviados."),
+            ("CLI para agentes.",
+             "<code>uvx leyes-pe</code> offline, con paridad campo por campo con /lint, manual "
+             "<code>skills/leyes-pe/SKILL.md</code> y publicación en PyPI."),
+            ("Parser del SPIJ.",
+             "0 falsos positivos de literales, TUOs y citas: 11,029 artículos, 2,817 remisiones vivas, 93 hallazgos "
+             "limpios y 43 señales retenidas solo por el documento parcial del Código Penal (<code>H682692</code>)."),
+            ("Infraestructura.",
+             "GitHub Actions <code>verify.yml</code> (Lean 4.36 y oráculos en Linux limpio), cron diario "
+             "<code>congreso-watch.yml</code>, feed RSS, Release v0.2.0 (JSONL y <code>SHA256SUMS.txt</code>), "
+             "enlaces <code>Lean 4 #L…</code> y Vercel Web Analytics."),
+        ),
+        "links": (
+            ("Release v0.2.0", f"{REPO_URL}/releases/tag/v0.2.0"),
+            ("PyPI 0.2.0", f"{PYPI_URL}0.2.0/"),
+            ("/lint", "/lint"),
+            ("verify.yml", CI_URL),
+        ),
+    },
+    {
+        "v": "0.1.0",
+        "date": "2026-12-10",
+        "label": "10 dic 2026",
+        "title": "Motor formal en Lean 4, plano interactivo y monitor bicameral",
+        "stats": (("85", "normas del SPIJ"), ("1,155", "expedientes censados"), ("17", "choques verificados")),
+        "items": (
+            ("Verificación formal desde cero.",
+             "Lean 4.36 con <code>decide +kernel</code> y <code>omega</code> (0 <code>sorry</code>, 0 "
+             "<code>native_decide</code>) sobre 85 normas del SPIJ, 60 nacionales y 25 ordenanzas de 13 regiones, con "
+             "lectura profunda de 3 familias de modelos (Claude Opus 5.5, GPT-6.2 Sol y Gemini 4 Hydrogen)."),
+            ("Plano y Congreso.",
+             "Plano interactivo del articulado (<a href=\"/mapa\">/mapa</a>), monitor del Congreso bicameral 2026-2031 "
+             "(<a href=\"/congreso\">/congreso</a>) y censo de 1,155 expedientes "
+             "(<a href=\"/congreso/mapa\">/congreso/mapa</a>) con 17 choques verificados palabra por palabra."),
+        ),
+        "links": (
+            ("Primer commit", f"{REPO_URL}/commit/5074ccd"),
+            ("Monitor del Congreso", f"{REPO_URL}/commit/9f40db3"),
+            ("Censo de 1,155 expedientes", f"{REPO_URL}/commit/1f94338"),
+        ),
+    },
+)
+
+
+def changelog_versions() -> str:
+    return "; ".join(f"v{r['v']}, {r['label']}: {r['title']}" for r in CHANGELOG)
+
+
+def link_any(url: str, text: str) -> str:
+    return ext(url, f"{text} {OUT_ARROW}") if url.startswith("https://") else f'<a href="{esc(url)}">{text}</a>'
+
+
+def changelog_description() -> str:
+    return ("Registro de cambios de leyes-pe: jerarquía normativa en Lean 4, vault de Obsidian, issue tracker del "
+            "Congreso, linter en el navegador y CLI en PyPI.")
+
+
+def render_changelog_meta() -> str:
+    return meta_block(
+        "web/changelog.html", CHANGELOG_TITLE, changelog_description(), f"{SITE}/changelog",
+        "Changelog de leyes-pe", changelog_description(), "og.png",
+        "leyes-pe: errores verificados en la legislación peruana vigente, registro de cambios.",
+    )
+
+
+def render_changelog(rel: tuple = CHANGELOG) -> str:
+    if rel[0]["v"] != RELEASE_TAG[1:]:
+        raise SystemExit(f"CHANGELOG starts at v{rel[0]['v']}, but RELEASE_TAG is {RELEASE_TAG}")
+    out = []
+    for i, r in enumerate(rel):
+        rid = "v" + r["v"].replace(".", "-")
+        stats = "".join(f'<li><b>{esc(n)}</b><span>{esc(t)}</span></li>' for n, t in r["stats"])
+        items = "".join(f'<li><strong>{esc(lead)}</strong> {body}</li>' for lead, body in r["items"])
+        links = "".join(f"<li>{link_any(u, esc(t))}</li>" for t, u in r["links"])
+        out.append(
+            f'<li class="cl-entry" id="{rid}"><div class="cl-when">'
+            f'<a class="cl-v" href="#{rid}">v{esc(r["v"])}</a>'
+            f'<time class="cl-date" datetime="{r["date"]}">{esc(r["label"])}</time>'
+            + ('<span class="cl-tag">Última</span>' if i == 0 else "")
+            + f'</div><article class="cl-body" aria-labelledby="{rid}-t"><h2 class="cl-t" id="{rid}-t">{esc(r["title"])}</h2>'
+            f'<ul class="cl-stats">{stats}</ul><ul class="cl-items">{items}</ul>'
+            f'<ul class="cl-links" aria-label="Enlaces de v{esc(r["v"])}">{links}</ul></article></li>'
+        )
+    return f'<ol class="cl-list">{"".join(out)}</ol>'
+
+
+def render_jsonld_changelog() -> str:
+    url = f"{SITE}/changelog"
+    graph = _base_entities() + [
+        {
+            "@type": "CollectionPage",
+            "@id": f"{url}#webpage",
+            "name": "Changelog de leyes-pe",
+            "description": changelog_description(),
+            "url": url,
+            "inLanguage": "es-PE",
+            "dateModified": CHANGELOG[0]["date"],
+            "primaryImageOfPage": f"{SITE}/og.png",
+            "isPartOf": {"@id": f"{SITE}/#website"},
+            "author": {"@id": "https://www.railly.dev/#person"},
+            "publisher": {"@id": "https://crafter.ing/#organization"},
+            "breadcrumb": {"@id": f"{url}#breadcrumb"},
+            "mainEntity": {
+                "@type": "ItemList",
+                "itemListOrder": "https://schema.org/ItemListOrderDescending",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": i + 1, "name": f"v{r['v']}: {r['title']}",
+                     "url": f"{url}#v{r['v'].replace('.', '-')}"}
+                    for i, r in enumerate(CHANGELOG)
+                ],
+            },
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": f"{url}#breadcrumb",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "leyes-pe", "item": f"{SITE}/"},
+                {"@type": "ListItem", "position": 2, "name": "Changelog", "item": url},
+            ],
+        },
+    ]
+    return _ld_script(graph)
 
 
 def inject(doc: str, name: str, content: str) -> str:
@@ -4312,6 +4721,15 @@ def build() -> tuple[str, str, dict]:
         ),
         "vault_notes": miles(vault_notes(summary)),
     })
+    cli_version = re.search(r'^__version__\s*=\s*"([^"]+)"', LINT_PY.read_text(encoding="utf-8"), re.M)
+    if not cli_version or cli_version.group(1) != RELEASE_TAG[1:]:
+        raise SystemExit(f"py/lint.py __version__ must match RELEASE_TAG {RELEASE_TAG}")
+    defn = ((axioms.get("environment_scan") or {}).get("declarations") or {}).get("defn")
+    if not isinstance(defn, int) or defn <= 0:
+        raise SystemExit("data/axioms.json lacks environment_scan.declarations.defn")
+    py_tests = sum(len(re.findall(r"^\s+def test_", p.read_text(encoding="utf-8"), re.M))
+                   for p in sorted((ROOT / "py").glob("test_*.py")))
+    K.update({"release_version": RELEASE_TAG[1:], "lean_defs": miles(defn), "py_tests": miles(py_tests)})
     if not set(CG["tiers"]) <= set(CG_TIER) or not set(CG_TIER_BASE) <= set(CG["tiers"]):
         raise SystemExit("CG_TIER labels must cover every scanned tier")
     if sum(CG["tiers"].values()) != len(CG["index"]):
@@ -4358,15 +4776,18 @@ def build() -> tuple[str, str, dict]:
     for name, content in (
         ("meta-home", render_home_meta(K)),
         ("jsonld", render_jsonld_home(K, snap_iso)),
-        ("sumario", render_sumario(cases)),
+        ("topbar", render_topbar(**TOPBARS["web/index.html"])),
         ("case01", render_case01(cases[0], laws)),
         ("cases", render_cases(cases, laws)),
+        ("hierarchy", render_hierarchy(K, hierarchy, H, locs)),
         ("congreso-home", render_cg_home(CG)),
+        ("tools", render_tools(K)),
         ("manifest", render_manifest(laws, order)),
         ("holds", render_holds(holds)),
         ("mutation", render_mutation(mutation)),
         ("method-hierarchy", render_method_hierarchy(K, H)),
-        ("open-data", render_open_data(K)),
+        ("faq-home", render_home_faq(home_faqs(K))),
+        ("footer", render_footer(K)),
     ):
         doc = inject(doc, name, content)
     doc = fill_numbers(doc, K)
@@ -4379,6 +4800,7 @@ def build() -> tuple[str, str, dict]:
     for name, content in (
         ("meta-mapa", render_mapa_meta(K)),
         ("jsonld-mapa", render_jsonld_mapa(K, snap_iso)),
+        ("topbar", render_topbar(**TOPBARS["web/mapa.html"])),
         ("mapa-cases", render_mapa_cases(cases)),
     ):
         mapa_doc = inject(mapa_doc, name, content)
@@ -4388,6 +4810,7 @@ def build() -> tuple[str, str, dict]:
     for name, content in (
         ("cg-meta", render_cg_meta(K)),
         ("jsonld-congreso", render_jsonld_congreso(K, faqs, congreso_iso)),
+        ("topbar", render_topbar(**TOPBARS["web/congreso.html"])),
         ("cg-lead", render_cg_lead(CG)),
         ("cg-filters", render_cg_filters(CG)),
         ("cg-cards", render_cg_cards(CG)),
@@ -4404,6 +4827,7 @@ def build() -> tuple[str, str, dict]:
     for name, content in (
         ("cgmap-meta", render_cgmap_meta(K)),
         ("jsonld-congreso-mapa", render_jsonld_congreso_mapa(K, congreso_iso)),
+        ("topbar", render_topbar(**TOPBARS["web/congreso/mapa.html"])),
         ("cgmap-index", render_cgmap_index(CG)),
     ):
         cgm_doc = inject(cgm_doc, name, content)
@@ -4424,10 +4848,23 @@ def build() -> tuple[str, str, dict]:
     for name, content in (
         ("meta-lint", render_lint_meta(K)),
         ("jsonld-lint", render_jsonld_lint(K, lint_faq, snap_iso)),
+        ("topbar", render_topbar(**TOPBARS["web/lint.html"])),
         ("lint-faq", render_cg_faq(lint_faq).replace("method cg-faq", "method lt-faq")),
     ):
         lint_doc = inject(lint_doc, name, content)
     lint_doc = fill_numbers(lint_doc, K)
+    if f'"{CLI_CMD.rsplit(" ", 1)[1]}"' not in lint_index_str:
+        raise SystemExit(f"CLI_CMD uses a preset that web/lint-index.json does not define: {CLI_CMD}")
+    cl_doc = CHANGELOG_HTML.read_text(encoding="utf-8")
+    for name, content in (
+        ("meta-changelog", render_changelog_meta()),
+        ("jsonld-changelog", render_jsonld_changelog()),
+        ("topbar", render_topbar(**TOPBARS["web/changelog.html"])),
+        ("changelog", render_changelog()),
+        ("footer", render_footer(K)),
+    ):
+        cl_doc = inject(cl_doc, name, content)
+    cl_doc = fill_numbers(cl_doc, K)
     feed_str = render_feed(CG, K, max(scan_dt, audit_dt), audit_dt)
     sitemap_str = render_sitemap(snap_iso, congreso_iso)
     llms_str = render_llms_txt(K, cases, CG)
@@ -4450,11 +4887,14 @@ def build() -> tuple[str, str, dict]:
         "lint.css": digest((WEB / "lint.css").read_bytes()),
         "lint.js": digest((WEB / "lint.js").read_bytes()),
         "lint-index.json": digest(lint_index_str),
+        "changelog.css": digest((WEB / "changelog.css").read_bytes()),
     }
     vercel = (WEB / "vercel.json").read_text(encoding="utf-8")
-    for name in [*stamps, *OG_IMAGES]:
+    for name in [*stamps, *OG_IMAGES, "obsidian.svg"]:
         if name.replace(".", "\\\\.") not in vercel:
             raise SystemExit(f"web/vercel.json has no cache header rule for {name}")
+    if not (WEB / "obsidian.svg").read_text(encoding="utf-8").lstrip().startswith("<svg"):
+        raise SystemExit("web/obsidian.svg must be a local SVG (no external logo URLs under the CSP)")
     if "/congreso/feed\\\\.xml" not in vercel or "application/rss+xml; charset=utf-8" not in vercel:
         raise SystemExit("web/vercel.json must serve /congreso/feed.xml as application/rss+xml; charset=utf-8")
     doc = stamp(doc, stamps)
@@ -4463,7 +4903,21 @@ def build() -> tuple[str, str, dict]:
     cg_doc = stamp(cg_doc, stamps)
     cgm_doc = stamp(cgm_doc, stamps)
     lint_doc = stamp(lint_doc, stamps)
-    for page, html_doc in (("web/lint.html", lint_doc), ("web/congreso/mapa.html", cgm_doc)):
+    cl_doc = stamp(cl_doc, stamps)
+    pages = {"web/index.html": doc, "web/mapa.html": mapa_doc, "web/congreso.html": cg_doc,
+             "web/congreso/mapa.html": cgm_doc, "web/lint.html": lint_doc, "web/changelog.html": cl_doc}
+    want_nav = [href for href, _label in NAV]
+    for page, html_doc in pages.items():
+        bars = re.findall(r'<header class="topbar">.*?</header>', html_doc, re.S)
+        nav = re.search(r'<nav class="nav"[^>]*>(.*?)</nav>', bars[0], re.S) if len(bars) == 1 else None
+        if not nav or re.findall(r'href="([^"]+)"', nav.group(1)) != want_nav:
+            raise SystemExit(f"{page}: the topbar must be the shared one with {want_nav}")
+        if bars[0] != render_topbar(**TOPBARS[page]):
+            raise SystemExit(f"{page}: topbar drifted from render_topbar()")
+    if len(re.findall(r"<h1\b", cl_doc)) != 1 or len(re.findall(r"<h1\b", doc)) != 1:
+        raise SystemExit("web/index.html and web/changelog.html need exactly one <h1>")
+    for page, html_doc in (("web/lint.html", lint_doc), ("web/congreso/mapa.html", cgm_doc),
+                           ("web/changelog.html", cl_doc)):
         loose = re.findall(r'(?:<link[^>]+href|<script[^>]+src|data-src)="(/[\w.-]+\.(?:css|js|json))"', html_doc)
         if loose:
             raise SystemExit(f"{page}: assets without a ?v= stamp: {loose}")
@@ -4475,7 +4929,8 @@ def build() -> tuple[str, str, dict]:
             "mapa_refs": refs_str, "mapa_html": mapa_doc, "sitemap": sitemap_str,
             "llms": llms_str, "llms_full": llms_full_str, "congreso_html": cg_doc, "congreso_json": cg_str,
             "findings_cg": len(CG["views"]), "congreso_mapa_html": cgm_doc, "census": census_str, "census_stats": CS,
-            "lint_html": lint_doc, "lint_index": lint_index_str, "lint_info": lint_info, "feed": feed_str}
+            "lint_html": lint_doc, "lint_index": lint_index_str, "lint_info": lint_info, "feed": feed_str,
+            "changelog_html": cl_doc}
     return data_str, doc, info
 
 
@@ -4504,23 +4959,26 @@ def main() -> int:
         (LINT_HTML, info["lint_html"]),
         (LINT_INDEX_OUT, info["lint_index"]),
         (FEED_OUT, info["feed"]),
+        (CHANGELOG_HTML, info["changelog_html"]),
     )
     for path, want in ((OUT, data_str), (INDEX, doc), (NOT_FOUND, info["not_found"])) + extra:
         if "\u2013" in want or "\u2014" in want:
             raise SystemExit(f"{path.relative_to(ROOT)}: generated output contains an en or em dash")
-    for name in ("congreso-mapa.css", "congreso-mapa.js", "lint.css", "lint.js"):
+    for name in ("congreso-mapa.css", "congreso-mapa.js", "lint.css", "lint.js", "styles.css", "app.js", "changelog.css"):
         src = (WEB / name).read_text(encoding="utf-8")
         if "\u2013" in src or "\u2014" in src:
             raise SystemExit(f"web/{name} contains an en or em dash")
     for path, page in ((CONGRESO_MAPA_HTML, info["congreso_mapa_html"]), (LINT_HTML, info["lint_html"]),
                        (INDEX, doc), (MAPA_HTML, info["mapa_html"]), (CONGRESO_HTML, info["congreso_html"]),
-                       (NOT_FOUND, info["not_found"])):
+                       (NOT_FOUND, info["not_found"]), (CHANGELOG_HTML, info["changelog_html"])):
         if re.search(r"<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)[^>]*>|\son[a-z]+=|\sstyle=", page):
             raise SystemExit(f"{path.relative_to(ROOT)}: inline scripts, inline handlers or style attributes break the CSP")
         for src in ("/_vercel/insights/script.js", "/_vercel/speed-insights/script.js"):
             if f'<script defer src="{src}"></script>' not in page:
                 raise SystemExit(f"{path.relative_to(ROOT)}: missing Vercel {src}")
     for path, want in ((OUT, data_str), (INDEX, doc), (NOT_FOUND, info["not_found"])) + extra:
+        if path == CHANGELOG_HTML:
+            continue
         stale = sorted(set(re.findall(r"/releases/(?:tag|download)/(v\d+\.\d+\.\d+)", want)) - {RELEASE_TAG})
         if stale:
             raise SystemExit(f"{path.relative_to(ROOT)}: links to release {', '.join(stale)} instead of {RELEASE_TAG}")
@@ -4563,6 +5021,8 @@ def main() -> int:
     print(f"web/lint.html + lint-index.json: {li['laws']} laws, {li['articles']} articles, {li['presets']} presets"
           f" ({len(info['lint_index'].encode('utf-8')) / 1000:.1f} KB)")
     print(f"web/congreso/feed.xml: {info['feed'].count('<item>')} items ({len(info['feed'].encode('utf-8')) / 1000:.1f} KB)")
+    releases = info["changelog_html"].count('class="cl-entry"')
+    print(f"web/changelog.html: {releases} releases")
     return 0
 
 

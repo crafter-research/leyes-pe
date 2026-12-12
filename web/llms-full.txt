@@ -14,12 +14,13 @@
 
 ## Superficies principales
 
-- [Observatorio y casos críticos](https://leyes-pe.crafter.ing/): 6 casos verificados, calculadora interactiva de multas del art. 89 de la Ley N.° 32069, buscador de 93 hallazgos confiables (43 señales de extracción retenidas detrás de toggle), resumen del monitor del Congreso y metodología.
+- [Observatorio y casos críticos](https://leyes-pe.crafter.ing/): portada en cinco capítulos: 6 casos verificados con calculadora interactiva de multas del art. 89 de la Ley N.° 32069 y la jerarquía normativa en Lean 4, issue tracker del Congreso (#01 a #17), herramientas (linter, vault de Obsidian y CLI), explorador de 93 hallazgos confiables (43 señales de extracción retenidas detrás de toggle) y metodología con preguntas frecuentes.
 - [El plano de la legislación peruana](https://leyes-pe.crafter.ing/mapa): visualización interactiva de las 85 normas y 11,029 artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
 - [Monitor del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso): censo bicameral de 1,155 expedientes, 102 proyectos activos escaneados y 17 choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, con fichas citables, filtros por cámara, estado, bancada, categoría y severidad, y tarjetas PNG 1200x675.
 - [Mapa del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso/mapa): mapa interactivo a pantalla completa con dos escalas: los 102 proyectos activos con 17 arcos de choque hacia 8 normas vigentes del SPIJ, y el [censo completo de 1,155 expedientes](https://leyes-pe.crafter.ing/congreso/mapa?escala=censo) (un trazo por expediente, agrupados por cámara y etapa), con fichas citables, búsqueda en todo el censo y descarga PNG 1200x675.
 - [Linter legislativo](https://leyes-pe.crafter.ing/lint): audita en el navegador, sin enviar el texto a ningún servidor, cualquier proyecto de ley o norma contra las 85 normas del índice (11,029 artículos): remisiones a artículos inexistentes o derogados, normas derogadas citadas como vigentes, entidades extintas, duplicados y saltos de numeración, rangos de multa imposibles, tramos superpuestos y señales de iniciativa de gasto (art. 79) o de modificación de contratos vigentes (art. 62). Reporte en Markdown y JSON.
 - [Feed RSS del monitor del Congreso](https://leyes-pe.crafter.ing/congreso/feed.xml): los 17 choques verificados y los proyectos activos en agenda del Pleno o con dictamen (RSS 2.0).
+- [Changelog](https://leyes-pe.crafter.ing/changelog): registro de cambios por versión (v0.3.0, 12 dic 2026: Jerarquía normativa en Lean 4, vault de Obsidian e issue tracker legislativo; v0.2.0, 12 dic 2026: Linter en el navegador, CLI en PyPI, GitHub Actions y dataset abierto; v0.1.0, 10 dic 2026: Motor formal en Lean 4, plano interactivo y monitor bicameral), con cifras verificadas y enlaces a cada release, PyPI y GitHub.
 - [Referencia completa para agentes](https://leyes-pe.crafter.ing/llms-full.txt): todos los casos críticos, los 14 hallazgos de lectura jurídica de 3 familias de modelos, los 17 choques del Congreso con sus citas literales, pruebas Lean 4 y comandos CLI.
 - Datos abiertos (JSON): [hallazgos](https://leyes-pe.crafter.ing/data.json), [plano](https://leyes-pe.crafter.ing/mapa.json), [monitor del Congreso](https://leyes-pe.crafter.ing/congreso.json), [censo del Congreso 2026-2031](https://leyes-pe.crafter.ing/congreso-census.json) e [índice del linter](https://leyes-pe.crafter.ing/lint-index.json).
 - [Release v0.3.0 en GitHub](https://github.com/crafter-research/leyes-pe/releases/tag/v0.3.0): `leyes-pe-articulos.jsonl` (11,029 artículos del SPIJ para RAG y embeddings), `leyes-pe-congreso-2026.jsonl` (1,155 expedientes), `leyes-pe-hallazgos.jsonl`, `leyes-pe-obsidian-vault.zip` (bóveda de Obsidian: 228 notas y 2,817 remisiones verificadas como wikilinks) y `SHA256SUMS.txt`.
@@ -480,6 +481,27 @@ c) Inhabilitación permanente."
 - Resumen: Tras el desdoblamiento del artículo 15 original en los artículos 15 (secreta), 16 (reservada) y 17 (confidencial), los artículos 13, 18 y 19 del TUO fueron actualizados para citar 'artículos 15, 16 y 17', pero el artículo 3 inciso 1 quedó citando únicamente al artículo 15.
 - Impacto: Inconsistencia textual directa en la regla matriz del principio de publicidad frente a los Arts. 16, 17 y 18 del mismo TUO.
 - Cita literal: "Toda información que posea el Estado se presume pública, salvo las excepciones expresamente previstas por el artículo 15 de la presente Ley."
+
+## Changelog (https://leyes-pe.crafter.ing/changelog)
+
+### v0.3.0 (12 dic 2026): Jerarquía normativa en Lean 4, vault de Obsidian e issue tracker legislativo
+- Jerarquía normativa en Lean 4. PeLaw.Hierarchy y PeLaw.HierarchyCases: 401/401 teoremas y 616 definiciones auditadas, modelo de 4 rangos (Const. arts. 51, 118.8 y 200.4-5; LOPE art. 11), frontera de ámbito nacional y regional (STC 00020-2005-PI/TC) y 9+6 pruebas de mutación.
+- Vault de Obsidian. leyes-pe-obsidian-vault.zip: 228 notas Markdown, 11,029 artículos, 2,817 [[wikilinks]] verificados y .obsidian/graph.json listo para Graph View.
+- Issue tracker del Congreso. Seguimiento #01 a #17 en /congreso: línea base inmutable, compuerta contra cierres falsos (48/48 tests), botón «Copiar observación técnica» y transiciones en /congreso/feed.xml.
+- CLI y sitio. leyes-pe==0.3.0 publicado en PyPI con OIDC, portada editorial en cinco capítulos y este registro de cambios.
+- Enlaces: https://leyes-pe.crafter.ing/changelog#v0-3-0, https://github.com/crafter-research/leyes-pe/releases/tag/v0.3.0, https://pypi.org/project/leyes-pe/0.3.0/, https://leyes-pe.crafter.ing/congreso, https://github.com/crafter-research/leyes-pe/blob/main/lean/PeLaw/Hierarchy.lean
+
+### v0.2.0 (12 dic 2026): Linter en el navegador, CLI en PyPI, GitHub Actions y dataset abierto
+- Linter legislativo. 100 % en el navegador (/lint): menos de 1 ms, 6 verificaciones deterministas y 0 bytes enviados.
+- CLI para agentes. uvx leyes-pe offline, con paridad campo por campo con /lint, manual skills/leyes-pe/SKILL.md y publicación en PyPI.
+- Parser del SPIJ. 0 falsos positivos de literales, TUOs y citas: 11,029 artículos, 2,817 remisiones vivas, 93 hallazgos limpios y 43 señales retenidas solo por el documento parcial del Código Penal (H682692).
+- Infraestructura. GitHub Actions verify.yml (Lean 4.36 y oráculos en Linux limpio), cron diario congreso-watch.yml, feed RSS, Release v0.2.0 (JSONL y SHA256SUMS.txt), enlaces Lean 4 #L… y Vercel Web Analytics.
+- Enlaces: https://leyes-pe.crafter.ing/changelog#v0-2-0, https://pypi.org/project/leyes-pe/0.2.0/, https://leyes-pe.crafter.ing/lint, https://github.com/crafter-research/leyes-pe/actions/workflows/verify.yml
+
+### v0.1.0 (10 dic 2026): Motor formal en Lean 4, plano interactivo y monitor bicameral
+- Verificación formal desde cero. Lean 4.36 con decide +kernel y omega (0 sorry, 0 native_decide) sobre 85 normas del SPIJ, 60 nacionales y 25 ordenanzas de 13 regiones, con lectura profunda de 3 familias de modelos (Claude Opus 5.5, GPT-6.2 Sol y Gemini 4 Hydrogen).
+- Plano y Congreso. Plano interactivo del articulado (/mapa), monitor del Congreso bicameral 2026-2031 (/congreso) y censo de 1,155 expedientes (/congreso/mapa) con 17 choques verificados palabra por palabra.
+- Enlaces: https://leyes-pe.crafter.ing/changelog#v0-1-0, https://github.com/crafter-research/leyes-pe/commit/5074ccd, https://github.com/crafter-research/leyes-pe/commit/9f40db3, https://github.com/crafter-research/leyes-pe/commit/1f94338
 
 ## Uso de la herramienta CLI y verificación local
 

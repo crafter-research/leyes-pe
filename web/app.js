@@ -19,7 +19,7 @@
     entidad: "amber",
     numeracion: "neutral",
   };
-  const PAGE = 20;
+  const PAGE = 6;
 
   let citeLookup = () => "";
 
@@ -77,6 +77,19 @@
   }
 
   function initCopy() {
+    document.addEventListener("click", async (ev) => {
+      const cmd = ev.target.closest(".cli-copy");
+      if (!cmd) return;
+      const ok = await copyText(cmd.getAttribute("data-copy") || "");
+      cmd.textContent = ok ? "Copiado" : "Selecciona y copia";
+      cmd.classList.toggle("is-done", ok);
+      toast(ok ? "Comando copiado al portapapeles." : "El navegador bloqueó el portapapeles.");
+      clearTimeout(cmd._t);
+      cmd._t = setTimeout(() => {
+        cmd.textContent = "Copiar";
+        cmd.classList.remove("is-done");
+      }, 2000);
+    });
     document.addEventListener("click", async (ev) => {
       const btn = ev.target.closest(".btn-cite");
       if (!btn) return;
@@ -221,8 +234,7 @@
     const reset = $("#f-reset");
     const q = $("#q");
     const selRama = $("#f-rama");
-    const selNorma = $("#f-norma");
-    const typesBox = $("#f-types");
+    const selTipo = $("#f-tipo");
     const held = $("#f-held");
     const form = $("#filters");
 
@@ -278,7 +290,7 @@
       );
     }
 
-    const state = { q: "", rama: "", norma: "", types: new Set(), held: false, limit: PAGE };
+    const state = { q: "", rama: "", norma: "", tipo: "", held: false, expanded: false };
     let tokens = [];
     let phrase = "";
 
@@ -292,26 +304,17 @@
     state.q = params.get("q") || "";
     state.rama = ramas.has(params.get("rama")) ? params.get("rama") : "";
     state.norma = laws.has(params.get("norma")) ? params.get("norma") : "";
-    (params.get("tipo") || "")
-      .split(",")
-      .filter((t) => types.has(t))
-      .forEach((t) => {
-        state.types.add(t);
-      });
+    state.tipo =
+      (params.get("tipo") || "")
+        .split(",")
+        .find((t) => types.has(t)) || "";
     state.held = params.get("retenidas") === "1";
-
-    typesBox.innerHTML = data.types
-      .map(
-        (t) =>
-          `<button type="button" class="type type--${TONE[t.key]}" data-type="${esc(t.key)}" aria-pressed="false"><span class="type-l">${esc(t.label)}</span><span class="n">0</span></button>`,
-      )
-      .join("");
 
     function matches(e, skip) {
       if (!state.held && e.status === "retenido") return false;
       if (skip !== "rama" && state.rama && e.rama !== state.rama) return false;
-      if (skip !== "norma" && state.norma && e.law !== state.norma && e.dst !== state.norma) return false;
-      if (skip !== "type" && state.types.size && !state.types.has(e.type)) return false;
+      if (state.norma && e.law !== state.norma && e.dst !== state.norma) return false;
+      if (skip !== "type" && state.tipo && e.type !== state.tipo) return false;
       if (phrase) return e._hay.includes(phrase);
       if (tokens.length && !tokens.every((t) => e._hay.includes(t))) return false;
       return true;
@@ -320,23 +323,15 @@
     function syncControls() {
       q.value = state.q;
       held.checked = state.held;
-      $$(".type", typesBox).forEach((b) => {
-        b.setAttribute("aria-pressed", String(state.types.has(b.getAttribute("data-type"))));
-      });
     }
 
     function facets() {
       const rc = new Map();
       const tc = new Map();
-      const lc = new Map();
       const bump = (m, k) => m.set(k, (m.get(k) || 0) + 1);
       for (const e of data.entries) {
         if (matches(e, "rama")) bump(rc, e.rama);
         if (matches(e, "type")) bump(tc, e.type);
-        if (matches(e, "norma")) {
-          bump(lc, e.law);
-          if (e.dst && e.dst !== e.law) bump(lc, e.dst);
-        }
       }
       selRama.innerHTML =
         `<option value="">Todas las ramas</option>` +
@@ -345,22 +340,17 @@
           .map((r) => `<option value="${esc(r.key)}">${esc(r.label)} (${rc.get(r.key) || 0})</option>`)
           .join("");
       selRama.value = state.rama;
-      const lawOpts = [...laws.values()]
-        .filter((l) => lc.get(l.id) || l.id === state.norma)
-        .sort((a, b) => a.label.localeCompare(b.label, "es"));
-      selNorma.innerHTML =
-        `<option value="">Todas las normas</option>` +
-        lawOpts.map((l) => `<option value="${esc(l.id)}">${esc(l.label)} (${lc.get(l.id) || 0})</option>`).join("");
-      selNorma.value = state.norma;
-      $$(".type", typesBox).forEach((b) => {
-        const n = tc.get(b.getAttribute("data-type")) || 0;
-        $(".n", b).textContent = String(n);
-        b.classList.toggle("is-empty", n === 0 && b.getAttribute("aria-pressed") !== "true");
-      });
+      selTipo.innerHTML =
+        `<option value="">Todos los tipos</option>` +
+        data.types
+          .filter((t) => tc.get(t.key) || t.key === state.tipo)
+          .map((t) => `<option value="${esc(t.key)}">${esc(t.label)} (${tc.get(t.key) || 0})</option>`)
+          .join("");
+      selTipo.value = state.tipo;
     }
 
     function active() {
-      return Boolean(state.q || state.rama || state.norma || state.types.size || state.held);
+      return Boolean(state.q || state.rama || state.norma || state.tipo || state.held);
     }
 
     function syncURL() {
@@ -368,17 +358,20 @@
       if (state.q) p.set("q", state.q);
       if (state.rama) p.set("rama", state.rama);
       if (state.norma) p.set("norma", state.norma);
-      if (state.types.size) p.set("tipo", [...state.types].join(","));
+      if (state.tipo) p.set("tipo", state.tipo);
       if (state.held) p.set("retenidas", "1");
       const qs = p.toString();
       const next = `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`;
       if (next !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(null, "", next);
     }
 
+    const leanA = (t) =>
+      `<a class="lean-link" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.name)}" aria-label="Teorema ${esc(t.name)} en GitHub, línea ${t.line}">Lean 4 #L${t.line} <span aria-hidden="true">↗</span></a>`;
+
     function card(e) {
       const law = laws.get(e.law);
       const tone = TONE[e.type];
-      const caseLink = e.case ? ` · <a href="#caso-${esc(e.case)}">Caso ${esc(e.case)}</a>` : "";
+      const caseLink = e.case ? `<a href="#caso-${esc(e.case)}">Caso ${esc(e.case)}</a>` : "";
       const links = e.links
         .map(
           (l) =>
@@ -387,9 +380,6 @@
         .join("");
       const tl = e.theoremLinks || [];
       const lead = tl.find((t) => t.name.endsWith("_holds")) || tl[0];
-      const lean = lead
-        ? `<a class="lean-link" href="${esc(lead.url)}" target="_blank" rel="noopener noreferrer" title="${esc(lead.name)}" aria-label="Teorema ${esc(lead.name)} en GitHub, línea ${lead.line}">Lean 4 #L${lead.line} <span aria-hidden="true">↗</span></a>`
-        : "";
       const thms = tl.length
         ? tl
             .map(
@@ -399,43 +389,42 @@
             .join("")
         : e.theorems.map((t) => `<code>${esc(t)}</code>`).join("");
       const hier = e.hierarchy
-        ? `<p class="hier-note"><span class="hier-pill">${esc(e.hierarchy.lead)}</span>${e.hierarchy.text ? ` ${esc(e.hierarchy.text)}` : ""} ${e.hierarchy.theorems
-            .map(
-              (t) =>
-                `<a class="lean-link" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.name)}" aria-label="Teorema ${esc(t.name)} en GitHub, línea ${t.line}">Lean 4 #L${t.line} <span aria-hidden="true">↗</span></a>`,
-            )
-            .join(" ")}</p>`
+        ? `<p class="hier-note"><span class="hier-pill">${esc(e.hierarchy.lead)}</span>${e.hierarchy.text ? ` ${esc(e.hierarchy.text)}` : ""} ${e.hierarchy.theorems.map(leanA).join(" ")}</p>`
         : "";
-      return `<li class="rec rec--${tone}" id="h-${esc(e.id)}">
-<div class="rec-meta"><span class="chip chip--${tone}">${esc(types.get(e.type).label)}</span><p class="rec-norma">${esc(law.label)}</p><p class="rec-art">${esc(cap(e.artLabel))}</p>${e.artHeading ? `<p class="rec-heading">${esc(e.artHeading)}</p>` : ""}<p class="rec-rama">${esc(ramas.get(e.rama)?.label || "")}</p></div>
-<div class="rec-main">
-<p class="rec-status st-${esc(e.status)}">${esc(data.statusLabels[e.status])}${caseLink}</p>
-<h3 class="rec-title">${esc(e.title)}</h3>
+      const meta = [law.label, cap(e.artLabel), ramas.get(e.rama)?.label].filter(Boolean).map(esc).join(" · ");
+      return `<li class="xr-row rec--${tone}" id="h-${esc(e.id)}"><details class="xr-d">
+<summary class="xr-s"><span class="xr-dot" aria-hidden="true"></span><span class="xr-main"><span class="xr-t">${esc(e.title)}</span><span class="xr-m">${meta}</span></span><span class="xr-st st-${esc(e.status)}">${esc(data.statusLabels[e.status])}</span><span class="xr-x" aria-hidden="true"></span></summary>
+<div class="xr-body">
+<p class="xr-tags"><span class="chip chip--${tone}">${esc(types.get(e.type).label)}</span>${caseLink}</p>
+${e.artHeading ? `<p class="rec-heading">${esc(cap(e.artLabel))} · ${esc(e.artHeading)}</p>` : ""}
 <p class="rec-sum">${esc(e.summary)}</p>
 ${hier}
 ${e.quote ? `<blockquote class="rec-quote">“${esc(e.quote)}”</blockquote>` : ""}
 ${e.impact ? `<p class="rec-impact"><b>Consecuencia práctica.</b> ${esc(e.impact)}</p>` : ""}
 ${e.note ? `<p class="rec-note"><b>Nota del SPIJ.</b> ${esc(e.note)}</p>` : ""}
 ${e.hold ? `<p class="rec-hold"><b>${esc(e.hold.title)}.</b> ${esc(e.hold.reason)}</p>` : ""}
-<div class="rec-actions"><button type="button" class="btn-cite" data-id="${esc(e.id)}">Copiar cita jurídica</button>${links}${lean}<details class="rec-proof"><summary>Verificación</summary><p>${esc(e.provenance)}</p>${thms}</details><a class="rec-perma" href="#h-${esc(e.id)}" title="Enlace permanente a este hallazgo">#${esc(e.id)}</a></div>
+<div class="rec-actions"><button type="button" class="btn-cite" data-id="${esc(e.id)}">Copiar cita jurídica</button>${links}${lead ? leanA(lead) : ""}<details class="rec-proof"><summary>Verificación</summary><p>${esc(e.provenance)}</p>${thms}</details><a class="rec-perma" href="#h-${esc(e.id)}" title="Enlace permanente a este hallazgo">#${esc(e.id)}</a></div>
 </div>
-</li>`;
+</details></li>`;
     }
 
     function render() {
       setQuery(state.q);
       const hits = data.entries.filter((e) => matches(e));
-      const shown = hits.slice(0, state.limit);
+      const open = active() || state.expanded;
+      const shown = open ? hits : hits.slice(0, PAGE);
       list.innerHTML = shown.length
         ? shown.map(card).join("")
         : `<li class="empty">Ningún hallazgo coincide con estos filtros. <button type="button" class="btn-text" data-reset>Limpiar filtros</button></li>`;
       const heldNote = state.held ? ", incluidas señales retenidas" : "";
+      const normaNote = state.norma ? ` · norma: ${laws.get(state.norma).label}` : "";
       count.textContent = hits.length
-        ? `Mostrando ${shown.length} de ${hits.length} hallazgos${heldNote}`
+        ? `${shown.length < hits.length ? `Mostrando ${shown.length} de ${hits.length}` : `${hits.length}`} hallazgos${heldNote}${normaNote}`
         : "Sin resultados";
       const rest = hits.length - shown.length;
-      more.hidden = rest <= 0;
-      more.textContent = `Mostrar ${Math.min(PAGE, rest)} más (quedan ${rest})`;
+      more.hidden = active() || (rest <= 0 && !state.expanded);
+      more.textContent = state.expanded ? `Mostrar solo ${PAGE}` : `Mostrar los ${hits.length} hallazgos`;
+      more.setAttribute("aria-expanded", String(state.expanded));
       reset.hidden = !active();
       facets();
       syncURL();
@@ -446,9 +435,8 @@ ${e.hold ? `<p class="rec-hold"><b>${esc(e.hold.title)}.</b> ${esc(e.hold.reason
       state.q = "";
       state.rama = "";
       state.norma = "";
-      state.types.clear();
+      state.tipo = "";
       state.held = false;
-      state.limit = PAGE;
       syncControls();
       render();
     }
@@ -458,34 +446,20 @@ ${e.hold ? `<p class="rec-hold"><b>${esc(e.hold.title)}.</b> ${esc(e.hold.reason
       clearTimeout(debounce);
       debounce = setTimeout(() => {
         state.q = q.value.trim();
-        state.limit = PAGE;
         render();
       }, 120);
     });
     form.addEventListener("submit", (ev) => ev.preventDefault());
     selRama.addEventListener("change", () => {
       state.rama = selRama.value;
-      state.limit = PAGE;
       render();
     });
-    selNorma.addEventListener("change", () => {
-      state.norma = selNorma.value;
-      state.limit = PAGE;
-      render();
-    });
-    typesBox.addEventListener("click", (ev) => {
-      const b = ev.target.closest(".type");
-      if (!b) return;
-      const t = b.getAttribute("data-type");
-      if (state.types.has(t)) state.types.delete(t);
-      else state.types.add(t);
-      b.setAttribute("aria-pressed", String(state.types.has(t)));
-      state.limit = PAGE;
+    selTipo.addEventListener("change", () => {
+      state.tipo = selTipo.value;
       render();
     });
     held.addEventListener("change", () => {
       state.held = held.checked;
-      state.limit = PAGE;
       render();
     });
     reset.addEventListener("click", clearAll);
@@ -493,8 +467,9 @@ ${e.hold ? `<p class="rec-hold"><b>${esc(e.hold.title)}.</b> ${esc(e.hold.reason
       if (ev.target.closest("[data-reset]")) clearAll();
     });
     more.addEventListener("click", () => {
-      state.limit += PAGE;
+      state.expanded = !state.expanded;
       render();
+      if (!state.expanded) sec.scrollIntoView({ block: "start" });
     });
 
     document.addEventListener("click", (ev) => {
@@ -504,18 +479,15 @@ ${e.hold ? `<p class="rec-hold"><b>${esc(e.hold.title)}.</b> ${esc(e.hold.reason
       state.q = a.getAttribute("data-q");
       state.rama = "";
       state.norma = "";
-      state.types.clear();
-      state.limit = PAGE;
+      state.tipo = "";
       syncControls();
       render();
       history.replaceState(null, "", `${location.pathname}${location.search}#explorador`);
       sec.scrollIntoView({ block: "start" });
     });
 
-    function focusHash() {
-      const id = decodeURIComponent(location.hash.slice(1));
-      if (!id.startsWith("h-")) return;
-      const e = byId.get(id.slice(2));
+    function focusEntry(id) {
+      const e = byId.get(id);
       if (!e) return;
       if (e.status === "retenido") state.held = true;
       setQuery(state.q);
@@ -523,27 +495,34 @@ ${e.hold ? `<p class="rec-hold"><b>${esc(e.hold.title)}.</b> ${esc(e.hold.reason
         state.q = "";
         state.rama = "";
         state.norma = "";
-        state.types.clear();
+        state.tipo = "";
       }
       syncControls();
       setQuery(state.q);
       const idx = data.entries.filter((x) => matches(x)).indexOf(e);
-      if (idx >= state.limit) state.limit = Math.ceil((idx + 1) / PAGE) * PAGE;
+      if (idx >= PAGE) state.expanded = true;
       render();
-      const el = document.getElementById(id);
-      if (el) {
-        $$(".rec.is-target", list).forEach((x) => {
-          x.classList.remove("is-target");
-        });
-        el.classList.add("is-target");
-        el.scrollIntoView({ block: "start" });
-      }
+      const el = document.getElementById(`h-${id}`);
+      if (!el) return;
+      $$(".xr-row.is-target", list).forEach((x) => {
+        x.classList.remove("is-target");
+      });
+      el.classList.add("is-target");
+      const d = $("details", el);
+      if (d) d.open = true;
+      el.scrollIntoView({ block: "start" });
+    }
+
+    function focusHash() {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (id.startsWith("h-")) focusEntry(id.slice(2));
     }
 
     syncControls();
     render();
     window.addEventListener("hashchange", focusHash);
     if (location.hash.startsWith("#h-")) focusHash();
+    else if (params.get("h")) focusEntry(params.get("h"));
   }
 
   initTheme();
