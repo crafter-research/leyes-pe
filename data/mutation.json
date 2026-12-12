@@ -2,7 +2,12 @@
   "positive_suite_cases": 9,
   "positive_suite_passed": true,
   "positive_error": "",
-  "negative_suite_cases": 4,
+  "hierarchy_control": {
+    "case": "control_hierarchy_cases_unmutated",
+    "compiled": true,
+    "exit_code": 0
+  },
+  "negative_suite_cases": 6,
   "negative_suite_all_rejected": true,
   "negative_cases": [
     {
@@ -24,6 +29,33 @@
       "case": "neg_balanced_parens_claimed_unbalanced",
       "rejected_by_kernel": true,
       "exit_code": 1
+    },
+    {
+      "case": "neg_ds016_promoted_to_rango_ley",
+      "rejected_by_kernel": true,
+      "exit_code": 1,
+      "target_theorem": "PeLaw.HierarchyCases.ds016_130_2_defeated_by_ley29733_40",
+      "target_lines": [
+        388,
+        398
+      ],
+      "error_lines": [
+        394,
+        395
+      ]
+    },
+    {
+      "case": "neg_ley29733_quote_diez_to_veinte",
+      "rejected_by_kernel": true,
+      "exit_code": 1,
+      "target_theorem": "PeLaw.HierarchyCases.ley29733_art40_quote",
+      "target_lines": [
+        358,
+        360
+      ],
+      "error_lines": [
+        360
+      ]
     }
   ],
   "passed": true

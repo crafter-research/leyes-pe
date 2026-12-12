@@ -1,31 +1,41 @@
 #!/usr/bin/env python3
 """Build the deterministic leyes-pe open dataset release (Python stdlib only).
 
-Reads the audited artifacts in this repository and writes five ready-to-load files:
+Reads the audited artifacts in this repository and writes six ready-to-load files:
 
-  leyes-pe-articulos.jsonl      one row per SPIJ article (85 norms, ~10 980 rows)
+  leyes-pe-articulos.jsonl      one row per SPIJ article (85 norms, 11 029 rows)
   leyes-pe-congreso-2026.jsonl  one row per 2026-2031 bicameral bill (1 155 rows)
   leyes-pe-hallazgos.jsonl      published SPIJ findings + Congress collisions
+  leyes-pe-obsidian-vault.zip   Obsidian vault built by py/export_obsidian.py
   manifest.json                 SPIJ SHA-256 snapshot manifest + release metadata
-  SHA256SUMS.txt                sha256sum-compatible checksums of the four files above
+  SHA256SUMS.txt                sha256sum-compatible checksums of the five files above
 
 Every row is sorted and serialized deterministically, so two runs over the same
 inputs produce byte-identical files. Descriptive metadata is normalized to ASCII
 hyphens (no em/en dashes); statutory `text` and `quote` fields stay verbatim.
+`--check` compares the JSONL/manifest bytes and verifies the vault through
+`export_obsidian.check()` (its internal vault-manifest.json), so the zip
+container metadata never causes cross-platform false drift.
 
 Usage:
-  python3 py/export_dataset.py --out /tmp/leyes-pe-release-v0.2.0
-  python3 py/export_dataset.py --out /tmp/leyes-pe-release-v0.2.0 --check
+  python3 py/export_dataset.py --out /tmp/leyes-pe-release-v0.3.0
+  python3 py/export_dataset.py --out /tmp/leyes-pe-release-v0.3.0 --check
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import re
 import sys
+import tempfile
+import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import export_obsidian  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -38,7 +48,7 @@ WEB_DATA_PATH = ROOT / "web" / "data.json"
 BUILD_WEB_PATH = ROOT / "py" / "build_web.py"
 
 RELEASE_NAME = "leyes-pe"
-RELEASE_VERSION = "v0.2.0"
+RELEASE_VERSION = "v0.3.0"
 SITE = "https://leyes-pe.crafter.ing"
 LICENSE_CODE = "MIT"
 LICENSE_DATA = (
@@ -49,6 +59,7 @@ LICENSE_DATA = (
 F_ARTS = "leyes-pe-articulos.jsonl"
 F_CONGRESO = "leyes-pe-congreso-2026.jsonl"
 F_FINDINGS = "leyes-pe-hallazgos.jsonl"
+F_VAULT = "leyes-pe-obsidian-vault.zip"
 F_MANIFEST = "manifest.json"
 F_SUMS = "SHA256SUMS.txt"
 
@@ -222,7 +233,8 @@ def _lemmas_audited() -> int | None:
     path = DATA / "lean_index.json"
     if not path.exists():
         return None
-    return _load_json(path).get("total_theorems")
+    index = _load_json(path)
+    return (index.get("theorem_counts") or {}).get("all_theorems_total") or index.get("total_theorems")
 
 
 def _count(rows: list[dict], key: str) -> dict[str, int]:
@@ -240,7 +252,23 @@ def _sha256(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def build() -> tuple[dict[str, bytes], dict]:
+def build_vault() -> bytes:
+    """Build the Obsidian vault zip through py/export_obsidian.py (validated before it is written)."""
+    with tempfile.TemporaryDirectory(prefix="leyes-pe-vault-") as tmp:
+        target = Path(tmp) / F_VAULT
+        export_obsidian.build(target, tag=RELEASE_VERSION)
+        return target.read_bytes()
+
+
+def vault_stats(payload: bytes) -> dict:
+    """Stats read back from the zip itself, so a verified on-disk vault yields the same manifest and sums."""
+    with zipfile.ZipFile(io.BytesIO(payload)) as zf:
+        names = [n for n in zf.namelist() if not n.endswith("/")]
+        inner = zf.read(f"{export_obsidian.VAULT_DIR}/{export_obsidian.MANIFEST_NAME}")
+    return {"files": len(names), "ref_links": export_obsidian.EXPECTED["ref_links"], "manifest_sha256": _sha256(inner)}
+
+
+def build(vault: bytes | None = None) -> tuple[dict[str, bytes], dict]:
     manifest_src = _load_json(MANIFEST_PATH)
     articles, unknown_rama = build_articles(manifest_src)
     if not articles:
@@ -255,10 +283,14 @@ def build() -> tuple[dict[str, bytes], dict]:
         raise SystemExit("data/congreso_census_2026.json has no bills; run py/congreso_ci.py first")
     findings, findings_meta = build_findings()
 
+    if vault is None:
+        vault = build_vault()
+    vstats = vault_stats(vault)
     payloads = {
         F_ARTS: _jsonl(articles),
         F_CONGRESO: _jsonl(congreso),
         F_FINDINGS: _jsonl(findings),
+        F_VAULT: vault,
     }
     files = [
         {
@@ -269,6 +301,13 @@ def build() -> tuple[dict[str, bytes], dict]:
         }
         for name, rows in ((F_ARTS, len(articles)), (F_CONGRESO, len(congreso)), (F_FINDINGS, len(findings)))
     ]
+    files.append({
+        "name": F_VAULT,
+        "files": vstats["files"],
+        "bytes": len(vault),
+        "sha256": _sha256(vault),
+        "vault_manifest_sha256": vstats["manifest_sha256"],
+    })
 
     release = {
         "name": RELEASE_NAME,
@@ -288,15 +327,19 @@ def build() -> tuple[dict[str, bytes], dict]:
             "hallazgos_congreso": findings_meta["congreso"],
             "hallazgos_total": len(findings),
             "lemmas_auditados": _lemmas_audited(),
+            "vault_files": vstats["files"],
+            "vault_wikilinks": vstats["ref_links"],
         },
         "schema": {
             F_ARTS: ["law_id", "titulo", "rama", "spij_id", "spij_url", "art", "heading", "status", "text"],
             F_CONGRESO: ["id", "camara", "fecha", "estado", "proponente", "autor", "titulo", "url", "scanned"],
             F_FINDINGS: "SPIJ rows carry `theorems` (Lean 4 names); Congress rows cite bill and law quotes verbatim",
+            F_VAULT: "leyes-pe-vault/: Normas/, Hallazgos/, Congreso/, Ramas/, .obsidian/ and vault-manifest.json (SHA-256 per file)",
         },
         "notes": [
             "`text` and `*_quote` fields are verbatim official text; descriptive metadata uses ASCII hyphens only.",
             "Congress collisions are verified by verbatim quote matching, not by Lean certificates.",
+            "Vault wikilinks are emitted only from the remisiones proved live in Lean 4; verify the zip with its vault-manifest.json.",
         ],
         "finding_status": findings_meta["spij_by_status"],
         "collision_severity": findings_meta["congreso_by_severidad"],
@@ -317,28 +360,41 @@ def build() -> tuple[dict[str, bytes], dict]:
     return payloads, release
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description="Build the leyes-pe open dataset release.")
-    ap.add_argument("--out", default=f"/tmp/leyes-pe-release-{RELEASE_VERSION}", help="output directory")
-    ap.add_argument("--check", action="store_true", help="exit 1 if the release in --out differs from a fresh build")
-    args = ap.parse_args()
-
-    payloads, release = build()
-    out = Path(args.out).expanduser().resolve()
-
+def _summary(out: Path, release: dict) -> None:
     print(f"leyes-pe {RELEASE_VERSION} -> {out}")
     print(f"  normas            {release['counts']['norms']}")
     print(f"  articulos         {release['counts']['articulos']:,}")
     print(f"  congreso bills    {release['counts']['congreso_bills']:,}")
     print(f"  hallazgos spij    {release['counts']['hallazgos_spij']:,}")
     print(f"  hallazgos congreso{release['counts']['hallazgos_congreso']:>4}")
+    print(f"  vault files       {release['counts']['vault_files']:>4} ({release['counts']['vault_wikilinks']:,} wikilinks)")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Build the leyes-pe open dataset release.")
+    ap.add_argument("--out", default=f"/tmp/leyes-pe-release-{RELEASE_VERSION}", help="output directory")
+    ap.add_argument("--check", action="store_true", help="exit 1 if the release in --out differs from a fresh build")
+    args = ap.parse_args()
+    out = Path(args.out).expanduser().resolve()
 
     if args.check:
         if not out.is_dir():
             print(f"CHECK FAILED: {out} does not exist")
             return 1
         drift = []
+        vault_path = out / F_VAULT
+        vault = None
+        if not vault_path.exists():
+            drift.append(f"{F_VAULT}: missing")
+        elif export_obsidian.check(vault_path, RELEASE_VERSION) != 0:
+            drift.append(f"{F_VAULT}: vault-manifest.json or a note differs from a fresh build")
+        else:
+            vault = vault_path.read_bytes()
+        payloads, release = build(vault)
+        _summary(out, release)
         for name, payload in payloads.items():
+            if name == F_VAULT:
+                continue
             target = out / name
             if not target.exists():
                 drift.append(f"{name}: missing")
@@ -349,9 +405,11 @@ def main() -> int:
         if drift:
             print(f"CHECK FAILED: {len(drift)} file(s) drifted")
             return 1
-        print(f"CHECK PASSED: {len(payloads)} files match a fresh build")
+        print(f"CHECK PASSED: {len(payloads)} files match a fresh build ({F_VAULT} verified by its vault-manifest.json)")
         return 0
 
+    payloads, release = build()
+    _summary(out, release)
     out.mkdir(parents=True, exist_ok=True)
     for name, payload in sorted(payloads.items()):
         (out / name).write_bytes(payload)

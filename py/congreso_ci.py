@@ -8,11 +8,20 @@ Con dictamen, Aprobado, plus active Senado commission bills), prefers the latest
 Texto Sustitutorio / Dictamen en mayoría PDF over the initial draft, splits
 Fórmula Legal from Exposición de Motivos, and runs high-precision deterministic
 checks against the 85-norm `leyes-pe` SPIJ catalog.
+
+Every PL referenced by `data/congreso_collisions.json` is always scanned, whatever
+its SPLey estado, and the full extracted text feeds the issue lifecycle in
+`py/congreso_issues.py` (`data/congreso_issues.json`).
+
+    python3 py/congreso_ci.py
+    python3 py/congreso_ci.py --out /tmp/ci.json --issues-out /tmp/issues.json --no-write-census --disable-ocr
 """
 
 from __future__ import annotations
 
+import argparse
 import base64
+import hashlib
 import json
 import re
 import subprocess
@@ -27,6 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "py"))
 
+import congreso_issues
 from checks import STALE_AGENCIES, find_agency_in_text
 from extract_refs import ART_SINGLE_RE, LAW_MENTION_PATTERNS, resolve_target_law
 
@@ -34,6 +44,8 @@ BASE = "https://api.congreso.gob.pe/spley-portal-service"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 OCR_BIN = ROOT / "py" / "ocr_vision"
 OUT_PATH = ROOT / "data" / "congreso_ci.json"
+CENSUS_PATH = ROOT / "data" / "congreso_census_2026.json"
+COLLISIONS_PATH = ROOT / "data" / "congreso_collisions.json"
 CATALOG_PATH = ROOT / "catalog" / "pilot.json"
 PARSED_DIR = ROOT / "data" / "parsed"
 TEXT_DUMP_DIR = Path("/tmp/spley_bills_2026")
@@ -54,6 +66,17 @@ HOT_KEYWORDS = (
     "OBSERVADO",
     "ORDEN DEL DÍA",
 )
+# Whole words only: "DESAPROBADO" must never read as "APROBADO".
+HOT_RE = re.compile(r"\b(?:" + "|".join(re.escape(k) for k in HOT_KEYWORDS) + r")\b")
+USABLE_TEXT_CHARS = 250
+
+
+def is_hot_estado(estado: str | None) -> bool:
+    return bool(HOT_RE.search((estado or "").upper()))
+
+
+def is_active_chamber_commission(ctp: str, estado: str | None) -> bool:
+    return ctp in ("S", "C") and bool(re.search(r"\bCOMISIÓN\b", (estado or "").upper()))
 
 EXP_START_RE = re.compile(
     r"(?:^|\n)\s*(?:(?:[IVX]+|\d+)\s*[\.\-]\s*)?EXPOSICI[ÓO]N\s+DE\s+MOTIVOS\b",
@@ -97,14 +120,34 @@ def aes_param(val: str) -> str:
     return base64.urlsafe_b64encode(p.stdout).decode("ascii").rstrip("=")
 
 
-def extract_pdf_text(pdf_bytes: bytes, max_ocr_pages: int = 8) -> tuple[str, str]:
-    native = subprocess.run(["pdftotext", "-", "-"], input=pdf_bytes, capture_output=True).stdout.decode(
-        "utf-8", errors="replace"
+def run_pdftotext(pdf_bytes: bytes) -> tuple[str, str | None]:
+    """Native text, or ("", failure) when pdftotext is missing or exits non-zero (partial stdout is discarded)."""
+    try:
+        proc = subprocess.run(["pdftotext", "-", "-"], input=pdf_bytes, capture_output=True, timeout=120)
+    except FileNotFoundError:
+        return "", "pdftotext_missing"
+    except subprocess.TimeoutExpired:
+        return "", "pdftotext_failed"
+    if proc.returncode != 0:
+        return "", "pdftotext_failed"
+    return proc.stdout.decode("utf-8", errors="replace"), None
+
+
+def fresh_usable_extractions(results: list[dict], texts: dict[str, str], carried: set[str]) -> int:
+    """Bills read in THIS run with a valid PDF and usable text; carried-forward or failed records never count."""
+    return sum(
+        1 for r in results
+        if r.get("fetch_ok") and r.get("pdf_ok") and r["proyecto_ley"] not in carried
+        and len((texts.get(r["proyecto_ley"]) or "").strip()) >= USABLE_TEXT_CHARS
     )
-    if len(native.strip()) >= 250:
+
+
+def extract_pdf_text(pdf_bytes: bytes, max_ocr_pages: int = 8, allow_ocr: bool = True) -> tuple[str, str]:
+    native, failure = run_pdftotext(pdf_bytes)
+    if failure is None and len(native.strip()) >= USABLE_TEXT_CHARS:
         return native, "pdftotext"
-    if not OCR_BIN.exists():
-        return native, "pdftotext_empty"
+    if not allow_ocr or not OCR_BIN.exists():
+        return native, failure or "pdftotext_empty"
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
         pdf_path = td_path / "bill.pdf"
@@ -117,13 +160,24 @@ def extract_pdf_text(pdf_bytes: bytes, max_ocr_pages: int = 8) -> tuple[str, str
         imgs = sorted(td_path.glob("page-*.png"))
         if not imgs:
             return native, "ocr_no_pages"
-        ocr = subprocess.run(
-            [str(OCR_BIN), *[str(p) for p in imgs]],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        try:
+            ocr = subprocess.run(
+                [str(OCR_BIN), *[str(p) for p in imgs]],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except OSError:
+            return native, "ocr_failed"
         return ocr.stdout, f"vision_ocr_{len(imgs)}p"
+
+
+COVER_MARKERS = ("OFICIO", "DECRETO", "-DECR", "[R].PDF", "CARATULA", "CARÁTULA", "ENVIO", "ENVÍO", "OTROS DOCUMENTOS")
+
+
+def is_cover_name(name: str) -> bool:
+    upper = (name or "").upper()
+    return any(k in upper for k in COVER_MARKERS)
 
 
 def pick_best_files(exp_data: dict) -> tuple[dict | None, str, dict | None]:
@@ -145,11 +199,7 @@ def pick_best_files(exp_data: dict) -> tuple[dict | None, str, dict | None]:
     if not all_entries:
         return None, "sin_archivo", None
 
-    def is_cover(name: str) -> bool:
-        return any(
-            k in name
-            for k in ("OFICIO", "DECRETO", "-DECR", "[R].PDF", "CARATULA", "CARÁTULA", "ENVIO", "ENVÍO", "OTROS DOCUMENTOS")
-        )
+    is_cover = is_cover_name
 
     orig_candidates = [
         a for _, det, name, a in all_entries
@@ -361,11 +411,88 @@ def enumerate_bicameral_2026() -> list[dict]:
     return all_bills
 
 
+def bill_code(p: dict) -> str:
+    return (p.get("proyectoLey") or f"{int(p['pleyNum']):05d}-{p['perParId']}-{p['_ctp']}").strip()
+
+
+def select_bills(all_bills: list[dict], tracked: set[str] | frozenset[str] = frozenset()) -> list[dict]:
+    """High-stakes bills (HOT_KEYWORDS, active Senado/Congreso commissions) plus every tracked PL whatever its estado."""
+    selected: list[dict] = []
+    seen_keys: set[tuple[str, int]] = set()
+    for r in all_bills:
+        st = (r.get("desEstado") or "").upper()
+        ctp = r["_ctp"]
+        num = r["pleyNum"]
+        is_hot = is_hot_estado(st)
+        is_active_senado_or_congreso = is_active_chamber_commission(ctp, st)
+        if is_hot or is_active_senado_or_congreso or bill_code(r) in tracked:
+            k = (ctp, num)
+            if k not in seen_keys:
+                seen_keys.add(k)
+                selected.append(r)
+    return selected
+
+
+def skeleton_record(p: dict) -> dict:
+    ctp = p["_ctp"]
+    ch = CHAMBERS[ctp]
+    per = p["perParId"]
+    num = p["pleyNum"]
+    titulo = re.sub(r"\s+", " ", (p.get("titulo") or "")).strip()
+    raw_aut = [a.strip() for a in str(p.get("autores") or "").split(";") if a.strip()]
+    return {
+        "proyecto_ley": bill_code(p),
+        "per_par_id": per,
+        "pley_num": num,
+        "cod_tipo_parl": ctp,
+        "camara": ch["short"],
+        "camara_full": ch["label"],
+        "fecha_presentacion": str(p.get("fecPresentacion") or "")[:10],
+        "estado": (p.get("desEstado") or "").strip(),
+        "bancada": "",
+        "proponente": re.sub(r"\s+", " ", (p.get("desProponente") or "")).strip(),
+        "autor_principal": raw_aut[0] if raw_aut else "",
+        "autores_count": len(raw_aut),
+        "comisiones": [],
+        "opiniones_count": 0,
+        "titulo": titulo[:280],
+        "sumilla": "",
+        "portal_url": f"https://wb2server.congreso.gob.pe/spley-portal/#/{ch['prefix']}/expediente/{per}/{num}",
+        "pdf_url": None,
+        "pdf_name": None,
+        "document_stage": "sin_archivo",
+        "extraction_method": "metadata_only",
+        "pdf_bytes": 0,
+        "text_chars": 0,
+        "formula_chars": 0,
+        "articles_scanned": 1,
+        "issues_count": 0,
+        "formula_issues_count": 0,
+        "issues": [],
+    }
+
+
+def carry_forward(prev_rec: dict | None, listing: dict | None, error: str, prev_scanned_at: str | None) -> dict | None:
+    """Keep a tracked bill in the snapshot after a fetch failure instead of dropping it."""
+    if prev_rec is None and listing is None:
+        return None
+    rec = dict(prev_rec) if prev_rec is not None else skeleton_record(listing)
+    if listing is not None:
+        rec["estado"] = (listing.get("desEstado") or "").strip()
+    rec["fetch_ok"] = False
+    rec["fetch_error"] = error
+    rec["listed"] = listing is not None
+    if prev_rec is not None and prev_scanned_at:
+        rec["carried_forward_from"] = prev_scanned_at
+    return rec
+
+
 def fetch_and_audit_one(
     p: dict,
     ref_laws: dict[str, dict],
     art_index: dict[str, dict[str, dict]],
-) -> dict | None:
+    allow_ocr: bool = True,
+) -> dict:
     ctp = p["_ctp"]
     ch = CHAMBERS[ctp]
     per = p["perParId"]
@@ -375,6 +502,7 @@ def fetch_and_audit_one(
     fec = str(p.get("fecPresentacion") or "")[:10]
     estado = (p.get("desEstado") or "").strip()
     portal_url = f"https://wb2server.congreso.gob.pe/spley-portal/#/{ch['prefix']}/expediente/{per}/{num}"
+    aid = None
 
     try:
         exp = get_json(f"/expediente/{aes_param(str(per))}/{aes_param(str(num))}?codTipoParl={ctp}")
@@ -417,6 +545,9 @@ def fetch_and_audit_one(
         pdf_bytes_len = 0
         pdf_url = None
         pdf_name = None
+        pdf_sha256 = None
+        pdf_ok = False
+        extracted = ""
 
         if primary_file:
             aid = primary_file["proyectoArchivoId"]
@@ -426,7 +557,9 @@ def fetch_and_audit_one(
             req = urllib.request.Request(pdf_url, headers={"User-Agent": UA})
             pdf_bytes = urllib.request.urlopen(req, timeout=35).read()
             pdf_bytes_len = len(pdf_bytes)
-            extracted, method = extract_pdf_text(pdf_bytes)
+            pdf_sha256 = hashlib.sha256(pdf_bytes).hexdigest()
+            pdf_ok = b"%PDF-" in pdf_bytes[:1024]
+            extracted, method = extract_pdf_text(pdf_bytes, allow_ocr=allow_ocr)
             if len(extracted.strip()) > 120:
                 text = extracted
 
@@ -487,56 +620,133 @@ def fetch_and_audit_one(
             "document_stage": doc_stage,
             "extraction_method": method,
             "pdf_bytes": pdf_bytes_len,
+            "archivo_id": str(aid) if aid else None,
+            "pdf_sha256": pdf_sha256,
+            "pdf_ok": pdf_ok,
+            "is_cover": is_cover_name(pdf_name or ""),
+            "stage_rank": congreso_issues.stage_rank(doc_stage),
+            "full_text_chars": len(extracted),
+            "has_formula_marker": congreso_issues.has_formula_marker(extracted),
+            "fetch_ok": True,
             "text_chars": len(text),
             "formula_chars": len(formula),
             "articles_scanned": max(len(art_headers), 1),
             "issues_count": len(issues),
             "formula_issues_count": sum(1 for i in issues if i["section"] == "formula_legal"),
             "issues": issues,
+            "_text": extracted,
         }
     except Exception as e:
         print(f"[ERR] {code}: {e}", file=sys.stderr)
-        return None
+        return {
+            "_failed": True,
+            "proyecto_ley": code,
+            "error": f"{type(e).__name__}: {e}"[:300],
+            "archivo_id": str(aid) if aid else None,
+            "_listing": p,
+        }
 
 
-def main() -> int:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", default=str(OUT_PATH), help="snapshot output (default: data/congreso_ci.json)")
+    ap.add_argument("--prev", default=str(OUT_PATH), help="previous snapshot used to carry forward tracked bills on fetch failure")
+    ap.add_argument("--census-out", default=str(CENSUS_PATH), help="census output (default: data/congreso_census_2026.json)")
+    ap.add_argument("--no-write-census", action="store_true", help="do not write the census file")
+    ap.add_argument("--issues-in", default=str(congreso_issues.ISSUES_PATH), help="issue ledger to update")
+    ap.add_argument("--issues-out", default=None, help="updated ledger output (default: --issues-in)")
+    ap.add_argument("--reviews", default=str(congreso_issues.REVIEWS_PATH), help="human-only review verdicts")
+    ap.add_argument("--collisions", default=str(COLLISIONS_PATH))
+    ap.add_argument("--disable-ocr", action="store_true", help="never OCR scanned PDFs (Ubuntu CI behaviour)")
+    return ap.parse_args(argv)
+
+
+def _load_json(path: str | Path) -> dict | None:
+    p = Path(path)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def tracker_observation(rec: dict, text: str, listing: dict | None, fresh: bool) -> dict:
+    return {
+        "pl": rec["proyecto_ley"],
+        "listed": listing is not None,
+        "estado": (listing.get("desEstado") or "").strip() if listing is not None else rec.get("estado", ""),
+        "ctp": rec.get("cod_tipo_parl"),
+        "fetch_ok": fresh and bool(rec.get("fetch_ok")),
+        "pdf_ok": fresh and bool(rec.get("pdf_ok")),
+        "archivo_id": rec.get("archivo_id") if fresh else None,
+        "pdf_sha256": rec.get("pdf_sha256") if fresh else None,
+        "document_stage": rec.get("document_stage") or "",
+        "stage_rank": rec.get("stage_rank"),
+        "is_cover": bool(rec.get("is_cover")),
+        "method": rec.get("extraction_method") or "",
+        "text": text if fresh else "",
+        "has_formula_marker": bool(rec.get("has_formula_marker")) if fresh else False,
+        "error": rec.get("fetch_error"),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    allow_ocr = not args.disable_ocr and sys.platform == "darwin" and OCR_BIN.exists()
+    collisions = _load_json(args.collisions) or {}
+    tracked = set(congreso_issues.tracked_pls_from_collisions(collisions))
+    prev = _load_json(args.prev) or {}
+    prev_by = {b["proyecto_ley"]: b for b in prev.get("bills") or []}
+
     ref_laws, art_index = load_catalog_index()
     all_bills = enumerate_bicameral_2026()
+    listing_by_code = {bill_code(r): r for r in all_bills}
 
     chamber_counts = Counter(r["_ctp"] for r in all_bills)
     state_counts = Counter(r.get("desEstado") or "" for r in all_bills)
 
-    # Select ALL high-stakes active bills:
-    # 1. Every bill in HOT_KEYWORDS across D, S, C (Agenda del Pleno, Debate, Reconsideración, Dictamen, Aprobado)
-    # 2. Every active EN COMISIÓN bill in Senado (S) and Congreso (C)
-    # 3. Also include 00001-2026-2031-CR (Cuenta General) if present
-    selected: list[dict] = []
-    seen_keys: set[tuple[str, int]] = set()
-    for r in all_bills:
-        st = (r.get("desEstado") or "").upper()
-        ctp = r["_ctp"]
-        num = r["pleyNum"]
-        is_hot = any(k in st for k in HOT_KEYWORDS)
-        is_active_senado_or_congreso = ctp in ("S", "C") and "COMISIÓN" in st
-        if is_hot or is_active_senado_or_congreso:
-            k = (ctp, num)
-            if k not in seen_keys:
-                seen_keys.add(k)
-                selected.append(r)
+    selected = select_bills(all_bills, tracked)
+    forced = sorted(
+        c for c in tracked
+        if c in listing_by_code
+        and not is_hot_estado(listing_by_code[c].get("desEstado"))
+        and not is_active_chamber_commission(listing_by_code[c]["_ctp"], listing_by_code[c].get("desEstado"))
+    )
 
     print(
         f"Census 2026-2031: total={len(all_bills)} "
         f"(D={chamber_counts['D']}, S={chamber_counts['S']}, C={chamber_counts['C']}) | "
-        f"selected high-stakes={len(selected)}"
+        f"selected high-stakes={len(selected)} (tracked={len(tracked)}, forced={len(forced)}) | "
+        f"ocr={'on' if allow_ocr else 'off'}"
     )
 
     results: list[dict] = []
+    texts: dict[str, str] = {}
+    failures: list[dict] = []
     with ThreadPoolExecutor(max_workers=10) as ex:
-        futs = [ex.submit(fetch_and_audit_one, p, ref_laws, art_index) for p in selected]
+        futs = [ex.submit(fetch_and_audit_one, p, ref_laws, art_index, allow_ocr) for p in selected]
         for fut in as_completed(futs):
             row = fut.result()
-            if row:
-                results.append(row)
+            if row.get("_failed"):
+                failures.append(row)
+                continue
+            texts[row["proyecto_ley"]] = row.pop("_text", "")
+            results.append(row)
+
+    carried: set[str] = set()
+    for f in sorted(failures, key=lambda x: x["proyecto_ley"]):
+        if f["proyecto_ley"] not in tracked:
+            continue
+        rec = carry_forward(prev_by.get(f["proyecto_ley"]), f["_listing"], f["error"], prev.get("scanned_at_utc"))
+        if rec is not None:
+            results.append(rec)
+            carried.add(f["proyecto_ley"])
+    have = {r["proyecto_ley"] for r in results}
+    for code in sorted(tracked - have):
+        rec = carry_forward(prev_by.get(code), listing_by_code.get(code), "no figura en el listado SPLey", prev.get("scanned_at_utc"))
+        if rec is not None:
+            results.append(rec)
+            carried.add(code)
+        else:
+            print(f"[WARN] tracked {code} is neither listed nor in the previous snapshot", file=sys.stderr)
+    if carried:
+        print(f"[WARN] carried forward with fetch_ok=false: {', '.join(sorted(carried))}", file=sys.stderr)
 
     # Deterministic sort: priority tier (Agenda/Debate/Reconsideración > Dictamen > Senado Comisión > Aprobado), then newest date, then code
     def sort_key(r: dict) -> tuple:
@@ -568,15 +778,21 @@ def main() -> int:
             "top_estados": dict(state_counts.most_common(12)),
         },
         "bills_scanned": len(results),
+        "fresh_usable_extractions": fresh_usable_extractions(results, texts, carried),
         "bills_with_issues": sum(1 for r in results if r["issues_count"] > 0),
         "bills_with_formula_issues": sum(1 for r in results if r["formula_issues_count"] > 0),
         "total_issues": sum(r["issues_count"] for r in results),
         "formula_issues": sum(r["formula_issues_count"] for r in results),
         "bills": results,
     }
-    OUT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    # Also persist full 2026-2031 bicameral census for /congreso/mapa
+    Path(args.out).write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {args.out}")
     ci_by = {b["proyecto_ley"]: b for b in results}
+    if run_issue_tracker(args, report, ci_by, texts, carried, listing_by_code, collisions) != 0:
+        return 1
+    if args.no_write_census:
+        print_summary(report, results)
+        return 0
     order_ctp = {"D": 0, "S": 1, "C": 2}
     census_rows = []
     for r in all_bills:
@@ -609,11 +825,62 @@ def main() -> int:
         "by_estado": dict(Counter(x["estado"] for x in census_rows).most_common()),
         "bills": census_rows,
     }
-    (ROOT / "data" / "congreso_census_2026.json").write_text(
+    Path(args.census_out).write_text(
         json.dumps(census_out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
     )
+    print(f"wrote {args.census_out}")
+    print_summary(report, results)
+    return 0
+
+
+def run_issue_tracker(
+    args: argparse.Namespace,
+    report: dict,
+    ci_by: dict[str, dict],
+    texts: dict[str, str],
+    carried: set[str],
+    listing_by_code: dict[str, dict],
+    collisions: dict,
+) -> int:
+    ledger = _load_json(args.issues_in)
+    out_path = args.issues_out or args.issues_in
+    if ledger is None:
+        print(f"[WARN] {args.issues_in} not found; issue lifecycle skipped", file=sys.stderr)
+        return 0
+    reviews = _load_json(args.reviews) or {"schema": congreso_issues.SCHEMA, "reviews": []}
+    issue_pls = {pl for issue in ledger.get("issues") or [] for pl in issue["pls"]}
+    issue_pls.update(congreso_issues.issue_pls_from_collisions(collisions))
+    obs_by_pl = {}
+    for pl in sorted(issue_pls):
+        rec = ci_by.get(pl)
+        if rec is None:
+            continue
+        obs_by_pl[pl] = tracker_observation(rec, texts.get(pl, ""), listing_by_code.get(pl), pl not in carried)
+    today = congreso_issues.lima_date(report["scanned_at_utc"])
+    now = congreso_issues.utc_stamp(report["scanned_at_utc"])
+    new_ledger, rep = congreso_issues.update_ledger(
+        ledger, obs_by_pl, reviews, today, now, findings=collisions.get("findings")
+    )
+    Path(out_path).write_text(congreso_issues.dump_json(new_ledger), encoding="utf-8")
+    states = rep["states"]
+    print(f"wrote {out_path}: " + ", ".join(f"{s}={states.get(s, 0)}" for s in congreso_issues.STATES))
+    for a in rep["appended"]:
+        print(f"  [issue +] #{a['no']:02d} {a['id']}")
+    for e in rep["events"]:
+        print(f"  [issue] #{e['no']:02d} {e['id']}: {e['from']} -> {e['to']} :: {e['reason']}")
+    for issue in new_ledger["issues"]:
+        if issue.get("pending_change"):
+            p = issue["pending_change"]
+            print(f"  [issue pending] #{issue['no']:02d} {issue['id']}: {p['pl']} archivo {p['archivo_id']} {p['runs']}/{congreso_issues.CONFIRM_RUNS}")
+    for w in rep["warnings"]:
+        print(f"  [issue warn] {w}", file=sys.stderr)
+    return 0
+
+
+def print_summary(report: dict, results: list[dict]) -> None:
     print(
-        f"DONE: scanned={report['bills_scanned']} | with_issues={report['bills_with_issues']} "
+        f"DONE: scanned={report['bills_scanned']} | fresh_usable_extractions={report.get('fresh_usable_extractions')} "
+        f"| with_issues={report['bills_with_issues']} "
         f"(formula={report['bills_with_formula_issues']}) | total_issues={report['total_issues']} "
         f"(formula={report['formula_issues']})"
     )
@@ -621,7 +888,6 @@ def main() -> int:
         print(f"  [{r['camara']:9s} | {r['estado'][:20]:20s}] {r['proyecto_ley']:20s} ({r['bancada'] or r['proponente']}) -> {r['issues_count']} ({r['formula_issues_count']} FL)")
         for it in r["issues"][:3]:
             print(f"     - ({it['section']}) [{it['kind']}] {it['message']} :: \"{it['quote'][:90]}\"")
-    return 0
 
 
 if __name__ == "__main__":

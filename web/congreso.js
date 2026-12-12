@@ -10,7 +10,7 @@
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const FILTERS = ["camara", "estado", "bancada", "cat", "sev", "ley"];
+  const FILTERS = ["camara", "estado", "bancada", "cat", "sev", "ley", "seg"];
   const ORDER = [...FILTERS, "q", "pl", "id"];
   const PL_RE = /^\d{5}-\d{4}-\d{4}-[A-Z]{1,3}$/;
   const ID_RE = /^[A-Z0-9_]{3,40}$/;
@@ -31,7 +31,7 @@
   const total = cards.length;
   const WORD = /[^a-z0-9.\-/°]+/;
   const hay = new Map(cards.map((c) => [c.id, ` ${fold(c.textContent).split(WORD).join(" ")}`]));
-  const S = { camara: "", estado: "", bancada: "", cat: "", sev: "", ley: "", q: "", pl: "", id: "" };
+  const S = { camara: "", estado: "", bancada: "", cat: "", sev: "", ley: "", seg: "", q: "", pl: "", id: "" };
 
   let data = null;
   const byId = new Map();
@@ -337,9 +337,10 @@
       toast("No se pudo cargar la ficha.");
       return;
     }
-    const ok = await copyText(f.cite);
-    flash(btn, ok ? "Ficha copiada" : "Copie la ficha abajo", ok);
-    toast(ok ? "Ficha copiada al portapapeles." : "El navegador bloqueó el portapapeles: la ficha quedó seleccionada abajo.");
+    const text = f.observacion || f.cite || "";
+    const ok = await copyText(text);
+    flash(btn, ok ? "Observación copiada" : "Copie la observación abajo", ok);
+    toast(ok ? "Observación técnica copiada al portapapeles." : "El navegador bloqueó el portapapeles: la observación quedó seleccionada abajo.");
     if (ok) return;
     const host = btn.closest(".cg-foot, .cg-lead-foot") || btn.parentElement;
     let box = host.nextElementSibling;
@@ -348,10 +349,10 @@
       box.className = "cg-fallback";
       box.readOnly = true;
       box.rows = 10;
-      box.setAttribute("aria-label", "Ficha para copiar");
+      box.setAttribute("aria-label", "Observación técnica para copiar");
       host.after(box);
     }
-    box.value = f.cite;
+    box.value = text;
     box.focus();
     box.select();
   }
@@ -539,7 +540,7 @@
 
     ctx.font = `500 12px ${F.mono}`;
     spacing(ctx, 1.4);
-    const right = `HALLAZGO ${f.n} · ${f.id}`;
+    const right = `#${f.n} · ${f.id}`;
     const rw = ctx.measureText(right).width;
     ctx.fillStyle = PAL.alert;
     const kick = `MONITOR DEL CONGRESO 2026-2031 · ${f.catLabel} · SEVERIDAD ${f.sevLabel}`.toUpperCase();
@@ -1256,7 +1257,7 @@
         "arc",
         a.id,
         `/congreso?id=${encodeURIComponent(a.id)}`,
-        `Hallazgo ${a.n}, ${a.catLabel}, severidad ${a.sevLabel.toLowerCase()}: ${a.title}. ${a.pls.map(shortPl).join(" y ")} frente a ${a.law.short}, ${a.law.artLabel}. Abrir la ficha.`,
+        `#${a.n}, ${a.catLabel}, severidad ${a.sevLabel.toLowerCase()}: ${a.title}. ${a.pls.map(shortPl).join(" y ")} frente a ${a.law.short}, ${a.law.artLabel}. Abrir la ficha.`,
         (sg.x1 + sg.x2) / 2,
         2,
       );
@@ -1654,7 +1655,7 @@
         [`k k--${a.tone}`, `${a.catLabel} · Severidad ${a.sevLabel.toLowerCase()}`],
         ["t", a.title],
         ["m", `${a.pls.map(shortPl).join(" y ")} frente a ${a.law.short}, ${a.law.artLabel}`],
-        ["h", `Clic: abrir el hallazgo ${a.n}`],
+        ["h", `Clic: abrir el hallazgo #${a.n}`],
       ];
     }
     const b = M.billBy.get(id);

@@ -33,7 +33,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from functools import lru_cache
 from pathlib import Path
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 SCHEMA_VERSION = "1.0"
 PROG = "leyes-pe"
 
@@ -2098,11 +2098,28 @@ def pl_matcher(q: str):
     raise CliError("INVALID_PL", f"cannot read {q!r} as a bill id", hint="use 00040-2026-2031-S, 00040-S or 40")
 
 
+def congreso_issue_json(f: dict) -> dict | None:
+    issue = f.get("issue")
+    if not isinstance(issue, dict):
+        return None
+    return {
+        "no": issue.get("no"),
+        "state": issue.get("state"),
+        "label": issue.get("label"),
+        "since": issue.get("since"),
+        "history": [
+            {"date": h.get("date"), "from": h.get("from"), "to": h.get("to"), "reason": h.get("reason")}
+            for h in issue.get("history") or [] if isinstance(h, dict)
+        ],
+    }
+
+
 def congreso_finding_json(f: dict) -> dict:
     law = f.get("law") or {}
     return {
         "id": f.get("id"),
         "n": f.get("n"),
+        "issue": congreso_issue_json(f),
         "pls": f.get("pls") or [],
         "category": f.get("cat"),
         "category_label": f.get("catLabel"),
@@ -2380,7 +2397,7 @@ def schema_doc() -> dict:
                     "meta": "{periodo, corte, corte_corto, scanned_at_utc, method, disclaimer, page, data_path}",
                     "summary": "{findings, alta, media, bills, findings_total, bills_flagged, clean_bills, scanned, deep_reviewed, census_total}",
                     "bills": "[{id, camara, estado, titulo, fecha, review: flagged|clean|scan|note, findings, note, spley_url, pdf_url}] (only with --pl)",
-                    "findings": "[{id, n, pls, category, category_label, severity, severity_label, title, agreement, independent, models, sides: [{bill_id, camara, estado, stage, ref, quote, spley_url, pdf_url}], law: {id, name, short, article, article_label, spij_id, spij_url}, law_quote, explanation, impact, verification, theorems: [{name, file, line, url}], url}]",
+                    "findings": "[{id, n, issue: {no, state: abierto|cambio_texto_revisar|aprobado_con_error|archivado|corregido_verificado, label, since, history: [{date, from, to, reason}]}, pls, category, category_label, severity, severity_label, title, agreement, independent, models, sides: [{bill_id, camara, estado, stage, ref, quote, spley_url, pdf_url}], law: {id, name, short, article, article_label, spij_id, spij_url}, law_quote, explanation, impact, verification, theorems: [{name, file, line, url}], url}]",
                     "notes": "[string]", "nextSteps": "[string]",
                 },
             },
@@ -2639,14 +2656,16 @@ def render_congreso(env: dict, st: Style) -> str:
             out.append("")
         for r in items:
             tone, glyph = SEV_TONE[r["severity"]]
+            num = f"#{r['n']}" if r["n"] else ""
+            state = (r.get("issue") or {}).get("label") or ""
             if not detailed:
                 lawref = f"{r['law']['id']} art. {r['law']['article']}"
-                left = f"    {st.tone(glyph, tone, bold=True)} {st.dim(r['n'] or '')}  "
+                left = f"    {st.tone(glyph, tone, bold=True)} {st.dim(num)}  "
                 room = width - visible_width(left) - ref_w - 2
                 title = r["title"] if len(r["title"]) <= room else r["title"][: max(10, room - 1)].rstrip() + "…"
                 out.append(pad_visible(left + title, visible_width(left) + room + 2) + st.dim(lawref))
                 continue
-            head = f"{r['severity_label'].upper()} · {r['category_label']} · {r['n']} · {r['id']}"
+            head = " · ".join(x for x in (r["severity_label"].upper(), r["category_label"], num, state, r["id"]) if x)
             out.append(f"  {st.tone(glyph + ' ' + head, tone, bold=True)}")
             for line in wrap(r["title"], width - 4):
                 out.append("    " + st.bold(line))

@@ -405,7 +405,7 @@ class Isolation(unittest.TestCase):
             p = subprocess.run([sys.executable, "-B", "-I", "-c",
                                 "import sys; sys.path.insert(0, sys.argv[1]); import leyes_pe; print(leyes_pe.__version__)", str(pkg.parent)],
                                capture_output=True, cwd=tmp, env=clean_env(), timeout=60)
-            self.assertEqual(p.stdout.decode().strip(), "0.2.0")
+            self.assertEqual(p.stdout.decode().strip(), "0.3.0")
 
     def test_data_dir_override_is_strict(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -492,6 +492,22 @@ class CongresoCommand(unittest.TestCase):
         self.assertTrue(f["law"]["spij_url"].startswith("https://spij.minjus.gob.pe/"))
         self.assertIn("leyes-pe lint --preset pl-00721", env["nextSteps"])
 
+    def test_issue_lifecycle_passthrough(self):
+        _, env, _ = run_json("congreso")
+        nos = [f["issue"]["no"] for f in env["findings"]]
+        self.assertEqual(sorted(nos), list(range(1, 18)))
+        for f in env["findings"]:
+            self.assertEqual(f["n"], f"{f['issue']['no']:02d}")
+            self.assertIn(f["issue"]["state"], ("abierto", "cambio_texto_revisar", "aprobado_con_error", "archivado",
+                                                "corregido_verificado"))
+            self.assertTrue(f["issue"]["label"] and f["issue"]["since"])
+            self.assertIsNone(f["issue"]["history"][0]["from"])
+        f = next(x for x in env["findings"] if x["id"] == "PL_00721_2")
+        self.assertEqual((f["issue"]["no"], f["issue"]["state"], f["issue"]["label"]), (10, "abierto", "Abierto"))
+        code, out, _ = run("congreso", "--pl", "00721-2026-2031-CD", "--human")
+        self.assertEqual(code, 0)
+        self.assertIn("#10 · Abierto · PL_00721_2", out)
+
     def test_clean_and_unscanned_bills(self):
         _, env, _ = run_json("congreso", "--pl", "00559-2026-2031-CD")
         self.assertEqual([b["review"] for b in env["bills"]], ["clean"])
@@ -512,7 +528,7 @@ class SchemaCommand(unittest.TestCase):
         code, env, err = run_json("schema")
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
-        self.assertEqual((env["schema_version"], env["cli_version"], env["read_only"]), ("1.0", "0.2.0", True))
+        self.assertEqual((env["schema_version"], env["cli_version"], env["read_only"]), ("1.0", "0.3.0", True))
         for cmd in ("lint", "ref", "congreso", "schema"):
             self.assertIn(cmd, env["commands"])
         self.assertEqual(set(env["exit_codes"]), {"0", "1", "2", "3"})
@@ -645,7 +661,7 @@ class StaticContract(unittest.TestCase):
         inc = cfg["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
         self.assertEqual(inc, {"py/lint.py": "leyes_pe/_lint.py", "web/lint-index.json": "leyes_pe/data/lint-index.json",
                                "web/congreso.json": "leyes_pe/data/congreso.json"})
-        self.assertIn('__version__ = "0.2.0"', LINT.read_text(encoding="utf-8"))
+        self.assertIn('__version__ = "0.3.0"', LINT.read_text(encoding="utf-8"))
 
     def test_skill_frontmatter(self):
         text = (ROOT / "skills" / "leyes-pe" / "SKILL.md").read_text(encoding="utf-8")

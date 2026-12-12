@@ -851,6 +851,23 @@
   text-transform: none;
 }
 
+.cg-n-state {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.cg-n-state--amber {
+  color: var(--amber);
+}
+
+.cg-n-state--live {
+  color: var(--live);
+}
+
+.cg-n-state--neutral {
+  color: var(--mute);
+}
+
 .cgx-card .cg-title {
   font: 500 1.08rem/1.25 var(--serif);
   letter-spacing: -0.008em;

@@ -67,7 +67,7 @@ leyes-pe ref LEY-30225 5             # repealed law; nextSteps points to LEY-320
 
 ### `leyes-pe congreso [--pl ID] [--ley LAW] [--sev alta|media] [--cat CAT]`
 
-Filters the 17 verbatim-verified collisions between 2026-2031 bills and laws in force (102 bills scanned, 9 deep-read clean). `--pl` takes `00040-2026-2031-S`, `00040-S` or `40`. `--ley` uses the same resolver as `ref`. Categories: `choque_constitucional`, `colision_ley_vigente`, `tecnica_legislativa`, `colision_entre_proyectos`. Each finding carries the bill quote, the law quote, SPLey, PDF and SPIJ URLs, Lean 4 theorem links when a proof exists, and the public page URL. A bill outside the scanned set returns no findings plus a note: absence of findings is not a clean bill of health.
+Filters the 17 verbatim-verified collisions between 2026-2031 bills and laws in force (102 bills scanned, 9 deep-read clean). `--pl` takes `00040-2026-2031-S`, `00040-S` or `40`. `--ley` uses the same resolver as `ref`. Categories: `choque_constitucional`, `colision_ley_vigente`, `tecnica_legislativa`, `colision_entre_proyectos`. Each finding carries the bill quote, the law quote, SPLey, PDF and SPIJ URLs, Lean 4 theorem links when a proof exists, the public page URL, and its tracking issue: `issue.no` (frozen `#01`..`#17`, never renumbered), `issue.state` with its public `issue.label` (`abierto`, `cambio_texto_revisar`, `aprobado_con_error`, `archivado`, `corregido_verificado`), `issue.since` and `issue.history`. Only a committed human review can set `corregido_verificado`; cite the state, never infer a fix from a missing quote. A bill outside the scanned set returns no findings plus a note: absence of findings is not a clean bill of health.
 
 ```bash
 leyes-pe congreso --pl 00040-2026-2031-S

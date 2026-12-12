@@ -95,6 +95,11 @@ jobs:
               failures.append("sorryAx leaked into a proof")
           if report.get("missing_from_output"):
               failures.append(f"theorems missing from audit: {report['missing_from_output']}")
+          scan = report.get("environment_scan") or {}
+          if scan.get("declaration_forbidden_hits"):
+              failures.append(f"PeLaw declarations with forbidden axioms: {scan['declaration_forbidden_hits'][:5]}")
+          if scan.get("custom_axioms"):
+              failures.append(f"PeLaw declares its own axioms: {scan['custom_axioms']}")
           if report.get("theorems_verified") != report.get("theorems_audited"):
               failures.append(
                   f"audited {report.get('theorems_verified')} of {report.get('theorems_audited')} theorems"
@@ -119,6 +124,21 @@ jobs:
             python3 py/build_web.py --check
           else
             echo "::notice title=web drift check skipped::data/parsed is not tracked in git; run py/fetch_spij.py and py/parse_spij.py (or restore the spij-corpus cache) to enable it"
+          fi
+
+      - name: Congreso issue lifecycle tests
+        run: python3 py/test_congreso_issues.py
+
+      - name: Congreso issue invariants
+        run: python3 py/congreso_issues.py check --against HEAD
+
+      - name: Obsidian vault tests
+        run: |
+          set -euo pipefail
+          if [ -f data/parsed/CON-1993.json ]; then
+            python3 py/test_export_obsidian.py
+          else
+            echo "::notice title=obsidian vault tests skipped::data/parsed is not tracked in git; run py/fetch_spij.py and py/parse_spij.py (or restore the spij-corpus cache) to enable them"
           fi
 
       - name: Docs metrics

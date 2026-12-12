@@ -29,6 +29,7 @@ quote must appear verbatim in the SPIJ article; every proyecto_ley must resolve 
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import html
 import json
@@ -40,6 +41,10 @@ from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import congreso_issues  # noqa: E402
+import export_obsidian  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -159,6 +164,8 @@ MUTATION_LABELS = {
     "neg_missing_art_actually_exists": "Presentar como inexistente un artículo que sí existe",
     "neg_forged_quote_split": "Adulterar la cita literal que respalda un hallazgo",
     "neg_balanced_parens_claimed_unbalanced": "Presentar como desbalanceados unos paréntesis equilibrados",
+    "neg_ds016_promoted_to_rango_ley": "Subir el reglamento D.S. N.° 016-2024-JUS al rango de ley",
+    "neg_ley29733_quote_diez_to_veinte": "Cambiar “diez” por “veinte” en la cita de la Ley N.° 29733, art. 40",
 }
 ESTADOS = {
     "EN AGENDA DEL PLENO": "En agenda del Pleno",
@@ -170,6 +177,15 @@ ESTADOS = {
     "APROBADO": "Aprobado",
     "EN COMISIÓN": "En comisión",
     "PRESENTADO": "Presentado",
+    "Expediente de propuesta legislativa remitida al senado de la república": "Remitido al Senado",
+    "AUTÓGRAFA": "Autógrafa",
+    "PUBLICADA": "Publicada",
+    "Publicada en el Diario Oficial El Peruano": "Publicada en El Peruano",
+    "ARCHIVADO": "Archivado",
+    "Archivado de Plano": "Archivado de plano",
+    "RETIRADO": "Retirado",
+    "Retirado por su Autor": "Retirado por su autor",
+    "DESAPROBADO": "Desaprobado",
 }
 CG_CAT = {
     "choque_constitucional": "Choque constitucional",
@@ -184,7 +200,12 @@ CG_TIER = {
     "dictamen": {"label": "Con dictamen", "short": "Con dictamen"},
     "comision": {"label": "Senado y Congreso en comisión", "short": "En comisión"},
     "aprobado": {"label": "Aprobados", "short": "Aprobados"},
+    "publicado": {"label": "Publicados en El Peruano", "short": "Publicados"},
+    "archivado": {"label": "Archivados, retirados o desaprobados", "short": "Archivados"},
 }
+CG_TIER_BASE = ("agenda", "dictamen", "aprobado", "comision")
+CG_TIER_WORDS = {"publicado": ("publicado en El Peruano", "publicados en El Peruano"),
+                 "archivado": ("archivado, retirado o desaprobado", "archivados, retirados o desaprobados")}
 CG_LAW_SHORT = {
     "CON-1993": "Constitución 1993",
     "DS-006-2026-JUS": "TUO LPAG 2026",
@@ -210,7 +231,19 @@ CG_STAGES = (
     "Texto aprobado en Diputados (dictamen Senado)",
     "Dictamen en mayoría",
     "Proyecto de ley",
+    "Documento de expediente",
+    "sin_archivo",
 )
+CG_STAGE_LABEL = {"sin_archivo": "Sin archivo en el SPLey"}
+SPLEY_PDF = "https://api.congreso.gob.pe/spley-portal-service/archivo/{}/pdf"
+CG_ISSUES = DATA / "congreso_issues.json"
+CG_STATE_TONE = {
+    congreso_issues.ABIERTO: "alert",
+    congreso_issues.CAMBIO_TEXTO_REVISAR: "amber",
+    congreso_issues.APROBADO_CON_ERROR: "alert",
+    congreso_issues.ARCHIVADO: "neutral",
+    congreso_issues.CORREGIDO_VERIFICADO: "live",
+}
 CG_LEAD = "00040-2026-2031-S"
 CG_LEAD_FEATURED = "PL_MAPE_4"
 CG_LEAD_NAME = "Proyecto de Ley de la Pequeña Minería y Minería Artesanal"
@@ -229,7 +262,7 @@ CG_LOCATOR = {
     ("LEY-27867", "60", "h) Formular"): ("lit. h)", "", ""),
 }
 
-CG_CENSUS_PINNED = {"total": 1155, "scanned": 102}
+CG_CENSUS_PINNED = {"captured_at_utc": "2026-12-11T00:45:42.592484+00:00", "total": 1155, "scanned": 102}
 CG_CENSUS_CAMARAS = {
     "D": {"key": "diputados", "label": "Diputados", "full": "Cámara de Diputados", "code": "CD", "path": "diputados"},
     "S": {"key": "senado", "label": "Senado", "full": "Senado de la República", "code": "S", "path": "senado"},
@@ -260,6 +293,9 @@ CG_CENSUS_ESTADOS = {
     "ARCHIVADO": ("archivado", "Archivado"),
     "Retirado por su Autor": ("archivado", "Retirado por su autor"),
     "RETIRADO": ("archivado", "Retirado"),
+    "AUTÓGRAFA": ("aprobado", ESTADOS["AUTÓGRAFA"]),
+    "PUBLICADA": ("publicado", ESTADOS["PUBLICADA"]),
+    "DESAPROBADO": ("archivado", ESTADOS["DESAPROBADO"]),
 }
 CG_CENSUS_PROPONENTE = {**CG_PROPONENTE, "CÁMARA DE DIPUTADOS - ACTUALIZACIÓN": "Cámara de Diputados (actualización)"}
 CG_CENSUS_REVIEW = ("otro", "escaneado", "nota", "limpio", "choque")
@@ -294,10 +330,37 @@ LINT_INDEX_OUT = WEB / "lint-index.json"
 FEED_OUT = WEB / "congreso" / "feed.xml"
 THEOREM_LOCS = DATA / "theorem_locs.json"
 EXPORT_SCRIPT = ROOT / "py" / "export_dataset.py"
-RELEASE_TAG = "v0.2.0"
+RELEASE_TAG = "v0.3.0"
 RELEASE_URL = f"{REPO_URL}/releases/tag/{RELEASE_TAG}"
 RELEASE_ASSETS = ("leyes-pe-articulos.jsonl", "leyes-pe-congreso-2026.jsonl", "leyes-pe-hallazgos.jsonl", "SHA256SUMS.txt")
+RELEASE_VAULT = "leyes-pe-obsidian-vault.zip"
 CI_URL = f"{REPO_URL}/actions/workflows/verify.yml"
+HIERARCHY = DATA / "hierarchy.json"
+ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+HIER_WEB = {
+    "LEY-32069:89": {
+        "surface": "case01",
+        "target": "DR_32069_89_UNSAT",
+        "lead": "Sin criterio de solución:",
+        "text": "misma ley, mismo rango, misma fecha. El 89.3 desplaza el tope del 10 % para MYPE, no el piso de una UIT.",
+        "theorems": ("PeLaw.HierarchyCases.ley32069_art89_2_unresolved", "PeLaw.HierarchyCases.ley32069_art89_3_mype_unresolved"),
+    },
+    "DR_016_2024_130_VS_29733_40": {
+        "surface": "entry",
+        "target": "DR_016_2024_130_VS_29733_40",
+        "lead": "Prevalece la ley sobre el reglamento",
+        "text": "",
+        "theorems": ("PeLaw.HierarchyCases.ds016_130_2_defeated_by_ley29733_40",),
+    },
+    "PL_00721_2": {
+        "surface": "congreso",
+        "target": "PL_00721_2",
+        "lead": "Sin criterio de solución dentro del proyecto:",
+        "text": "debe corregirse antes de votarse.",
+        "theorems": ("PeLaw.HierarchyCases.pl00721_tramos_unresolved",),
+    },
+}
+HIER_LATIN = re.compile(r"\blex\s+(?:superior|specialis|posterior)\b|antinomi|derrotable|defeasib", re.I)
 CG_THEOREMS = {
     "PL_00721_2": (
         "PeLaw.Logic.pl00721_tima_overlap_40k",
@@ -1191,9 +1254,16 @@ def render_case01(c: dict, laws: dict[str, Law]) -> str:
             + f'<h3 class="case-title case-title--feature" id="caso-01-t">{esc(c["title"])}</h3>'
             + f'<div class="quotes">{quotes}</div>' + render_body(c)
             + f'<details class="proof"><summary>Prueba formal en Lean 4</summary><ul class="thm-list">{thms}</ul>'
+            + (render_hier_note(c["hier"]) if c.get("hier") else "")
             + '<p class="proof-note">Montos expresados en milésimas de UIT; la táctica <code>omega</code> descarta '
               'cualquier multa entera que cumpla ambos límites.</p></details>'
             + render_case_foot(c, laws))
+
+
+def render_hier_note(h: dict, cls: str = "hier-note") -> str:
+    links = " ".join(lean_anchor(t) for t in h["theorems"])
+    text = f" {esc(h['text'])}" if h["text"] else ""
+    return f'<p class="{cls}"><strong class="hier-lead">{esc(h["lead"])}</strong>{text} {links}</p>'
 
 
 def render_cases(cases: list[dict], laws: dict[str, Law]) -> str:
@@ -1244,18 +1314,24 @@ def cg_bill(b: dict) -> dict:
         raise SystemExit(f"{pl}: unmapped SPLey estado {b['estado']!r}; add a label to ESTADOS")
     if b["camara"] not in CG_CAMARAS:
         raise SystemExit(f"{pl}: unknown cámara {b['camara']!r}")
-    if b["document_stage"] not in CG_STAGES:
-        raise SystemExit(f"{pl}: unknown document_stage {b['document_stage']!r}")
-    for url in (b["portal_url"], b["pdf_url"]):
-        if not url.startswith(("https://wb2server.congreso.gob.pe/spley-portal/", "https://api.congreso.gob.pe/spley-portal-service/")):
+    stage = b.get("document_stage") or "sin_archivo"
+    if stage not in CG_STAGES:
+        raise SystemExit(f"{pl}: unknown document_stage {stage!r}")
+    pdf = b.get("pdf_url") or None
+    if not pdf and stage != "sin_archivo":
+        raise SystemExit(f"{pl}: pdf_url is missing although document_stage is {stage!r}")
+    if not b.get("portal_url"):
+        raise SystemExit(f"{pl}: missing portal_url")
+    for url in (b["portal_url"], pdf):
+        if url and not url.startswith(("https://wb2server.congreso.gob.pe/spley-portal/", "https://api.congreso.gob.pe/spley-portal-service/")):
             raise SystemExit(f"{pl}: unexpected SPLey URL {url!r}")
-    prop = ws(b["proponente"])
-    if b["bancada"]:
+    prop = ws(b.get("proponente"))
+    if b.get("bancada"):
         kind, grupo = "Bancada", ws(b["bancada"])
     else:
-        if prop.isupper() and prop not in CG_PROPONENTE:
+        if prop.isupper() and prop not in CG_CENSUS_PROPONENTE:
             raise SystemExit(f"{pl}: proponente {prop!r} needs a display label in CG_PROPONENTE")
-        kind, grupo = "Proponente", CG_PROPONENTE.get(prop, prop)
+        kind, grupo = "Proponente", CG_CENSUS_PROPONENTE.get(prop, prop)
     if not grupo:
         raise SystemExit(f"{pl}: neither bancada nor proponente")
     return {
@@ -1266,13 +1342,33 @@ def cg_bill(b: dict) -> dict:
         "estadoLabel": ESTADOS[b["estado"]],
         "grupoKind": kind,
         "grupo": grupo,
-        "autor": ws(b["autor_principal"]),
-        "stage": b["document_stage"],
+        "autor": ws(b.get("autor_principal")),
+        "stage": CG_STAGE_LABEL.get(stage, stage),
         "fecha": b["fecha_presentacion"],
         "portal": b["portal_url"],
-        "pdf": b["pdf_url"],
+        "pdf": pdf,
         "titulo": cg_title(b["titulo"]),
     }
+
+
+def cg_pin(bill: dict, baseline: dict | None) -> dict:
+    """Pin a finding's bill to the PDF and document stage recorded in the issue ledger baseline."""
+    base = baseline or {}
+    aid = str(base.get("archivo_id") or "").strip()
+    out = dict(bill)
+    if aid:
+        if not aid.isdigit():
+            raise SystemExit(f"{bill['id']}: ledger archivo_id {aid!r} is not numeric")
+        out["pdf"] = SPLEY_PDF.format(base64.b64encode(aid.encode("ascii")).decode("ascii"))
+        if base.get("stage"):
+            out["stage"] = base["stage"]
+    out["archivo"] = aid or None
+    out["pdfSha256"] = base.get("pdf_sha256") or None
+    return out
+
+
+def pdf_link(b: dict, text: str, cls: str = "") -> str:
+    return ext(b["pdf"], text, cls) if b.get("pdf") else ""
 
 
 def cg_law_ref(law: Law, num: str, quote: str) -> dict:
@@ -1310,23 +1406,40 @@ def cg_tier(b: dict) -> str:
         return "agenda"
     if "DICTAMEN" in st:
         return "dictamen"
-    if "APROBADO" in st:
+    cls = congreso_issues.classify_estado(b["estado"], congreso_issues.chamber_of(b["proyecto_ley"]))
+    if cls in (congreso_issues.EC_ARCHIVADO, congreso_issues.EC_DESAPROBADO):
+        return "archivado"
+    if cls == congreso_issues.EC_PUBLICADA:
+        return "publicado"
+    if cls in (congreso_issues.EC_AUTOGRAFA, congreso_issues.EC_APROBADO_FINAL, congreso_issues.EC_APROBADO_PRIMERA,
+               congreso_issues.EC_REMITIDO):
         return "aprobado"
-    if b["camara"] in ("Senado", "Congreso") and "COMISIÓN" in st:
+    if "COMISIÓN" in st:
         return "comision"
     raise SystemExit(f"{b['proyecto_ley']}: estado {b['estado']!r} is outside the scanned tiers")
 
 
+def pdf_audit(b: dict) -> str:
+    if b.get("pdfSha256"):
+        return f"SHA-256 {b['pdfSha256']}"
+    if b.get("archivo"):
+        return f"archivo SPLey {b['archivo']}"
+    return ""
+
+
 def cg_cite(v: dict, corte: str) -> str:
-    out = [f"leyes-pe · Monitor del Congreso 2026-2031 · Hallazgo {v['n']} ({v['id']})",
+    issue = v["issue"]
+    out = [f"leyes-pe · Monitor del Congreso 2026-2031 · Observación técnica #{v['n']} ({v['id']})",
+           f"Estado: {issue['label']} · Seguimiento desde {fecha_corta(issue['history'][0]['date'])}",
            f"{v['catLabel']} · Severidad {v['sevLabel'].lower()} · Acuerdo {v['agreement']}", "", v["title"], ""]
     for side in v["sides"]:
         b = side["bill"]
         meta = f"{b['grupoKind']}: {b['grupo']}"
         if b["autor"]:
             meta += f" · Autor principal: {b['autor']}"
+        audit = pdf_audit(b)
         out += [f"Expediente {b['id']} ({b['camaraFull']}) · {b['estadoLabel']}",
-                f"{meta} · Documento auditado: {b['stage']}",
+                f"{meta} · Documento auditado: {b['stage']}" + (f" ({audit})" if audit else ""),
                 f"Proyecto de ley, {side['ref']}:", f"“{side['quote']}”"]
         if side.get("extra"):
             out += ["Cita complementaria del mismo documento:", f"“{side['extra']}”"]
@@ -1336,13 +1449,39 @@ def cg_cite(v: dict, corte: str) -> str:
             f"Análisis jurídico: {v['explanation']}", f"Consecuencia práctica: {v['impact']}", "", "Fuentes oficiales:"]
     for side in v["sides"]:
         b = side["bill"]
-        out += [f"SPLey {b['id']}: {b['portal']}", f"PDF oficial {b['id']}: {b['pdf']}"]
+        out.append(f"SPLey {b['id']}: {b['portal']}")
+        if b.get("pdf"):
+            audit = pdf_audit(b)
+            out.append(f"PDF auditado {b['id']}" + (f" ({audit})" if audit else "") + f": {b['pdf']}")
     out += [f"SPIJ {law['spij']}: {law['url']}", f"Ficha: {SITE}/congreso?id={v['id']}",
             f"Corte: {corte}. Información técnica; no constituye dictamen ni asesoría legal."]
     return "\n".join(out)
 
 
-def cg_build(col: dict, congreso: dict, laws: dict[str, Law], corte: str) -> dict:
+def cg_issue(issue: dict, fid: str) -> dict:
+    labels = congreso_issues.STATE_LABELS
+    state, hist = issue.get("state"), issue.get("history") or []
+    if state not in labels:
+        raise SystemExit(f"{fid}: issue state {state!r} is not one of {', '.join(labels)}")
+    if not hist or hist[0].get("from") is not None or hist[-1].get("to") != state:
+        raise SystemExit(f"{fid}: issue history must open with from=null and end in the current state {state!r}")
+    for h in hist:
+        if h.get("to") not in labels or (h.get("from") is not None and h["from"] not in labels):
+            raise SystemExit(f"{fid}: issue history has an unknown state {h!r}")
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(h.get("date", ""))):
+            raise SystemExit(f"{fid}: issue history date {h.get('date')!r} is not YYYY-MM-DD")
+    if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(issue.get("since", ""))):
+        raise SystemExit(f"{fid}: issue since {issue.get('since')!r} is not YYYY-MM-DD")
+    return {
+        "no": int(issue["no"]),
+        "state": state,
+        "label": labels[state],
+        "since": issue["since"],
+        "history": [{"date": h["date"], "from": h.get("from"), "to": h["to"], "reason": ws(h.get("reason"))} for h in hist],
+    }
+
+
+def cg_build(col: dict, congreso: dict, laws: dict[str, Law], corte: str, ledger: dict) -> dict:
     raw_bills = congreso["bills"]
     by = {b["proyecto_ley"]: b for b in raw_bills}
     if len(by) != len(raw_bills) or congreso["bills_scanned"] != len(raw_bills):
@@ -1432,10 +1571,27 @@ def cg_build(col: dict, congreso: dict, laws: dict[str, Law], corte: str) -> dic
     cat_order, sev_order = list(CG_CAT), list(CG_SEV)
     views.sort(key=lambda v: (groups.index(v["pls"][0]), v["id"] != CG_LEAD_FEATURED, sev_order.index(v["sev"]),
                               cat_order.index(v["cat"]), v["idx"]))
-    for i, v in enumerate(views, 1):
-        v["n"] = f"{i:02d}"
+    if ledger.get("schema") != congreso_issues.SCHEMA or not isinstance(ledger.get("issues"), list):
+        raise SystemExit(f"data/congreso_issues.json: expected schema {congreso_issues.SCHEMA} with an issues list")
+    ledger_by = {i["id"]: i for i in ledger["issues"]}
+    if len(ledger_by) != len(ledger["issues"]) or len({i["no"] for i in ledger["issues"]}) != len(ledger["issues"]):
+        raise SystemExit("data/congreso_issues.json: duplicate issue ids or numbers")
+    for v in views:
+        raw_issue = ledger_by.get(v["id"])
+        if not raw_issue:
+            raise SystemExit(f"{v['id']}: no issue in data/congreso_issues.json; run python3 py/congreso_ci.py to append it")
+        if list(raw_issue.get("pls") or []) != v["pls"]:
+            raise SystemExit(f"{v['id']}: issue pls {raw_issue.get('pls')} disagree with the finding {v['pls']}")
+        v["issue"] = cg_issue(raw_issue, v["id"])
+        v["n"] = f"{v['issue']['no']:02d}"
         del v["idx"]
-        v["cite"] = cg_cite(v, corte)
+        base = raw_issue.get("baseline") or {}
+        for side in v["sides"]:
+            side["bill"] = cg_pin(side["bill"], base.get(side["bill"]["id"]))
+        v["observacion"] = cg_cite(v, corte)
+    unlisted = sorted(set(ledger_by) - {v["id"] for v in views})
+    if unlisted:
+        print(f"note: issues without a published finding: {', '.join(unlisted)}", file=sys.stderr)
 
     flagged = sorted({pl for v in views for pl in v["pls"]}, key=lambda pl: [b["proyecto_ley"] for b in raw_bills].index(pl))
     clean_raw = col["bills_clean_zero_upheld"]
@@ -1450,46 +1606,53 @@ def cg_build(col: dict, congreso: dict, laws: dict[str, Law], corte: str) -> dic
     clean = [{**cg_bill(by[c["proyecto_ley"]]), "note": ws(c["note"])} for c in clean_raw]
     dismissed = {c["proyecto_ley"]: ws(c["note"]) for c in clean_raw}
 
-    note_raw = by[CG_NOTE_BILL]
     if CG_NOTE_BILL in deep:
         raise SystemExit(f"{CG_NOTE_BILL}: citation note bill must not be deep-reviewed")
+    note_raw = by.get(CG_NOTE_BILL)
+    if note_raw is not None and not note_raw.get("issues"):
+        note_raw = None
     for b in raw_bills:
         if b["issues"] and b["proyecto_ley"] not in dismissed and b["proyecto_ley"] != CG_NOTE_BILL:
             raise SystemExit(f"{b['proyecto_ley']}: automatic signal without editorial review (dismiss or publish it)")
-    issues = [i for i in note_raw["issues"] if i["kind"] == "repealedLaw"]
-    if len(issues) != 1 or len(note_raw["issues"]) != 1:
-        raise SystemExit(f"{CG_NOTE_BILL}: expected exactly one repealedLaw signal")
-    issue = issues[0]
-    old = laws[issue["dst_law"]]
-    if old.status == "inForce" or not old.repealed_by:
-        raise SystemExit(f"{CG_NOTE_BILL}: {old.id} is not a repealed norm")
-    frag = re.search(rf"[^;]*?{re.escape(old.number)}\)?", issue["quote"])
-    if not frag:
-        raise SystemExit(f"{CG_NOTE_BILL}: quote does not mention {old.number}")
-    rep = laws[old.repealed_by]
-    note = {
-        "bill": cg_bill(note_raw),
-        "law": old.cite,
-        "lawUrl": old.url,
-        "lawSpij": old.spij,
-        "repealedBy": rep.cite,
-        "repealedByUrl": rep.url,
-        "repealedBySpij": rep.spij,
-        "section": CG_SECTIONS[issue["section"]],
-        "inFormula": note_raw["formula_issues_count"] > 0,
-        "quote": display_quote(frag.group(0).strip(), True),
-    }
-    note["sentence"] = (
-        f"La {note['section']} del {note['bill']['stage'].lower()} cita {named(old)}, {derogad(old)} por {rep.gender} {rep.cite}. "
-        + ("La señal no figura en la fórmula legal; se registra como nota de cita y no como choque."
-           if not note["inFormula"] else "La cita figura también en la fórmula legal.")
-    )
+    note = None
+    if note_raw is not None:
+        issues = [i for i in note_raw["issues"] if i["kind"] == "repealedLaw"]
+        if len(issues) != 1 or len(note_raw["issues"]) != 1:
+            raise SystemExit(f"{CG_NOTE_BILL}: expected exactly one repealedLaw signal")
+        issue = issues[0]
+        old = laws[issue["dst_law"]]
+        if old.status == "inForce" or not old.repealed_by:
+            raise SystemExit(f"{CG_NOTE_BILL}: {old.id} is not a repealed norm")
+        frag = re.search(rf"[^;]*?{re.escape(old.number)}\)?", issue["quote"])
+        if not frag:
+            raise SystemExit(f"{CG_NOTE_BILL}: quote does not mention {old.number}")
+        rep = laws[old.repealed_by]
+        note = {
+            "bill": cg_bill(note_raw),
+            "law": old.cite,
+            "lawUrl": old.url,
+            "lawSpij": old.spij,
+            "repealedBy": rep.cite,
+            "repealedByUrl": rep.url,
+            "repealedBySpij": rep.spij,
+            "section": CG_SECTIONS[issue["section"]],
+            "inFormula": note_raw["formula_issues_count"] > 0,
+            "quote": display_quote(frag.group(0).strip(), True),
+        }
+        note["sentence"] = (
+            f"La {note['section']} del {note['bill']['stage'].lower()} cita {named(old)}, {derogad(old)} por {rep.gender} {rep.cite}. "
+            + ("La señal no figura en la fórmula legal; se registra como nota de cita y no como choque."
+               if not note["inFormula"] else "La cita figura también en la fórmula legal.")
+        )
+    else:
+        print(f"note: {CG_NOTE_BILL} is absent from this scan or has no signal; the citation note is omitted", file=sys.stderr)
 
     count = Counter(pl for v in views for pl in v["pls"])
     index = []
     for b in raw_bills:
         pl = b["proyecto_ley"]
-        review = "flagged" if pl in count else "clean" if pl in dismissed else "note" if pl == CG_NOTE_BILL else "scan"
+        review = ("flagged" if pl in count else "clean" if pl in dismissed
+                  else "note" if note and pl == CG_NOTE_BILL else "scan")
         index.append({**cg_bill(b), "tier": cg_tier(b), "review": review, "findings": count.get(pl, 0)})
     tiers = Counter(r["tier"] for r in index)
 
@@ -1509,6 +1672,10 @@ def cg_build(col: dict, congreso: dict, laws: dict[str, Law], corte: str) -> dic
             raise SystemExit(f"CG_HOME: {fid} not in data/congreso_collisions.json")
 
     fam = sorted({m.split("/", 1)[0] for f in findings for m in f["models"]})
+    unknown_tiers = set(tiers) - set(CG_TIER)
+    if unknown_tiers:
+        raise SystemExit(f"CG_TIER has no label for {sorted(unknown_tiers)}")
+    tier_keys = list(CG_TIER_BASE) + [k for k in CG_TIER if k not in CG_TIER_BASE and tiers.get(k)]
     return {
         "census": census,
         "views": views,
@@ -1518,13 +1685,13 @@ def cg_build(col: dict, congreso: dict, laws: dict[str, Law], corte: str) -> dic
         "dismissed": dismissed,
         "note": note,
         "index": index,
-        "tiers": {k: tiers.get(k, 0) for k in ("agenda", "dictamen", "aprobado", "comision")},
+        "tiers": {k: tiers.get(k, 0) for k in tier_keys},
         "deep": deep,
         "families": fam,
         "method": col["method"],
         "auditedAtUtc": col["audited_at_utc"],
         "lead": {
-            "bill": cg_bill(lead_raw),
+            "bill": featured["sides"][0]["bill"],
             "name": CG_LEAD_NAME,
             "approved": approved.group(1),
             "findings": [v["id"] for v in lead_views],
@@ -1568,7 +1735,7 @@ def cg_attrs(v: dict) -> str:
             f' data-estado="{esc(uniq(slug(b["estadoLabel"]) for b in bills))}"'
             f' data-bancada="{esc(uniq(slug(b["grupo"]) for b in bills))}"'
             f' data-cat="{v["cat"]}" data-sev="{v["sev"]}" data-ley="{esc(v["law"]["id"])}"'
-            f' data-pl="{esc(uniq(b["id"] for b in bills))}"')
+            f' data-seg="{esc(v["issue"]["state"])}" data-pl="{esc(uniq(b["id"] for b in bills))}"')
 
 
 def cg_chip(k: str, v: str, cls: str = "", href: str = "") -> str:
@@ -1598,7 +1765,7 @@ def cg_side_bill(side: dict, cross: bool) -> str:
             f'<p class="cg-side-k">Proyecto de ley · SPLey</p>{chips}'
             f'<p class="cg-ref">{nb(side["ref"])}</p>'
             f'<blockquote class="cg-q"><p>“{esc(side["quote"])}”</p></blockquote>{extra}'
-            f'<p class="cg-links">{ext(b["portal"], "Ver expediente en SPLey")} {ext(b["pdf"], "PDF oficial")}</p></section>')
+            f'<p class="cg-links">{ext(b["portal"], "Ver expediente en SPLey")} {pdf_link(b, "PDF oficial")}</p></section>')
 
 
 def cg_side_law(v: dict) -> str:
@@ -1622,10 +1789,33 @@ def cg_body(v: dict) -> str:
 
 
 def cg_lean(v: dict) -> str:
-    if not v.get("theorems"):
+    if not v.get("theorems") and not v.get("hierarchy"):
         return ""
-    items = "".join(f'<li><code class="lean-name">{esc(t["name"])}</code> {lean_anchor(t)}</li>' for t in v["theorems"])
-    return f'<div class="cg-lean"><p class="cg-lean-k">Prueba formal en Lean 4</p><ul class="cg-lean-list">{items}</ul></div>'
+    items = "".join(f'<li><code class="lean-name">{esc(t["name"])}</code> {lean_anchor(t)}</li>' for t in v.get("theorems") or [])
+    lst = f'<ul class="cg-lean-list">{items}</ul>' if items else ""
+    hier = render_hier_note(v["hierarchy"], "cg-lean-note") if v.get("hierarchy") else ""
+    return f'<div class="cg-lean"><p class="cg-lean-k">Prueba formal en Lean 4</p>{lst}{hier}</div>'
+
+
+def cg_state_pill(issue: dict) -> str:
+    return (f'<span class="cg-state cg-state--{CG_STATE_TONE[issue["state"]]}" '
+            f'title="Estado desde el {fecha_corta(issue["since"])}">{esc(issue["label"])}</span>')
+
+
+def cg_history(issue: dict) -> str:
+    hist = issue["history"]
+    if len(hist) < 2:
+        return ""
+    labels = congreso_issues.STATE_LABELS
+    rows = "".join(
+        f'<li><span class="cg-hist-d">{fecha_corta(h["date"])}</span> '
+        + (f'{esc(labels[h["from"]])} → ' if h["from"] else "")
+        + f'<strong>{esc(labels[h["to"]])}</strong>'
+        + (f'<span class="cg-hist-r">{esc(h["reason"])}</span>' if h["reason"] else "") + "</li>"
+        for h in hist
+    )
+    return (f'<details class="proof cg-hist"><summary>Historial de seguimiento ({len(hist)})</summary>'
+            f'<ol class="cg-hist-list">{rows}</ol></details>')
 
 
 def render_cg_card(v: dict) -> str:
@@ -1639,15 +1829,19 @@ def render_cg_card(v: dict) -> str:
     chips.append(cg_chip("Severidad", v["sevLabel"], f"cg-sev cg-sev--{v['sev']}"))
     chips.append(cg_chip("Acuerdo", v["agreement"], "cg-agree" + (" is-independent" if v["independent"] else "")))
     fid = v["id"]
+    issue = v["issue"]
     return (f'<article class="cg-card" id="{fid}"{cg_attrs(v)} aria-labelledby="{fid}-t">'
-            f'<header class="cg-head"><p class="cg-n">Hallazgo {v["n"]} <span class="cg-id">{fid}</span></p>'
+            f'<header class="cg-head"><p class="cg-n"><span class="cg-no">#{v["n"]}</span> {cg_state_pill(issue)} '
+            f'<span class="cg-id">{fid}</span></p>'
             f'<span class="chip chip--{CG_CAT_TONE[v["cat"]]}">{esc(v["catLabel"])}</span></header>'
             f'<ul class="cg-chips" aria-label="Ficha del hallazgo">{"".join(chips)}</ul>'
             f'<h3 class="cg-title" id="{fid}-t">{nb(v["title"])}</h3>'
             + cg_proof(v) + cg_body(v) + cg_lean(v)
             + f'<details class="proof cg-check"><summary>Contraprueba de la revisión</summary><p>{esc(v["check"])}</p></details>'
-            f'<footer class="cg-foot"><p class="cg-meta">Revisión: {esc(" + ".join(v["models"]))} · Citas cotejadas con SPLey y SPIJ</p>'
-            f'<div class="cg-actions"><button type="button" class="btn-cite cg-copy" data-f="{fid}">Copiar ficha</button>'
+            + cg_history(issue)
+            + f'<footer class="cg-foot"><p class="cg-meta">Revisión: {esc(" + ".join(v["models"]))} · Citas cotejadas con SPLey y SPIJ'
+            f' · Seguimiento desde {fecha_corta(issue["history"][0]["date"])}</p>'
+            f'<div class="cg-actions"><button type="button" class="btn-cite cg-copy" data-f="{fid}">Copiar observación técnica</button>'
             f'<button type="button" class="btn-cite cg-png" data-f="{fid}">Descargar PNG (1200×675)</button>'
             f'<a class="btn-text" href="/congreso?id={fid}">Enlace permanente</a></div></footer></article>')
 
@@ -1696,12 +1890,17 @@ def render_cg_filters(CG: dict) -> str:
     ley_l = {v["law"]["id"]: v["law"]["short"] for v in views}
     ley = sorted(((k, ley_l[k], n) for k, n in ley_c.items()), key=lambda x: (-x[2], x[1]))
 
+    seg_c = Counter(v["issue"]["state"] for v in views)
+    seg = [(k, lbl, seg_c[k]) for k, lbl in congreso_issues.STATE_LABELS.items() if seg_c[k]]
+
     def select(name: str, label: str, all_label: str, inner: str) -> str:
         return (f'<div class="f-field"><label class="field-k" for="cg-{name}">{label}</label>'
                 f'<select id="cg-{name}" name="{name}"><option value="">{all_label}</option>{inner}</select></div>')
 
+    with_seg = len(seg) >= 2
     return (
-        '<form class="cg-filters" id="cg-filters" role="search" aria-label="Filtrar choques verificados">'
+        f'<form class="cg-filters{" cg-filters--seg" if with_seg else ""}" id="cg-filters" role="search" '
+        'aria-label="Filtrar choques verificados">'
         '<div class="f-field cg-f-q"><label class="field-k" for="cg-q">Búsqueda libre</label>'
         '<input id="cg-q" name="q" type="search" placeholder="307-A, copago, TIMA, 00410" autocomplete="off" spellcheck="false"></div>'
         + select("camara", "Cámara", "Todas", options(cam))
@@ -1710,6 +1909,7 @@ def render_cg_filters(CG: dict) -> str:
         + select("cat", "Categoría", "Todas", options(cat))
         + select("sev", "Severidad", "Todas", options(sev))
         + select("ley", "Norma vigente", "Todas", options(ley))
+        + (select("seg", "Seguimiento", "Todos", options(seg)) if with_seg else "")
         + "</form>"
     )
 
@@ -1741,9 +1941,9 @@ def render_cg_lead(CG: dict) -> str:
         f'<nav class="cg-lead-list" aria-labelledby="lead-list-t"><p class="sumario-k" id="lead-list-t">Los {n} hallazgos del expediente</p>'
         f'<ol class="sumario-list">{items}</ol></nav></div>'
         f'<footer class="cg-lead-foot">'
-        f'{ext(b["portal"], "Ver expediente en SPLey", "btn btn--ink")} {ext(b["pdf"], "PDF oficial", "btn btn--line")} '
+        f'{ext(b["portal"], "Ver expediente en SPLey", "btn btn--ink")} {pdf_link(b, "PDF oficial", "btn btn--line")} '
         f'<button type="button" class="btn-cite cg-png" data-f="{v["id"]}">Descargar PNG (1200×675)</button> '
-        f'<button type="button" class="btn-cite cg-copy" data-f="{v["id"]}">Copiar ficha</button> '
+        f'<button type="button" class="btn-cite cg-copy" data-f="{v["id"]}">Copiar observación técnica</button> '
         f'<a class="btn-text" href="/congreso?pl={esc(b["id"])}">Ver los {n} hallazgos en el explorador</a></footer></article>'
     )
 
@@ -1773,11 +1973,13 @@ def render_cg_clean(CG: dict) -> str:
 
 def render_cg_note(CG: dict) -> str:
     N = CG["note"]
+    if not N:
+        return ""
     b = N["bill"]
     return (f'<aside class="cg-note" id="exp-note" aria-labelledby="note-t"><p class="cg-side-k">Nota de cita</p>'
             f'<h3 class="cg-note-t" id="note-t">Expediente {esc(b["id"])} · {esc(b["estadoLabel"])} · {esc(b["grupoKind"])}: {esc(b["grupo"])}</h3>'
             f'<p class="cg-note-p">{esc(N["sentence"])}</p><blockquote class="cg-q"><p>“{esc(N["quote"])}”</p></blockquote>'
-            f'<p class="cg-links">{ext(b["portal"], "Ver expediente en SPLey")} {ext(b["pdf"], "PDF oficial")} '
+            f'<p class="cg-links">{ext(b["portal"], "Ver expediente en SPLey")} {pdf_link(b, "PDF oficial")} '
             f'{ext(N["lawUrl"], "Norma derogada en el SPIJ <span>" + esc(N["lawSpij"]) + "</span>")} '
             f'{ext(N["repealedByUrl"], "Norma vigente en el SPIJ <span>" + esc(N["repealedBySpij"]) + "</span>")}</p></aside>')
 
@@ -1797,7 +1999,7 @@ def render_cg_index(CG: dict) -> str:
             f'<tr id="idx-{r["id"]}" data-pl="{r["id"]}" class="cg-r--{r["review"]}">{cg_id_cell(r)}'
             f'<td data-label="Cámara">{esc(r["camara"])}</td><td data-label="Estado">{esc(r["estadoLabel"])}</td>'
             f'<td data-label="{esc(r["grupoKind"])}">{esc(r["grupo"])}</td><td data-label="Documento">{esc(r["stage"])}</td>'
-            f'<td data-label="Revisión">{res}</td><td data-label="Fuente">{ext(r["portal"], "SPLey")} {ext(r["pdf"], "PDF")}</td></tr>'
+            f'<td data-label="Revisión">{res}</td><td data-label="Fuente">{ext(r["portal"], "SPLey")} {pdf_link(r, "PDF")}</td></tr>'
         )
     return cg_table(rows, ["Expediente", "Cámara", "Estado", "Bancada / Proponente", "Documento", "Revisión", "Fuente"],
                     "Índice de expedientes activos escaneados", "cg-table-wrap--index")
@@ -1983,8 +2185,8 @@ def cg_payload(CG: dict, K: dict, scan_utc: str) -> str:
             "corte": f"{K['congreso_date']}, {K['congreso_time']} (hora de Lima)",
             "corteCorto": K["congreso_short"],
             "method": CG["method"],
-            "sources": ["data/congreso_ci.json", "data/congreso_collisions.json", "catalog/pilot.json",
-                        "data/manifest.json", "data/parsed/*.json"],
+            "sources": ["data/congreso_ci.json", "data/congreso_collisions.json", "data/congreso_issues.json",
+                        "catalog/pilot.json", "data/manifest.json", "data/parsed/*.json"],
             "disclaimer": "Información técnica. No constituye dictamen ni asesoría legal.",
         },
         "census": {k: CG["census"][k] for k in ("total", "diputados", "senado", "congreso", "top_estados")},
@@ -2000,8 +2202,11 @@ def cg_payload(CG: dict, K: dict, scan_utc: str) -> str:
             "bySeverity": {k: sum(1 for v in CG["views"] if v["sev"] == k) for k in CG_SEV},
             "byCategory": {k: sum(1 for v in CG["views"] if v["cat"] == k) for k in CG_CAT},
             "tiers": CG["tiers"],
+            "issues": {k: sum(1 for v in CG["views"] if v["issue"]["state"] == k) for k in congreso_issues.STATE_LABELS},
         },
-        "labels": {"category": CG_CAT, "severity": CG_SEV, "tone": CG_CAT_TONE, "tier": CG_TIER},
+        "labels": {"category": CG_CAT, "severity": CG_SEV, "tone": CG_CAT_TONE,
+                   "tier": {k: CG_TIER[k] for k in CG["tiers"]}, "issue": congreso_issues.STATE_LABELS,
+                   "issueTone": CG_STATE_TONE},
         "lead": {"bill": L["bill"], "name": L["name"], "approved": L["approved"], "findings": L["findings"],
                  "featured": L["featured"]},
         "findings": CG["views"],
@@ -2023,12 +2228,16 @@ def census_title(raw: str) -> str:
 def census_build(raw: dict, congreso: dict, CG: dict, corte_short: str) -> tuple[str, dict]:
     src = "data/congreso_census_2026.json"
     bills = raw["bills"]
-    if len(bills) != CG_CENSUS_PINNED["total"] or raw["total"] != len(bills):
+    pinned = raw["captured_at_utc"] == CG_CENSUS_PINNED["captured_at_utc"]
+    if raw["total"] != len(bills) or (pinned and len(bills) != CG_CENSUS_PINNED["total"]):
         raise SystemExit(f"{src}: {len(bills)} bills (total {raw['total']}), expected {CG_CENSUS_PINNED['total']} for this corte")
     scanned = [b for b in bills if b["scanned"] is True]
-    if len(scanned) != CG_CENSUS_PINNED["scanned"] or len(scanned) != congreso["bills_scanned"]:
+    if len(scanned) != congreso["bills_scanned"] or (pinned and len(scanned) != CG_CENSUS_PINNED["scanned"]):
         raise SystemExit(f"{src}: {len(scanned)} scanned bills, expected {CG_CENSUS_PINNED['scanned']} "
                          f"and data/congreso_ci.json bills_scanned = {congreso['bills_scanned']}")
+    if not pinned:
+        print(f"note: {src} is a new corte ({raw['captured_at_utc']}); pinned counts apply only to "
+              f"{CG_CENSUS_PINNED['captured_at_utc']}", file=sys.stderr)
     if raw["periodo"] != "2026-2031" or congreso["periodo"] != raw["periodo"]:
         raise SystemExit(f"{src}: periodo must be 2026-2031 in both the census and data/congreso_ci.json")
     if raw["captured_at_utc"] != congreso["scanned_at_utc"]:
@@ -2093,7 +2302,7 @@ def census_build(raw: dict, congreso: dict, CG: dict, corte_short: str) -> tuple
                 raise SystemExit(f"{src}: {pl} census stage {stage} disagrees with scanned tier {tier_of[pl]}")
             if grupo_of[pl] != grupo:
                 raise SystemExit(f"{src}: {pl} proponente {grupo!r} disagrees with /congreso ({grupo_of[pl]!r})")
-            review = 4 if pl in flagged else 3 if pl in clean_ids else 2 if pl == CG_NOTE_BILL else 1
+            review = 4 if pl in flagged else 3 if pl in clean_ids else 2 if CG["note"] and pl == CG_NOTE_BILL else 1
         else:
             review = 0
         pre = max((i for i, p in enumerate(CG_TITLE_PREFIXES) if title.startswith(p)), key=lambda i: len(CG_TITLE_PREFIXES[i]))
@@ -2122,10 +2331,9 @@ def census_build(raw: dict, congreso: dict, CG: dict, corte_short: str) -> tuple
         raise SystemExit(f"{src}: agenda/dictamen counts disagree with data/congreso_ci.json census")
     if by_stage["publicado"] != census["publicados"]:
         raise SystemExit(f"{src}: publicados {by_stage['publicado']} disagree with data/congreso_ci.json census")
-    if review_n[4] != len(CG["flagged"]) or review_n[3] != len(CG["clean"]) or review_n[2] != 1:
+    if review_n[4] != len(CG["flagged"]) or review_n[3] != len(CG["clean"]) or review_n[2] != (1 if CG["note"] else 0):
         raise SystemExit(f"{src}: review counts disagree with data/congreso_collisions.json")
-    if sum(1 for it in items if it["review"] and stage_keys[it["stage"]] == "publicado"):
-        raise SystemExit(f"{src}: a published bill is listed as scanned; the map legend assumes otherwise")
+    pub_other = sum(1 for it in items if not it["review"] and stage_keys[it["stage"]] == "publicado")
     stats = {
         "total": len(items),
         "scanned": len(scanned),
@@ -2135,6 +2343,7 @@ def census_build(raw: dict, congreso: dict, CG: dict, corte_short: str) -> tuple
         "quiet": review_n[1] + review_n[2],
         "other": review_n[0],
         "published": by_stage["publicado"],
+        "publishedOther": pub_other,
         "byCamara": {CG_CENSUS_CAMARAS[k]["key"]: by_ch[k] for k in ch_keys},
         "byStage": {k: by_stage[k] for k in stage_keys},
     }
@@ -2687,6 +2896,13 @@ def _dataset_node(K: dict, snap_iso: str) -> dict:
                 "contentUrl": f"{REPO_URL}/releases/download/{RELEASE_TAG}/{RELEASE_ASSETS[2]}",
                 "name": f"Hallazgos del SPIJ y choques del Congreso con citas literales en JSONL (release {RELEASE_TAG})",
             },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/zip",
+                "contentUrl": f"{REPO_URL}/releases/download/{RELEASE_TAG}/{RELEASE_VAULT}",
+                "name": (f"Bóveda de Obsidian: {K['vault_notes']} notas en Markdown, {K['laws_total']} normas y "
+                         f"{K['refs_live']} remisiones verificadas como wikilinks (release {RELEASE_TAG})"),
+            },
         ],
     }
 
@@ -2872,7 +3088,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
         for c in cases
     )
     cg_lines = "\n".join(
-        f"- {v['id']} · {' y '.join(s['bill']['id'] for s in v['sides'])} "
+        f"- #{v['n']} {v['id']} ({v['issue']['label']}) · {' y '.join(s['bill']['id'] for s in v['sides'])} "
         f"({' / '.join(dict.fromkeys(s['bill']['camara'] for s in v['sides']))}; "
         f"{'; '.join(s['bill']['estadoLabel'] + ', ' + s['bill']['grupoKind'].lower() + ': ' + s['bill']['grupo'] for s in v['sides'])}) · "
         f"{v['catLabel']}, severidad {v['sevLabel'].lower()}, acuerdo {v['agreement']}: {v['title']} "
@@ -2881,8 +3097,10 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
     )
     clean_lines = "\n".join(f"- {c['id']} ({c['camara']}, {c['estadoLabel']}): {c['note']}" for c in CG["clean"])
     N = CG["note"]
+    note_block = (f"\n\n### Nota de cita\n\n- {N['bill']['id']} ({N['bill']['estadoLabel']}): {N['sentence']}" if N else "")
     L = CG["lead"]
     t = CG["tiers"]
+    tier_extra = "".join(f", {plural(t[k], *CG_TIER_WORDS[k])}" for k in CG_TIER_WORDS if t.get(k))
     return f"""# leyes-pe
 
 > Verificación formal de legislación peruana en Lean {K['lean_version']} sobre textos consolidados del SPIJ (MINJUSDH) y monitor de proyectos de ley del Congreso bicameral del Perú 2026-2031 ({spley}). Un proyecto de Crafter Research (Crafter Station, Lima, Perú), creado por Railly Hugo.
@@ -2907,7 +3125,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 - [Feed RSS del monitor del Congreso]({SITE}/congreso/feed.xml): los {K['cg_findings']} choques verificados y los proyectos activos en agenda del Pleno o con dictamen (RSS 2.0).
 - [Referencia completa para agentes]({SITE}/llms-full.txt): todos los casos críticos, los {K['deep_total']} hallazgos de lectura jurídica de {K['deep_families']} familias de modelos, los {K['cg_findings']} choques del Congreso con sus citas literales, pruebas Lean 4 y comandos CLI.
 - Datos abiertos (JSON): [hallazgos]({SITE}/data.json), [plano]({SITE}/mapa.json), [monitor del Congreso]({SITE}/congreso.json), [censo del Congreso 2026-2031]({SITE}/congreso-census.json) e [índice del linter]({SITE}/lint-index.json).
-- [Release {RELEASE_TAG} en GitHub]({RELEASE_URL}): `{RELEASE_ASSETS[0]}` ({K['articles_total']} artículos del SPIJ para RAG y embeddings), `{RELEASE_ASSETS[1]}` ({K['cg_census']} expedientes), `{RELEASE_ASSETS[2]}` y `{RELEASE_ASSETS[3]}`.
+- [Release {RELEASE_TAG} en GitHub]({RELEASE_URL}): `{RELEASE_ASSETS[0]}` ({K['articles_total']} artículos del SPIJ para RAG y embeddings), `{RELEASE_ASSETS[1]}` ({K['cg_census']} expedientes), `{RELEASE_ASSETS[2]}`, `{RELEASE_VAULT}` (bóveda de Obsidian: {K['vault_notes']} notas y {K['refs_live']} remisiones verificadas como wikilinks) y `{RELEASE_ASSETS[3]}`.
 - [Verificación continua en GitHub Actions]({CI_URL}): `lake build`, auditoría de axiomas ({K['theorems_verified']}/{K['theorems']} teoremas, {K['sorry']} `sorry`, {K['native_decide']} `native_decide`), oráculo de mutación y control de deriva del sitio.
 
 ## Cifras verificadas (snapshot {K['snapshot_short']})
@@ -2916,16 +3134,17 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 - Artículos leídos: {K['articles_total']} ({K['articles_in_force']} vigentes y {K['articles_repealed']} derogados).
 - Remisiones confirmadas vigentes en Lean 4 (`decide +kernel`): {K['refs_live']}.
 - Hallazgos publicados: {K['published_total']} ({K['deep_total']} de fondo y {K['auto_published']} estructurales; {K['holds_total']} señales de parser retenidas por transparencia).
-- Teoremas Lean {K['lean_version']} auditados: {K['theorems_verified']} / {K['theorems']} ({K['native_decide']} `native_decide`, {K['sorry']} `sorry`; axiomas: `{K['axioms_list']}`). Cada teorema citado en el sitio enlaza a su línea exacta en GitHub.
+- Teoremas Lean {K['lean_version']} auditados: {K['theorems_verified']} / {K['theorems']} ({K['theorems_ref']} de remisiones, {K['theorems_fault']} de hallazgos, {K['theorems_logic']} de lógica, {K['theorems_hierarchy']} de jerarquía normativa y {K['theorems_kernel']} del núcleo; {K['native_decide']} `native_decide`, {K['sorry']} `sorry`; axiomas: `{K['axioms_list']}`). Cada teorema citado en el sitio enlaza a su línea exacta en GitHub.
 - Oráculo de mutación: {K['mutation_pos']} defectos sintéticos probados + {K['mutation_neg']} testigos falsificados rechazados por el kernel.
 
 ## Monitor del Congreso bicameral 2026-2031 (corte {K['congreso_short']})
 
 - Censo del {spley}: {K['cg_census']} expedientes ({K['cg_dip']} de la Cámara de Diputados, {K['cg_sen']} del Senado y {K['cg_con']} del Congreso de la República).
 - Censo por etapa: {K['cg_stage_agenda']} en agenda o debate, {K['cg_stage_dictamen']} con dictamen, {K['cg_stage_aprobado']} aprobados o remitidos al Senado, {K['cg_stage_comision']} en comisión, {K['cg_stage_presentado']} presentados, {K['cg_census_pub']} publicados en el Diario Oficial El Peruano y {K['cg_stage_archivado']} archivados o retirados ({SITE}/congreso/mapa?escala=censo).
-- Proyectos activos escaneados: {K['cg_scanned']} ({miles(t['agenda'])} en agenda o debate del Pleno, {miles(t['dictamen'])} con dictamen, {miles(t['aprobado'])} aprobados y {miles(t['comision'])} en comisión en el Senado o el Congreso).
+- Proyectos activos escaneados: {K['cg_scanned']} ({miles(t['agenda'])} en agenda o debate del Pleno, {miles(t['dictamen'])} con dictamen, {miles(t['aprobado'])} aprobados y {miles(t['comision'])} en comisión en el Senado o el Congreso{tier_extra}).
 - Revisados a fondo por {K['cg_families']} familias de modelos: {K['cg_deep']} expedientes; {K['cg_flagged']} con observaciones y {K['cg_clean']} sin choques confirmados.
 - Choques verificados palabra por palabra contra el PDF oficial del SPLey y el texto del SPIJ: {K['cg_findings']} ({K['cg_alta']} de severidad alta y {K['cg_media']} media; {K['cg_independent']} con acuerdo 2/2 independiente; {K['cg_cross_txt']}).
+- Seguimiento tipo issue: cada choque conserva su número ({K['cg_issue_range']}) y su estado ({K['cg_issue_states']}); el PDF auditado queda fijado por su ID de archivo del SPLey y solo una revisión humana puede marcarlo como corregido.
 - Caso destacado: {L['bill']['id']}, {L['name']} ({L['bill']['estadoLabel']}): {K['cg_lead_n']} hallazgos en el texto aprobado por la Cámara de Diputados ({L['approved']}).
 
 ### Los {K['cg_findings']} choques verificados
@@ -2934,11 +3153,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 
 ### Revisados a fondo sin choques confirmados
 
-{clean_lines}
-
-### Nota de cita
-
-- {N['bill']['id']} ({N['bill']['estadoLabel']}): {N['sentence']}
+{clean_lines}{note_block}
 
 ## Los 6 casos críticos verificados
 
@@ -2964,7 +3179,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 
 
 def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, CG: dict, laws: dict[str, Law],
-                         entry_by: dict[str, dict]) -> str:
+                         entry_by: dict[str, dict], H: dict) -> str:
     sections = [render_llms_txt(K, cases, CG, full=True).rstrip(), "", "## Detalle de los 6 casos críticos", ""]
     for c in cases:
         law = laws[c["cite_law"]]
@@ -2977,10 +3192,42 @@ def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, CG: dict, 
             sections.append(f'- Cita literal ({laws[q_law].abbr}, art. {q_art}): "{q_txt}"')
         sections.append("")
 
+    sections.append("## Jerarquía normativa en Lean 4 (`PeLaw.Hierarchy`)")
+    sections.append("")
+    sections.append(
+        f"- Modelo de cuatro rangos (Constitución > rango de ley > decreto supremo > resolución ministerial) según "
+        f"{H['basis']}, comprobados contra el texto del SPIJ en `{H['basis_theorem']['name']}` "
+        f"({H['basis_theorem']['url']}). Las leyes orgánicas, los decretos legislativos y de urgencia, los tratados "
+        "aprobados por el Congreso/Senado (art. 56) y las ordenanzas regionales y municipales tienen rango de ley. Es un "
+        "modelo del orden general de rangos, no una lista exhaustiva de todos los instrumentos normativos."
+    )
+    sections.append(
+        "- Criterios dentro de un mismo ámbito territorial, en orden: jerarquía (lex superior), especialidad registrada de "
+        "forma explícita (lex specialis) y publicación posterior (lex posterior). Entre ámbitos distintos (nacional y "
+        "regional) solo la Constitución desplaza a otra norma: la relación es de competencia (STC 00020-2005-PI/TC), así que "
+        "una ordenanza regional con rango de ley no desplaza a un decreto supremo nacional ni a la inversa "
+        "(`PeLaw.Hierarchy.regional_ordinance_vs_national_ds`), y una resolución ministerial posterior no desplaza a un "
+        "decreto supremo anterior (`PeLaw.Hierarchy.newer_rm_never_defeats_older_ds`). Un proyecto de ley no desplaza ni es "
+        "desplazado. Si ningún criterio aplica, la antinomia queda sin solución dentro del modelo."
+    )
+    sections.append(
+        f"- Verificación: {K['theorems_hierarchy']} teoremas ({K['theorems_hierarchy_model']} generales y "
+        f"{K['theorems_hierarchy_cases']} casos atados a citas literales del SPIJ). El kernel comprueba la conclusión; "
+        "asignar el rango de cada norma, registrar qué regla es especial y decidir la competencia nacional o regional "
+        "sigue siendo una decisión jurídica humana."
+    )
+    for item in H["web"]:
+        links = ", ".join(f"`{t['name']}` ({t['url']})" for t in item["theorems"])
+        sections.append(f"- {item['where']}: {item['lead']}{(' ' + item['text']) if item['text'] else ''} {links}")
+    sections.append("")
+
     sections.append(f"## Detalle de los {K['cg_findings']} choques verificados del Congreso 2026-2031")
     sections.append("")
     for v in CG["views"]:
-        sections.append(f"### Hallazgo {v['n']} ({v['id']}): {v['title']}")
+        iss = v["issue"]
+        sections.append(f"### #{v['n']} ({v['id']}): {v['title']}")
+        sections.append(f"- Seguimiento: {iss['label']} desde {fecha_corta(iss['since'])} | "
+                        f"en seguimiento desde {fecha_corta(iss['history'][0]['date'])}")
         sections.append(f"- Categoría: {v['catLabel']} | Severidad: {v['sevLabel'].lower()} | Acuerdo: {v['agreement']} | "
                         f"Revisión: {', '.join(v['models'])}")
         for s in v["sides"]:
@@ -2988,7 +3235,9 @@ def render_llms_full_txt(K: dict, cases: list[dict], deep_read: dict, CG: dict, 
             autor = f" | Autor principal: {b['autor']}" if b["autor"] else ""
             sections.append(f"- Expediente {b['id']} ({b['camaraFull']}) | {b['estadoLabel']} | {b['grupoKind']}: {b['grupo']}"
                             f"{autor} | Documento auditado: {b['stage']}")
-            sections.append(f"- SPLey: {b['portal']} | PDF oficial: {b['pdf']}")
+            audit = pdf_audit(b)
+            pdf = f" | PDF auditado{f' ({audit})' if audit else ''}: {b['pdf']}" if b.get("pdf") else ""
+            sections.append(f"- SPLey: {b['portal']}{pdf}")
             sections.append(f'- Cita literal del proyecto ({s["ref"]}): "{s["quote"]}"')
             if s.get("extra"):
                 sections.append(f'- Cita complementaria del mismo documento: "{s["extra"]}"')
@@ -3448,6 +3697,25 @@ def render_feed(CG: dict, K: dict, built: datetime, audit_dt: datetime) -> str:
             f"      <description>{rss_text(desc)}</description>\n"
             "    </item>\n"
         )))
+    labels = congreso_issues.STATE_LABELS
+    for v in CG["views"]:
+        for h in v["issue"]["history"]:
+            if h["from"] is None:
+                continue
+            day = datetime.fromisoformat(h["date"]).replace(hour=12, tzinfo=LIMA)
+            desc = (f"Seguimiento #{v['n']} ({v['id']}): {labels[h['from']]} → {labels[h['to']]} el {fecha_corta(h['date'])}."
+                    + (f" Motivo: {h['reason'].rstrip('.')}." if h["reason"] else "") + f" {v['title']}")
+            title = f"#{v['n']} · {labels[h['to']]}: {v['title']}"
+            items.append((day, 0, f"{v['n']}:{h['date']}:{h['to']}", (
+                "    <item>\n"
+                f"      <title>{rss_text(title)}</title>\n"
+                f"      <link>{SITE}/congreso?id={v['id']}</link>\n"
+                f'      <guid isPermaLink="false">leyes-pe:congreso:{v["id"]}:{h["to"]}:{h["date"]}</guid>\n'
+                f"      <pubDate>{format_datetime(day)}</pubDate>\n"
+                f"      <category>Seguimiento</category>\n"
+                f"      <description>{rss_text(desc)}</description>\n"
+                "    </item>\n"
+            )))
     for b in CG["index"]:
         if b["tier"] not in ("agenda", "dictamen"):
             continue
@@ -3653,12 +3921,30 @@ def render_jsonld_lint(K: dict, faqs: list[tuple[str, str]], iso: str) -> str:
     return _ld_script(graph)
 
 
+def render_method_hierarchy(K: dict, H: dict) -> str:
+    return (
+        '<p class="m-hier"><strong>Jerarquía normativa.</strong> El módulo <code>PeLaw.Hierarchy</code> es un modelo de '
+        'cuatro rangos (Constitución, rango de ley, decreto supremo y resolución ministerial) basado en '
+        f'{esc(H["basis"])}; el teorema <code>con1993_rank_basis</code> {lean_anchor(H["basis_theorem"])} comprueba esas '
+        'citas contra el texto del SPIJ. Dentro de un mismo ámbito territorial se aplica, en este orden, el rango superior '
+        '(lex superior), la regla especial registrada de forma explícita (lex specialis) y la publicación posterior '
+        '(lex posterior). Entre ámbitos distintos (nacional y regional) solo la Constitución desplaza a otra norma, porque '
+        'la relación es de competencia y no de jerarquía (STC 00020-2005-PI/TC); un proyecto de ley no desplaza a ninguna '
+        'norma. El kernel verifica que cada conclusión se sigue de ese modelo y de las citas literales '
+        f'(<span data-k="theorems_hierarchy">{esc(K["theorems_hierarchy"])}</span> teoremas). Asignar el rango de cada '
+        'norma, registrar qué regla es especial, decidir si una materia es de competencia nacional o regional y cómo '
+        'corregir un conflicto sin criterio de solución siguen siendo decisiones jurídicas humanas.</p>'
+    )
+
+
 def render_open_data(K: dict) -> str:
     dl = f"{REPO_URL}/releases/download/{RELEASE_TAG}"
     assets = (
         (RELEASE_ASSETS[0], f"{K['articles_total']} artículos del SPIJ, uno por línea, listos para RAG y embeddings"),
         (RELEASE_ASSETS[1], f"{K['cg_census']} expedientes del Congreso bicameral 2026-2031"),
         (RELEASE_ASSETS[2], "Hallazgos publicados del SPIJ y choques del Congreso, con citas literales"),
+        (RELEASE_VAULT, f"{K['vault_notes']} notas · {K['laws_total']} normas · {K['refs_live']} citas verificadas con "
+                        "[[wikilinks]] · listo para Obsidian Graph View"),
         (RELEASE_ASSETS[3], "Sumas SHA-256 compatibles con sha256sum para verificar la descarga"),
     )
     rows = "".join(
@@ -3705,6 +3991,114 @@ def digest(s: str | bytes) -> str:
     return hashlib.sha256(s.encode("utf-8") if isinstance(s, str) else s).hexdigest()[:10]
 
 
+THEOREM_PARTS = {
+    "kernel_theorems": "PeLaw.Kernel",
+    "logic_theorems": "PeLaw.Logic",
+    "hierarchy_theorems": "PeLaw.Hierarchy",
+    "hierarchy_cases_theorems": "PeLaw.HierarchyCases",
+    "ref_theorems": "PeLaw.Refs",
+    "fault_theorems": "PeLaw.Faults",
+}
+
+
+def check_axioms(axioms: dict, lean_index: dict, logic_src: str) -> None:
+    """Exact per-module theorem counts (lean_index.json) must add up to the axiom audit, with allowed axioms only."""
+    tc = lean_index.get("theorem_counts") or {}
+    missing = [k for k in (*THEOREM_PARTS, "all_theorems_total") if not isinstance(tc.get(k), int)]
+    if missing:
+        raise SystemExit(f"data/lean_index.json theorem_counts lacks {missing}")
+    parts = sum(tc[k] for k in THEOREM_PARTS)
+    if parts != tc["all_theorems_total"] or parts != axioms["theorems_audited"] or parts != axioms["theorems_verified"]:
+        raise SystemExit(f"theorem counts disagree: modules {parts}, lean_index {tc['all_theorems_total']}, "
+                         f"audited {axioms['theorems_audited']}, verified {axioms['theorems_verified']}")
+    by_module = axioms.get("theorems_by_module") or {}
+    for key, module in THEOREM_PARTS.items():
+        names = lean_index.get(key)
+        if not isinstance(names, list) or len(names) != tc[key] or by_module.get(module) != tc[key]:
+            raise SystemExit(f"{module}: {tc[key]} in theorem_counts, {len(names or [])} listed, {by_module.get(module)} audited")
+    if tc["logic_theorems"] != len(re.findall(r"^theorem\s", logic_src, re.M)):
+        raise SystemExit("lean/PeLaw/Logic.lean declares a different number of theorems than lean_index.json")
+    used = set(axioms.get("distinct_axioms_used") or [])
+    if not used <= ALLOWED_AXIOMS:
+        raise SystemExit(f"data/axioms.json uses axioms outside {sorted(ALLOWED_AXIOMS)}: {sorted(used - ALLOWED_AXIOMS)}")
+    if (axioms.get("forbidden_axioms_count") or axioms.get("forbidden_hits") or axioms.get("native_decide_used")
+            or axioms.get("sorry_used") or axioms.get("missing_from_output") or axioms.get("lean_index_counts_mismatch")):
+        raise SystemExit("data/axioms.json reports forbidden axioms, native_decide, sorry or missing theorems")
+
+
+def check_plain_spanish(CG: dict, pages: dict[str, str]) -> None:
+    """Public Congress cards, their copied observations and the given page fragments use plain Spanish only."""
+    hits = []
+    for v in CG["views"]:
+        for key in ("title", "explanation", "impact", "check", "observacion"):
+            if HIER_LATIN.search(v.get(key) or ""):
+                hits.append(f"{v['id']}.{key}")
+    for name, html_text in pages.items():
+        m = HIER_LATIN.search(re.sub(r'<section class="section section--method" id="metodologia".*?</section>', "", html_text, flags=re.S))
+        if m:
+            hits.append(f"{name}: {m.group(0)!r}")
+    if hits:
+        raise SystemExit(f"Latin or technical jargon in public Congress copy (allowed only in #metodologia and llms-full.txt): {hits[:5]}")
+
+
+def hierarchy_web(hierarchy: dict, axioms: dict, locs: dict, cases: list[dict], entry_by: dict, CG: dict) -> dict:
+    """Validate data/hierarchy.json against the axiom audit and attach the (at most 3) plain-language notes."""
+    audited = set(axioms.get("hierarchy_theorems") or []) | set(axioms.get("hierarchy_cases_theorems") or [])
+    by_case = {c["id"]: c for c in hierarchy["cases"]}
+    if len(HIER_WEB) > 3:
+        raise SystemExit("HIER_WEB: at most 3 hierarchy notes on the site")
+    basis = hierarchy["basis"]["theorem"]
+    for name in [basis, *hierarchy["model"]["theorems"], *(t for c in hierarchy["cases"] for t in c["theorems"])]:
+        if name not in audited:
+            raise SystemExit(f"data/hierarchy.json: {name} is not in the axiom audit of PeLaw.Hierarchy(Cases)")
+        lean_link(name, locs)
+    out = []
+    for cid, spec in HIER_WEB.items():
+        case = by_case.get(cid)
+        if not case:
+            raise SystemExit(f"HIER_WEB: {cid} is not a case in data/hierarchy.json")
+        if not spec["lead"].startswith(case["label"]):
+            raise SystemExit(f"HIER_WEB: {cid} must start with its label {case['label']!r}")
+        if case["web"]["entry"] != spec["target"]:
+            raise SystemExit(f"HIER_WEB: {cid} targets {spec['target']}, data/hierarchy.json says {case['web']['entry']}")
+        for name in spec["theorems"]:
+            if name not in case["theorems"]:
+                raise SystemExit(f"HIER_WEB: {name} is not a theorem of case {cid}")
+        if HIER_LATIN.search(spec["lead"] + " " + spec["text"]):
+            raise SystemExit(f"HIER_WEB: {cid} uses Latin or technical jargon outside the methodology")
+        note = {"lead": spec["lead"], "text": spec["text"], "theorems": [lean_link(n, locs) for n in spec["theorems"]]}
+        if spec["surface"] == "case01":
+            if spec["target"] not in cases[0]["entries"]:
+                raise SystemExit(f"HIER_WEB: {spec['target']} is not the entry of case 01")
+            cases[0]["hier"] = note
+            where = f"Caso 01 ({SITE}/#caso-01)"
+        elif spec["surface"] == "entry":
+            if spec["target"] not in entry_by:
+                raise SystemExit(f"HIER_WEB: {spec['target']} is not a published entry")
+            entry_by[spec["target"]]["hierarchy"] = note
+            where = f"Ficha {spec['target']} ({SITE}/#h-{spec['target']})"
+        else:
+            if spec["target"] not in CG["byId"]:
+                raise SystemExit(f"HIER_WEB: {spec['target']} is not a verified Congreso collision")
+            CG["byId"][spec["target"]]["hierarchy"] = note
+            where = f"Choque #{CG['byId'][spec['target']]['n']} {spec['target']} ({SITE}/congreso?id={spec['target']})"
+        out.append({**note, "where": where})
+    return {
+        "basis": "los arts. 51, 118 inc. 8 y 200 incs. 4 y 5 de la Constitución y el art. 11 de la Ley N.° 29158 (LOPE)",
+        "basis_theorem": lean_link(basis, locs),
+        "web": out,
+    }
+
+
+def vault_notes(summary: dict) -> int:
+    """Markdown notes in leyes-pe-obsidian-vault.zip, from the budget pinned in py/export_obsidian.py."""
+    E = export_obsidian.EXPECTED
+    notes = E["norms"] + E["findings"] + E["collisions"] + E["bills"] + E["ramas"] + 2
+    if notes + 4 != E["files"] or E["ref_links"] != summary["refs_proved_live"] or E["norms"] != summary["laws_total"]:
+        raise SystemExit("py/export_obsidian.py EXPECTED disagrees with data/summary.json or its own file budget")
+    return notes
+
+
 def build() -> tuple[str, str, dict]:
     catalog = load(ROOT / "catalog" / "pilot.json")
     manifest = load(DATA / "manifest.json")
@@ -3719,8 +4113,11 @@ def build() -> tuple[str, str, dict]:
     lean_index = load(DATA / "lean_index.json")
     refs = load(DATA / "refs.json")
     locs = load(THEOREM_LOCS)
+    hierarchy = load(HIERARCHY)
+    ledger = load(CG_ISSUES)
     logic_src = (ROOT / "lean" / "PeLaw" / "Logic.lean").read_text(encoding="utf-8")
     toolchain = (ROOT / "lean" / "lean-toolchain").read_text(encoding="utf-8").strip()
+    check_axioms(axioms, lean_index, logic_src)
 
     man_by = {n["id"]: n for n in manifest["norms"]}
     laws = {c["id"]: Law(c, man_by[c["id"]], load(PARSED / f"{c['id']}.json")) for c in catalog["norms"]}
@@ -3790,7 +4187,7 @@ def build() -> tuple[str, str, dict]:
 
     scan_dt = datetime.fromisoformat(congreso["scanned_at_utc"]).astimezone(LIMA)
     corte = f"SPLey {fecha_larga(scan_dt.isoformat())}, {scan_dt.strftime('%H:%M')} (hora de Lima)"
-    CG = cg_build(collisions, congreso, laws, corte)
+    CG = cg_build(collisions, congreso, laws, corte, ledger)
     view_ids = {v["id"] for v in CG["views"]}
     for vid, names in CG_THEOREMS.items():
         if vid not in view_ids:
@@ -3805,11 +4202,10 @@ def build() -> tuple[str, str, dict]:
         raise SystemExit("data/congreso_ci.json totals do not match its bill list")
     bill_alerts = sum(b["alertsRaw"] for b in bills)
 
+    H = hierarchy_web(hierarchy, axioms, locs, cases, entry_by, CG)
+    tc = lean_index["theorem_counts"]
+
     national = sum(1 for l in laws.values() if l.tier == "national")
-    logic_n = len(re.findall(r"^theorem\s", logic_src, re.M))
-    kernel_n = axioms["theorems_audited"] - lean_index["total_theorems"] - logic_n
-    if kernel_n < 0:
-        raise SystemExit("data/axioms.json audits fewer theorems than lean_index.json plus Logic.lean")
     families = sorted({m.split("/", 1)[0] for d in deep_read["findings"] for m in d.get("models", [])})
     auto_pub = len(findings) - len(holds)
     deep_full = sum(1 for d in deep_read["findings"] if d["agreement"].startswith("2/2"))
@@ -3834,10 +4230,13 @@ def build() -> tuple[str, str, dict]:
         "cases_total": miles(len(cases)),
         "theorems": miles(axioms["theorems_audited"]),
         "theorems_verified": miles(axioms["theorems_verified"]),
-        "theorems_ref": miles(len(lean_index["ref_theorems"])),
-        "theorems_fault": miles(len(lean_index["fault_theorems"])),
-        "theorems_logic": miles(logic_n),
-        "theorems_kernel": miles(kernel_n),
+        "theorems_ref": miles(tc["ref_theorems"]),
+        "theorems_fault": miles(tc["fault_theorems"]),
+        "theorems_logic": miles(tc["logic_theorems"]),
+        "theorems_hierarchy": miles(tc["hierarchy_theorems"] + tc["hierarchy_cases_theorems"]),
+        "theorems_hierarchy_model": miles(tc["hierarchy_theorems"]),
+        "theorems_hierarchy_cases": miles(tc["hierarchy_cases_theorems"]),
+        "theorems_kernel": miles(tc["kernel_theorems"]),
         "deep_families": miles(len(families)),
         "native_decide": "0" if not axioms["native_decide_used"] else "sí",
         "sorry": "0" if not axioms["sorry_used"] else "sí",
@@ -3903,8 +4302,17 @@ def build() -> tuple[str, str, dict]:
         "cg_audit_date": fecha_larga(audit_dt.isoformat()),
         "cg_quiet": miles(len(CG["index"]) - len(CG["flagged"]) - len(CG["clean"])),
         "cg_norms": miles(len({v["law"]["id"] for v in CG["views"]})),
+        "cg_tier_rest": "".join(f" · {plural(CG['tiers'][k], *CG_TIER_WORDS[k])}" for k in CG_TIER_WORDS
+                                if CG["tiers"].get(k)),
+        "cg_issue_range": (f"#{min(v['issue']['no'] for v in CG['views']):02d} a #{max(v['issue']['no'] for v in CG['views']):02d}"
+                           if CG["views"] else "sin choques"),
+        "cg_issue_states": "; ".join(
+            f"{congreso_issues.STATE_LABELS[k]}: {n}"
+            for k, n in Counter(v["issue"]["state"] for v in CG["views"]).most_common()
+        ),
+        "vault_notes": miles(vault_notes(summary)),
     })
-    if set(CG["tiers"]) != set(CG_TIER):
+    if not set(CG["tiers"]) <= set(CG_TIER) or not set(CG_TIER_BASE) <= set(CG["tiers"]):
         raise SystemExit("CG_TIER labels must cover every scanned tier")
     if sum(CG["tiers"].values()) != len(CG["index"]):
         raise SystemExit("scanned tiers do not add up to the bills scanned")
@@ -3914,7 +4322,7 @@ def build() -> tuple[str, str, dict]:
     K.update({
         "cg_census_pub": miles(CS["published"]),
         "cg_census_other": miles(CS["other"]),
-        "cg_census_rest": miles(CS["other"] - CS["published"]),
+        "cg_census_rest": miles(CS["other"] - CS["publishedOther"]),
         **{f"cg_stage_{k}": miles(n) for k, n in CS["byStage"].items()},
     })
 
@@ -3957,6 +4365,7 @@ def build() -> tuple[str, str, dict]:
         ("manifest", render_manifest(laws, order)),
         ("holds", render_holds(holds)),
         ("mutation", render_mutation(mutation)),
+        ("method-hierarchy", render_method_hierarchy(K, H)),
         ("open-data", render_open_data(K)),
     ):
         doc = inject(doc, name, content)
@@ -3989,6 +4398,7 @@ def build() -> tuple[str, str, dict]:
     ):
         cg_doc = inject(cg_doc, name, content)
     cg_doc = fill_numbers(cg_doc, K)
+    check_plain_spanish(CG, {"web/congreso.html": cg_doc, "congreso-home": render_cg_home(CG)})
     cg_str = cg_payload(CG, K, congreso["scanned_at_utc"])
     cgm_doc = CONGRESO_MAPA_HTML.read_text(encoding="utf-8")
     for name, content in (
@@ -4005,7 +4415,8 @@ def build() -> tuple[str, str, dict]:
         if png_size(WEB / name) != (w, h):
             raise SystemExit(f"web/{name} must be a {w}x{h} PNG")
     export_src = EXPORT_SCRIPT.read_text(encoding="utf-8")
-    if f'RELEASE_VERSION = "{RELEASE_TAG}"' not in export_src or any(a not in export_src for a in RELEASE_ASSETS[:3]):
+    if (f'RELEASE_VERSION = "{RELEASE_TAG}"' not in export_src
+            or any(a not in export_src for a in (*RELEASE_ASSETS[:3], RELEASE_VAULT))):
         raise SystemExit("RELEASE_TAG / RELEASE_ASSETS disagree with py/export_dataset.py")
     lint_index_str, lint_info = lint_index_build(laws, order, collisions, congreso, logic_src, locs, summary, snap, snap_iso)
     lint_faq = lint_faqs(K)
@@ -4020,7 +4431,7 @@ def build() -> tuple[str, str, dict]:
     feed_str = render_feed(CG, K, max(scan_dt, audit_dt), audit_dt)
     sitemap_str = render_sitemap(snap_iso, congreso_iso)
     llms_str = render_llms_txt(K, cases, CG)
-    llms_full_str = render_llms_full_txt(K, cases, deep_read, CG, laws, entry_by)
+    llms_full_str = render_llms_full_txt(K, cases, deep_read, CG, laws, entry_by, H)
     stamps = {
         "styles.css": digest((WEB / "styles.css").read_bytes()),
         "app.js": digest((WEB / "app.js").read_bytes()),
@@ -4109,6 +4520,10 @@ def main() -> int:
         for src in ("/_vercel/insights/script.js", "/_vercel/speed-insights/script.js"):
             if f'<script defer src="{src}"></script>' not in page:
                 raise SystemExit(f"{path.relative_to(ROOT)}: missing Vercel {src}")
+    for path, want in ((OUT, data_str), (INDEX, doc), (NOT_FOUND, info["not_found"])) + extra:
+        stale = sorted(set(re.findall(r"/releases/(?:tag|download)/(v\d+\.\d+\.\d+)", want)) - {RELEASE_TAG})
+        if stale:
+            raise SystemExit(f"{path.relative_to(ROOT)}: links to release {', '.join(stale)} instead of {RELEASE_TAG}")
     if args.check:
         drift = []
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != data_str:

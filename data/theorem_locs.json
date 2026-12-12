@@ -51,6 +51,70 @@
     "file": "lean/PeLaw/Logic.lean",
     "line": 64
   },
+  "PeLaw.Hierarchy.substring_append_left": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 114
+  },
+  "PeLaw.Hierarchy.substring_append_right": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 119
+  },
+  "PeLaw.Hierarchy.substring_joinChunks": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 125
+  },
+  "PeLaw.Hierarchy.VerbatimQuote.check_sound": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 167
+  },
+  "PeLaw.Hierarchy.NumeralQuote.check_sound": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 176
+  },
+  "PeLaw.Hierarchy.exceeds_iff": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 180
+  },
+  "PeLaw.Hierarchy.superior_dominates": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 189
+  },
+  "PeLaw.Hierarchy.inferior_never_wins": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 201
+  },
+  "PeLaw.Hierarchy.no_cross_scope_below_constitutional": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 214
+  },
+  "PeLaw.Hierarchy.no_posterior_across_scope": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 224
+  },
+  "PeLaw.Hierarchy.regional_ordinance_vs_national_ds": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 234
+  },
+  "PeLaw.Hierarchy.newer_rm_never_defeats_older_ds": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 246
+  },
+  "PeLaw.Hierarchy.bill_never_defeats": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 255
+  },
+  "PeLaw.Hierarchy.bill_never_defeated": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 260
+  },
+  "PeLaw.Hierarchy.defeats_irrefl": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 266
+  },
+  "PeLaw.Hierarchy.defeats_asymm": {
+    "file": "lean/PeLaw/Hierarchy.lean",
+    "line": 275
+  },
   "PeLaw.Refs.R00.refs_batch_0000_ok": {
     "file": "lean/PeLaw/Refs/R00.lean",
     "line": 74
@@ -1482,5 +1546,61 @@
   "PeLaw.Faults.F05.fault_F_76249472fc_holds": {
     "file": "lean/PeLaw/Faults/F05.lean",
     "line": 116
+  },
+  "PeLaw.HierarchyCases.con1993_rank_basis": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 314
+  },
+  "PeLaw.HierarchyCases.ley29733_art40_live": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 337
+  },
+  "PeLaw.HierarchyCases.ds016_art130_live": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 342
+  },
+  "PeLaw.HierarchyCases.ley29733_art40_quote": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 358
+  },
+  "PeLaw.HierarchyCases.ds016_art130_quote": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 374
+  },
+  "PeLaw.HierarchyCases.ds016_art130_2_exceeds": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 379
+  },
+  "PeLaw.HierarchyCases.ds016_130_2_defeated_by_ley29733_40": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 388
+  },
+  "PeLaw.HierarchyCases.ley32069_art89_live": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 403
+  },
+  "PeLaw.HierarchyCases.ley32069_art89_2_piso_quote": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 415
+  },
+  "PeLaw.HierarchyCases.ley32069_art89_2_tope_quote": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 427
+  },
+  "PeLaw.HierarchyCases.ley32069_art89_3_quote": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 439
+  },
+  "PeLaw.HierarchyCases.ley32069_art89_2_unresolved": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 444
+  },
+  "PeLaw.HierarchyCases.ley32069_art89_3_mype_unresolved": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 465
+  },
+  "PeLaw.HierarchyCases.pl00721_tramos_unresolved": {
+    "file": "lean/PeLaw/HierarchyCases.lean",
+    "line": 488
   }
 }

@@ -3,3 +3,5 @@ import PeLaw.Data
 import PeLaw.Refs
 import PeLaw.Faults
 import PeLaw.Logic
+import PeLaw.Hierarchy
+import PeLaw.HierarchyCases

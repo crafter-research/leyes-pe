@@ -2260,6 +2260,56 @@ h2 {
   overflow-wrap: anywhere;
 }
 
+/* normative hierarchy notes (PeLaw.Hierarchy), at most three on the site */
+
+.hier-note,
+.cg-lean-note {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.hier-note {
+  margin-top: 0.85rem;
+}
+
+.cg-lean-note {
+  margin-top: 0.6rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid color-mix(in oklab, var(--live) 22%, transparent);
+}
+
+.hier-lead {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid color-mix(in oklab, var(--live) 36%, transparent);
+  border-radius: 999px;
+  background: var(--live-wash);
+  color: var(--live);
+  font: 500 0.6875rem/1.2 var(--mono);
+  letter-spacing: 0.03em;
+}
+
+.hier-pill::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.m-hier {
+  margin-top: 0.2rem;
+}
+
 .thm-link:hover code {
   text-decoration: underline;
   text-decoration-color: color-mix(in oklab, var(--live) 45%, transparent);

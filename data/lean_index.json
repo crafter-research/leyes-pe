@@ -379,5 +379,48 @@
     "PeLaw.Logic.pl00721_tima_overlap_100k",
     "PeLaw.Logic.pl00721_tima_gap_above_1m"
   ],
-  "all_theorems_total": 371
+  "hierarchy_theorems": [
+    "PeLaw.Hierarchy.substring_append_left",
+    "PeLaw.Hierarchy.substring_append_right",
+    "PeLaw.Hierarchy.substring_joinChunks",
+    "PeLaw.Hierarchy.VerbatimQuote.check_sound",
+    "PeLaw.Hierarchy.NumeralQuote.check_sound",
+    "PeLaw.Hierarchy.exceeds_iff",
+    "PeLaw.Hierarchy.superior_dominates",
+    "PeLaw.Hierarchy.inferior_never_wins",
+    "PeLaw.Hierarchy.no_cross_scope_below_constitutional",
+    "PeLaw.Hierarchy.no_posterior_across_scope",
+    "PeLaw.Hierarchy.regional_ordinance_vs_national_ds",
+    "PeLaw.Hierarchy.newer_rm_never_defeats_older_ds",
+    "PeLaw.Hierarchy.bill_never_defeats",
+    "PeLaw.Hierarchy.bill_never_defeated",
+    "PeLaw.Hierarchy.defeats_irrefl",
+    "PeLaw.Hierarchy.defeats_asymm"
+  ],
+  "hierarchy_cases_theorems": [
+    "PeLaw.HierarchyCases.con1993_rank_basis",
+    "PeLaw.HierarchyCases.ley29733_art40_live",
+    "PeLaw.HierarchyCases.ds016_art130_live",
+    "PeLaw.HierarchyCases.ley29733_art40_quote",
+    "PeLaw.HierarchyCases.ds016_art130_quote",
+    "PeLaw.HierarchyCases.ds016_art130_2_exceeds",
+    "PeLaw.HierarchyCases.ds016_130_2_defeated_by_ley29733_40",
+    "PeLaw.HierarchyCases.ley32069_art89_live",
+    "PeLaw.HierarchyCases.ley32069_art89_2_piso_quote",
+    "PeLaw.HierarchyCases.ley32069_art89_2_tope_quote",
+    "PeLaw.HierarchyCases.ley32069_art89_3_quote",
+    "PeLaw.HierarchyCases.ley32069_art89_2_unresolved",
+    "PeLaw.HierarchyCases.ley32069_art89_3_mype_unresolved",
+    "PeLaw.HierarchyCases.pl00721_tramos_unresolved"
+  ],
+  "theorem_counts": {
+    "kernel_theorems": 5,
+    "logic_theorems": 8,
+    "hierarchy_theorems": 16,
+    "hierarchy_cases_theorems": 14,
+    "ref_theorems": 114,
+    "fault_theorems": 244,
+    "all_theorems_total": 401
+  },
+  "all_theorems_total": 401
 }

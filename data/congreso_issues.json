@@ -1,0 +1,671 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-11T00:45:42Z",
+  "state_labels": {
+    "abierto": "Abierto",
+    "cambio_texto_revisar": "Texto cambió · en revisión",
+    "aprobado_con_error": "Aprobado con la observación vigente",
+    "archivado": "Archivado",
+    "corregido_verificado": "Corregido · verificado"
+  },
+  "issues": [
+    {
+      "no": 1,
+      "id": "PL_MAPE_4",
+      "pls": [
+        "00040-2026-2031-S"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00040-2026-2031-S": [
+          "La misma pena será aplicada al que realice actividad de exploración, extracción, explotación, beneficio u otra actividad minera según la ley de la materia, de recursos minerales metálicos o no metálicos, que cause o pueda causar perjuicio"
+        ]
+      },
+      "baseline": {
+        "00040-2026-2031-S": {
+          "archivo_id": "417518",
+          "pdf_sha256": null,
+          "stage": "Texto aprobado en Diputados (dictamen Senado)",
+          "stage_rank": 3,
+          "estado": "EN AGENDA DEL PLENO DEL SENADO"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "id": "PL_MAPE_2",
+      "pls": [
+        "00040-2026-2031-S"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00040-2026-2031-S": [
+          "las acciones u omisiones que contravengan las obligaciones, prohibiciones, límites de producción o extensión, requisitos de trazabilidad, seguridad minera y disposiciones técnicas establecidas en la presente Ley y su Reglamento"
+        ]
+      },
+      "baseline": {
+        "00040-2026-2031-S": {
+          "archivo_id": "417518",
+          "pdf_sha256": null,
+          "stage": "Texto aprobado en Diputados (dictamen Senado)",
+          "stage_rank": 3,
+          "estado": "EN AGENDA DEL PLENO DEL SENADO"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "id": "PL_00040_1",
+      "pls": [
+        "00040-2026-2031-S"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00040-2026-2031-S": [
+          "Las personas incorporadas al plazo de adecuación quedan temporalmente habilitadas para continuar desarrollando actividades mineras en las coordenadas declaradas"
+        ]
+      },
+      "baseline": {
+        "00040-2026-2031-S": {
+          "archivo_id": "417518",
+          "pdf_sha256": null,
+          "stage": "Texto aprobado en Diputados (dictamen Senado)",
+          "stage_rank": 3,
+          "estado": "EN AGENDA DEL PLENO DEL SENADO"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 4,
+      "id": "PL_MAPE_1",
+      "pls": [
+        "00040-2026-2031-S"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00040-2026-2031-S": [
+          "en virtud de un contrato de explotación o de cesión son los únicos responsables por los incumplimientos a la normativa ambiental y de seguridad y salud ocupacional que se deriven de sus actividades."
+        ]
+      },
+      "baseline": {
+        "00040-2026-2031-S": {
+          "archivo_id": "417518",
+          "pdf_sha256": null,
+          "stage": "Texto aprobado en Diputados (dictamen Senado)",
+          "stage_rank": 3,
+          "estado": "EN AGENDA DEL PLENO DEL SENADO"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 5,
+      "id": "PL_00040_2",
+      "pls": [
+        "00040-2026-2031-S"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00040-2026-2031-S": [
+          "el cómputo del plazo a cargo del MINEM se suspende desde el vencimiento del plazo legal de la entidad requerida hasta la recepción del pronunciamiento correspondiente."
+        ]
+      },
+      "baseline": {
+        "00040-2026-2031-S": {
+          "archivo_id": "417518",
+          "pdf_sha256": null,
+          "stage": "Texto aprobado en Diputados (dictamen Senado)",
+          "stage_rank": 3,
+          "estado": "EN AGENDA DEL PLENO DEL SENADO"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 6,
+      "id": "PL_MAPE_3",
+      "pls": [
+        "00040-2026-2031-S"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00040-2026-2031-S": [
+          "El MINEM, con apoyo de los gobiernos regionales, facilita a solicitud de parte la negociación de contratos de explotación o cesión."
+        ]
+      },
+      "baseline": {
+        "00040-2026-2031-S": {
+          "archivo_id": "417518",
+          "pdf_sha256": null,
+          "stage": "Texto aprobado en Diputados (dictamen Senado)",
+          "stage_rank": 3,
+          "estado": "EN AGENDA DEL PLENO DEL SENADO"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 7,
+      "id": "PL_MED_1",
+      "pls": [
+        "00184-2026-2031-CD"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00184-2026-2031-CD": [
+          "El precio de referencia utilizado por las farmacias y los servicios de farmacia de los establecimientos de salud privados para calcular el copago o coaseguro toma la mediana de los precios de mercado",
+          "las Instituciones Prestadoras de Servicios de Salud (IPRESS) privadas y los titulares de las farmacias y servicios de farmacia que funcionan en estas se adecúan a las modificaciones dispuestas en la presente ley en un plazo máximo de noventa días calendario"
+        ]
+      },
+      "baseline": {
+        "00184-2026-2031-CD": {
+          "archivo_id": "417635",
+          "pdf_sha256": null,
+          "stage": "Dictamen en mayoría",
+          "stage_rank": 2,
+          "estado": "CON DICTAMEN"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 8,
+      "id": "PL_00184_1",
+      "pls": [
+        "00184-2026-2031-CD"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00184-2026-2031-CD": [
+          "La sanción no sustituye ni extingue la obligación de restituir. La solidaridad en la restitución no genera, por sí sola, responsabilidad administrativa por hechos de otro obligado."
+        ]
+      },
+      "baseline": {
+        "00184-2026-2031-CD": {
+          "archivo_id": "417635",
+          "pdf_sha256": null,
+          "stage": "Dictamen en mayoría",
+          "stage_rank": 2,
+          "estado": "CON DICTAMEN"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 9,
+      "id": "PL_00721_1",
+      "pls": [
+        "00721-2026-2031-CD"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00721-2026-2031-CD": [
+          "Para efectos de implementar las escalas remunerativas, dispuesto en la presente Ley, se exonera a las EPM de toda prohibición de reajustes, bonificaciones o incrementos remunerativos establecidos en las Leyes de Presupuesto del Sector Público."
+        ]
+      },
+      "baseline": {
+        "00721-2026-2031-CD": {
+          "archivo_id": "415713",
+          "pdf_sha256": null,
+          "stage": "Proyecto de ley",
+          "stage_rank": 1,
+          "estado": "CON DICTAMEN"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 10,
+      "id": "PL_00721_2",
+      "pls": [
+        "00721-2026-2031-CD"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00721-2026-2031-CD": [
+          "Para efectos de lo dispuesto en el cuadro precedente, las EPM se agrupan de la siguiente manera: i) De 100 mil a 1 millón de conexiones - Grande 1, ii) De 40 mil a 100 mil conexiones - Grande 2,"
+        ]
+      },
+      "baseline": {
+        "00721-2026-2031-CD": {
+          "archivo_id": "415713",
+          "pdf_sha256": null,
+          "stage": "Proyecto de ley",
+          "stage_rank": 1,
+          "estado": "CON DICTAMEN"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 11,
+      "id": "PL_00721_3",
+      "pls": [
+        "00721-2026-2031-CD"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00721-2026-2031-CD": [
+          "sin que implique la eliminación, absorción, compensación ni sustitución del derecho a la negociación colectiva ni de los beneficios obtenidos mediante convenios colectivos o mandatos judiciales, los cuales mantienen plena vigencia, autonomía y exigibilidad."
+        ]
+      },
+      "baseline": {
+        "00721-2026-2031-CD": {
+          "archivo_id": "415713",
+          "pdf_sha256": null,
+          "stage": "Proyecto de ley",
+          "stage_rank": 1,
+          "estado": "CON DICTAMEN"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 12,
+      "id": "PL_00721_4",
+      "pls": [
+        "00721-2026-2031-CD"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00721-2026-2031-CD": [
+          "4.1 Apruébese, previo informe favorable del MVCS y del MEF, el Tope de Ingreso Máximo Anual (TIMA) aplicable a las remuneraciones de los trabajadores de las EPM según la tabla siguiente:"
+        ]
+      },
+      "baseline": {
+        "00721-2026-2031-CD": {
+          "archivo_id": "415713",
+          "pdf_sha256": null,
+          "stage": "Proyecto de ley",
+          "stage_rank": 1,
+          "estado": "CON DICTAMEN"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 13,
+      "id": "PL_00077_1",
+      "pls": [
+        "00077-2026-2031-CD"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00077-2026-2031-CD": [
+          "vencido dicho plazo, o el que se fije para los demás bienes no reclamados, la municipalidad dispone su destino conforme a dicha ordenanza, mediante acta y previa notificación al administrado."
+        ]
+      },
+      "baseline": {
+        "00077-2026-2031-CD": {
+          "archivo_id": "416882",
+          "pdf_sha256": null,
+          "stage": "Dictamen en mayoría",
+          "stage_rank": 2,
+          "estado": "APROBADO"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 14,
+      "id": "PL_00077_2",
+      "pls": [
+        "00077-2026-2031-CD"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00077-2026-2031-CD": [
+          "De no contarse con dicho soporte, el inventario no puede completarse por esta vía; el servidor responsable deja constancia motivada de tal circunstancia y responde conforme al párrafo 48-A.6."
+        ]
+      },
+      "baseline": {
+        "00077-2026-2031-CD": {
+          "archivo_id": "416882",
+          "pdf_sha256": null,
+          "stage": "Dictamen en mayoría",
+          "stage_rank": 2,
+          "estado": "APROBADO"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 15,
+      "id": "PL_00006_1",
+      "pls": [
+        "00006-2026-2031-CR"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00006-2026-2031-CR": [
+          "Exonérese al Poder Judicial de lo dispuesto en los artículos 6, 8 y 9 de la Ley N.° 32513, Ley de Presupuesto para el Año Fiscal 2026, así como de las disposiciones equivalentes que se establezcan en las Leyes de Presupuesto de los años subsiguientes"
+        ]
+      },
+      "baseline": {
+        "00006-2026-2031-CR": {
+          "archivo_id": "414601",
+          "pdf_sha256": null,
+          "stage": "Proyecto de ley",
+          "stage_rank": 1,
+          "estado": "EN COMISIÓN"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 16,
+      "id": "PL_00006_2",
+      "pls": [
+        "00006-2026-2031-CR"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00006-2026-2031-CR": [
+          "Exonérese al Poder Judicial de lo dispuesto en los artículos 6, 8 y 9 de la Ley N.° 32513, Ley de Presupuesto para el Año Fiscal 2026"
+        ]
+      },
+      "baseline": {
+        "00006-2026-2031-CR": {
+          "archivo_id": "414601",
+          "pdf_sha256": null,
+          "stage": "Proyecto de ley",
+          "stage_rank": 1,
+          "estado": "EN COMISIÓN"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    },
+    {
+      "no": 17,
+      "id": "PL_CROSS_LOGR60_I",
+      "pls": [
+        "00019-2026-2031-CD",
+        "00410-2026-2031-CD"
+      ],
+      "state": "abierto",
+      "since": "2026-12-11",
+      "pending_change": null,
+      "pre_archive_state": null,
+      "quotes": {
+        "00019-2026-2031-CD": [
+          "Impulsar políticas de apoyo directo a los centros poblados, asignando recursos presupuestarios para el fortalecimiento de las municipalidades de centros poblados"
+        ],
+        "00410-2026-2031-CD": [
+          "Promover acciones orientadas a identificar y reducir las barreras sociales y económicas que limitan la participación de las mujeres en las actividades laborales y productivas"
+        ]
+      },
+      "baseline": {
+        "00019-2026-2031-CD": {
+          "archivo_id": "416745",
+          "pdf_sha256": null,
+          "stage": "Dictamen en mayoría",
+          "stage_rank": 2,
+          "estado": "EN DEBATE - PLENO"
+        },
+        "00410-2026-2031-CD": {
+          "archivo_id": "417671",
+          "pdf_sha256": null,
+          "stage": "Dictamen en mayoría",
+          "stage_rank": 2,
+          "estado": "CON DICTAMEN"
+        }
+      },
+      "last_check": {
+        "at": "2026-12-11T00:45:42Z",
+        "result": "sin_cambios",
+        "detail": "Línea base inicial verificada"
+      },
+      "history": [
+        {
+          "date": "2026-12-11",
+          "from": null,
+          "to": "abierto",
+          "reason": "Revisión inicial de 3 familias"
+        }
+      ]
+    }
+  ]
+}

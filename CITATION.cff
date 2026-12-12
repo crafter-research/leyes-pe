@@ -12,8 +12,11 @@ repository-code: "https://github.com/crafter-research/leyes-pe"
 url: "https://leyes-pe.crafter.ing"
 abstract: >-
   Reproducible formal verification of consolidated Peruvian statutes from MINJUSDH SPIJ
-  in Lean 4 (decide +kernel and omega, zero native_decide, zero sorry) alongside live
-  bill linting against the Congress of Peru SPLey v3.5.0 API.
+  in Lean 4 (decide +kernel and omega, zero native_decide, zero sorry), including a
+  four-tier normative hierarchy model (Constitution, statutes, decretos supremos, resoluciones
+  ministeriales) grounded in Articles 51, 118 and 200 of the 1993 Constitution and Article 11 of
+  Ley 29158, with a territorial competence boundary, alongside live bill linting against the Congress of Peru SPLey v3.5.0 API
+  with an issue lifecycle for every verified collision and an Obsidian vault of the corpus.
 keywords:
   - lean4
   - formal-verification
@@ -23,4 +26,5 @@ keywords:
   - legal-informatics
   - civic-tech
 license: MIT
-date-released: "2026-12-10"
+version: "0.3.0"
+date-released: "2026-12-12"

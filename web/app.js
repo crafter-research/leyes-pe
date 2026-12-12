@@ -398,12 +398,21 @@
             )
             .join("")
         : e.theorems.map((t) => `<code>${esc(t)}</code>`).join("");
+      const hier = e.hierarchy
+        ? `<p class="hier-note"><span class="hier-pill">${esc(e.hierarchy.lead)}</span>${e.hierarchy.text ? ` ${esc(e.hierarchy.text)}` : ""} ${e.hierarchy.theorems
+            .map(
+              (t) =>
+                `<a class="lean-link" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.name)}" aria-label="Teorema ${esc(t.name)} en GitHub, línea ${t.line}">Lean 4 #L${t.line} <span aria-hidden="true">↗</span></a>`,
+            )
+            .join(" ")}</p>`
+        : "";
       return `<li class="rec rec--${tone}" id="h-${esc(e.id)}">
 <div class="rec-meta"><span class="chip chip--${tone}">${esc(types.get(e.type).label)}</span><p class="rec-norma">${esc(law.label)}</p><p class="rec-art">${esc(cap(e.artLabel))}</p>${e.artHeading ? `<p class="rec-heading">${esc(e.artHeading)}</p>` : ""}<p class="rec-rama">${esc(ramas.get(e.rama)?.label || "")}</p></div>
 <div class="rec-main">
 <p class="rec-status st-${esc(e.status)}">${esc(data.statusLabels[e.status])}${caseLink}</p>
 <h3 class="rec-title">${esc(e.title)}</h3>
 <p class="rec-sum">${esc(e.summary)}</p>
+${hier}
 ${e.quote ? `<blockquote class="rec-quote">“${esc(e.quote)}”</blockquote>` : ""}
 ${e.impact ? `<p class="rec-impact"><b>Consecuencia práctica.</b> ${esc(e.impact)}</p>` : ""}
 ${e.note ? `<p class="rec-note"><b>Nota del SPIJ.</b> ${esc(e.note)}</p>` : ""}

@@ -352,7 +352,7 @@
 
     ctx.font = `500 12px ${F.mono}`;
     spacing(ctx, 1.4);
-    const right = `HALLAZGO ${f.n} · ${f.id}`;
+    const right = `#${f.n} · ${f.id}`;
     const rw = ctx.measureText(right).width;
     ctx.fillStyle = PAL.alert;
     const kick = `MONITOR DEL CONGRESO 2026-2031 · ${f.catLabel} · SEVERIDAD ${f.sevLabel}`.toUpperCase();
@@ -1021,7 +1021,7 @@
         "arc",
         a.id,
         `/congreso/mapa?id=${encodeURIComponent(a.id)}`,
-        `Hallazgo ${a.n}, ${a.catLabel}, severidad ${a.sevLabel.toLowerCase()}: ${a.title}. ${a.pls.map(shortPl).join(" y ")} frente a ${a.law.short}, ${a.law.artLabel}. Abrir la ficha.`,
+        `#${a.n}, ${a.catLabel}, severidad ${a.sevLabel.toLowerCase()}: ${a.title}. ${a.pls.map(shortPl).join(" y ")} frente a ${a.law.short}, ${a.law.artLabel}. Abrir la ficha.`,
         (sg.x1 + sg.x2) / 2,
         2,
       );
@@ -1713,8 +1713,8 @@
         `${NUM.format(bc.diputados)} de Diputados, ${NUM.format(bc.senado)} del Senado y ${NUM.format(bc.congreso)} del Congreso. De los ${NUM.format(st.scanned)} activos escaneados, ${NUM.format(st.flagged)} tienen choques verificados frente al SPIJ.`,
     );
     paintLegend(ctx, F, Mg, 158, 12.5, [
-      ["other", `Otros del censo (${NUM.format(st.other - st.published)})`],
-      ["pub", `Publicados en El Peruano (${NUM.format(st.published)})`],
+      ["other", `Otros del censo (${NUM.format(st.other - (st.publishedOther ?? st.published))})`],
+      ["pub", `Publicados en El Peruano (${NUM.format(st.publishedOther ?? st.published)})`],
       ["quiet", `Activos sin alerta (${NUM.format(st.quiet)})`],
       ["live", `Revisados sin choques (${NUM.format(st.clean)})`],
       ["flag", `Con choques verificados (${NUM.format(st.flagged)})`],
@@ -1994,6 +1994,16 @@
     return out;
   }
 
+  function hierNote(h) {
+    const links = h.theorems
+      .map(
+        (t) =>
+          `<a class="lean-link" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.name)}" aria-label="Teorema ${esc(t.name)} en GitHub, línea ${t.line}">Lean 4 #L${t.line} <span aria-hidden="true">↗</span></a>`,
+      )
+      .join(" ");
+    return `<p class="cg-lean-note"><strong class="hier-lead">${esc(h.lead)}</strong>${h.text ? ` ${esc(h.text)}` : ""} ${links}</p>`;
+  }
+
   function cardHTML(f, o = {}) {
     const sides = f.sides;
     const cross = sides.length === 2;
@@ -2015,7 +2025,7 @@
       (cross ? `<ul class="cg-chips cg-chips--side" aria-label="Ficha de ${esc(s.bill.id)}">${billChips(s.bill, false).join("")}</ul>` : "") +
       `<p class="cg-ref">${nb(s.ref)}</p><blockquote class="cg-q"><p>“${esc(s.quote)}”</p></blockquote>` +
       (s.extra ? `<p class="cg-extra-k">Cita complementaria del mismo documento</p><blockquote class="cg-q cg-q--extra"><p>“${esc(s.extra)}”</p></blockquote>` : "") +
-      `<p class="cg-links">${ext(s.bill.portal, "Ver en SPLey")} ${ext(s.bill.pdf, "PDF oficial")}</p></section>`;
+      `<p class="cg-links">${ext(s.bill.portal, "Ver en SPLey")}${s.bill.pdf ? ` ${ext(s.bill.pdf, "PDF oficial")}` : ""}</p></section>`;
     const law = f.law;
     const sideLaw =
       `<section class="cg-side cg-side--law" aria-label="Norma vigente"><p class="cg-side-k">Norma vigente · SPIJ</p>` +
@@ -2024,22 +2034,26 @@
     const fid = esc(f.id);
     return (
       `<article class="cgx-card" id="cgx-f-${fid}" data-f="${fid}" aria-labelledby="cgx-f-${fid}-t">` +
-      `<header class="cg-head"><p class="cg-n">Hallazgo ${esc(f.n)} <span class="cg-id">${fid}</span></p><span class="chip chip--${tone}">${esc(f.catLabel)}</span></header>` +
+      `<header class="cg-head"><p class="cg-n">#${esc(f.n)}${f.issue ? ` · <span class="cg-n-state cg-n-state--${esc(st.d.labels.issueTone?.[f.issue.state] || "neutral")}">${esc(f.issue.label)}</span>` : ""} <span class="cg-id">${fid}</span></p><span class="chip chip--${tone}">${esc(f.catLabel)}</span></header>` +
       `<ul class="cg-chips" aria-label="Ficha del hallazgo">${chips.join("")}</ul>` +
       `<h3 class="cg-title" id="cgx-f-${fid}-t">${nb(f.title)}</h3>` +
       `<div class="cg-proof${cross ? " cg-proof--3" : ""}">${sides.map(sideBill).join("")}${sideLaw}</div>` +
       `<div class="cg-body"><p><span class="lead-in">Análisis jurídico.</span> ${esc(f.explanation)}</p><p><span class="lead-in">Consecuencia práctica.</span> ${esc(f.impact)}</p></div>` +
-      (f.theorems?.length
-        ? `<div class="cg-lean"><p class="cg-lean-k">Prueba formal en Lean 4</p><ul class="cg-lean-list">${f.theorems
-            .map(
-              (t) =>
-                `<li><code class="lean-name">${esc(t.name)}</code> <a class="lean-link" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.name)}" aria-label="Teorema ${esc(t.name)} en GitHub, línea ${t.line}">Lean 4 #L${t.line} <span aria-hidden="true">↗</span></a></li>`,
-            )
-            .join("")}</ul></div>`
+      (f.theorems?.length || f.hierarchy
+        ? `<div class="cg-lean"><p class="cg-lean-k">Prueba formal en Lean 4</p>${
+            f.theorems?.length
+              ? `<ul class="cg-lean-list">${f.theorems
+                  .map(
+                    (t) =>
+                      `<li><code class="lean-name">${esc(t.name)}</code> <a class="lean-link" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.name)}" aria-label="Teorema ${esc(t.name)} en GitHub, línea ${t.line}">Lean 4 #L${t.line} <span aria-hidden="true">↗</span></a></li>`,
+                  )
+                  .join("")}</ul>`
+              : ""
+          }${f.hierarchy ? hierNote(f.hierarchy) : ""}</div>`
         : "") +
       `<details class="proof cg-check"><summary>Contraprueba de la revisión</summary><p>${esc(f.check)}</p></details>` +
       `<footer class="cg-foot"><p class="cg-meta">Revisión: ${esc(f.models.join(" + "))} · Citas cotejadas con SPLey y SPIJ</p>` +
-      `<div class="cg-actions"><button type="button" class="btn-cite cgx-copy" data-f="${fid}">Copiar ficha</button>` +
+      `<div class="cg-actions"><button type="button" class="btn-cite cgx-copy" data-f="${fid}">Copiar observación técnica</button>` +
       `<button type="button" class="btn-cite cgx-cardpng" data-f="${fid}">PNG de ficha</button>` +
       `<a class="btn-text" href="/congreso?id=${fid}">Enlace permanente</a></div></footer></article>`
     );
@@ -2126,7 +2140,7 @@
     html += `<p class="cgx-title">${esc(title)}</p>`;
     html += `<div class="cgx-audit cgx-audit--${au.cls}"><p class="m-k ${au.k}">Auditoría leyes-pe</p><p class="cgx-audit-t">${esc(au.text)}</p></div>`;
     const links = [ext(url, "Expediente oficial en SPLey")];
-    if (ab) links.push(ext(ab.pdf, "PDF oficial"));
+    if (ab?.pdf) links.push(ext(ab.pdf, "PDF oficial"));
     if (M.flagged.has(pl)) links.push(`<a href="/congreso?pl=${esc(pl)}">Fichas en /congreso</a>`);
     else if (au.cls === "limpio") links.push(`<a href="/congreso#exp-${esc(pl)}">Revisión en /congreso</a>`);
     else if (ab) links.push(`<a href="/congreso#idx-${esc(pl)}">Índice en /congreso</a>`);
@@ -2143,7 +2157,7 @@
   function findingPanel(a) {
     const f = a.f;
     let html = dhead(
-      `Hallazgo ${f.n} · ${f.catLabel}`,
+      `#${f.n} · ${f.catLabel}`,
       a.tone === "amber" ? "m-k--amber" : "m-k--alert",
       `${f.pls.map((pl) => `<span class="nb">${esc(shortPl(pl))}</span>`).join(" + ")} frente a ${esc(f.law.short)}`,
       esc(`Severidad ${f.sevLabel.toLowerCase()} · ${f.law.artLabel} · acuerdo ${f.agreement}`),
@@ -2200,7 +2214,7 @@
   function sheetLabel() {
     if (S.id) {
       const a = st.M.arcBy.get(S.id);
-      return `Hallazgo ${a.n} · ${a.catLabel}`;
+      return `#${a.n} · ${a.catLabel}`;
     }
     if (S.pl) return `${shortPl(S.pl)} · ${auditOf(S.pl).short}`;
     if (S.ley) {
@@ -2321,7 +2335,7 @@
         [`k k--${a.tone}`, `${a.catLabel} · Severidad ${a.sevLabel.toLowerCase()}`],
         ["t", a.title],
         ["m", `${a.pls.map(shortPl).join(" y ")} frente a ${a.law.short}, ${a.law.artLabel}`],
-        ["h", `Clic: abrir el hallazgo ${a.n}`],
+        ["h", `Clic: abrir el hallazgo #${a.n}`],
       ];
     }
     const b = M.billBy.get(id);
@@ -2927,9 +2941,10 @@
   async function onCopy(btn) {
     const f = st.M.arcBy.get(btn.dataset.f)?.f;
     if (!f) return;
-    const ok = await copyText(f.cite);
-    flash(btn, ok ? "Ficha copiada" : "Copie la ficha abajo", ok);
-    toast(ok ? "Ficha copiada al portapapeles." : "El navegador bloqueó el portapapeles: la ficha quedó seleccionada abajo.");
+    const text = f.observacion || f.cite || "";
+    const ok = await copyText(text);
+    flash(btn, ok ? "Observación copiada" : "Copie la observación abajo", ok);
+    toast(ok ? "Observación técnica copiada al portapapeles." : "El navegador bloqueó el portapapeles: la observación quedó seleccionada abajo.");
     if (ok) return;
     const host = btn.closest(".cg-foot") || btn.parentElement;
     let box = host.nextElementSibling;
@@ -2938,10 +2953,10 @@
       box.className = "cg-fallback";
       box.readOnly = true;
       box.rows = 10;
-      box.setAttribute("aria-label", "Ficha para copiar");
+      box.setAttribute("aria-label", "Observación técnica para copiar");
       host.after(box);
     }
-    box.value = f.cite;
+    box.value = text;
     box.focus();
     box.select();
   }
@@ -3044,7 +3059,7 @@
     const parts = [];
     if (filtersOn()) parts.push(`Vista filtrada: ${NUM.format(matchCount())} de ${NUM.format(st.d.stats.scanned)} expedientes activos`);
     if (sk) {
-      const what = sk[0] === "n" ? st.M.normBy.get(S.ley).short : sk[0] === "f" ? `hallazgo ${st.M.arcBy.get(S.id).n}` : `expediente ${S.pl}`;
+      const what = sk[0] === "n" ? st.M.normBy.get(S.ley).short : sk[0] === "f" ? `hallazgo #${st.M.arcBy.get(S.id).n}` : `expediente ${S.pl}`;
       parts.push(`${what} destacado`);
     }
     return renderActivosPNG(

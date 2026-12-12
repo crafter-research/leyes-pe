@@ -777,6 +777,10 @@ a.cg-v:hover {
   background: var(--paper-2);
 }
 
+.cg-filters--seg {
+  grid-template-columns: minmax(0, 1.5fr) repeat(7, minmax(0, 1fr));
+}
+
 .cg-filters input[type="search"],
 .cg-filters select {
   width: 100%;
@@ -892,6 +896,83 @@ a.cg-v:hover {
   color: var(--mute);
   letter-spacing: 0.02em;
   text-transform: none;
+}
+
+.cg-no {
+  letter-spacing: 0.04em;
+}
+
+.cg-state + .cg-id {
+  margin-left: 0.2rem;
+}
+
+.cg-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.2rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid color-mix(in oklab, currentColor 38%, transparent);
+  border-radius: 999px;
+  font: 500 0.6875rem/1.1 var(--mono);
+  letter-spacing: 0.03em;
+  text-transform: none;
+  vertical-align: middle;
+}
+
+.cg-state::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cg-state--alert {
+  background: var(--alert-wash);
+  color: var(--alert);
+}
+
+.cg-state--amber {
+  background: var(--amber-wash);
+  color: var(--amber);
+}
+
+.cg-state--live {
+  background: var(--live-wash);
+  color: var(--live);
+}
+
+.cg-state--neutral {
+  background: transparent;
+  color: var(--mute);
+}
+
+.cg-hist {
+  padding-top: 0.75rem;
+}
+
+.cg-hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.cg-hist-d {
+  margin-right: 0.5rem;
+  color: var(--mute);
+  font: 400 0.75rem/1.4 var(--mono);
+}
+
+.cg-hist-r {
+  display: block;
+  color: var(--mute);
+  font-size: 0.8125rem;
 }
 
 .cg-title {

@@ -1,8 +1,10 @@
 {
-  "theorems_audited": 371,
-  "theorems_verified": 371,
+  "theorems_audited": 401,
+  "theorems_verified": 401,
   "theorems_by_module": {
     "PeLaw.Faults": 244,
+    "PeLaw.Hierarchy": 16,
+    "PeLaw.HierarchyCases": 14,
     "PeLaw.Kernel": 5,
     "PeLaw.Logic": 8,
     "PeLaw.Refs": 114
@@ -17,6 +19,40 @@
     "PeLaw.Logic.pl00721_tima_overlap_100k",
     "PeLaw.Logic.pl00721_tima_gap_above_1m"
   ],
+  "hierarchy_theorems": [
+    "PeLaw.Hierarchy.substring_append_left",
+    "PeLaw.Hierarchy.substring_append_right",
+    "PeLaw.Hierarchy.substring_joinChunks",
+    "PeLaw.Hierarchy.VerbatimQuote.check_sound",
+    "PeLaw.Hierarchy.NumeralQuote.check_sound",
+    "PeLaw.Hierarchy.exceeds_iff",
+    "PeLaw.Hierarchy.superior_dominates",
+    "PeLaw.Hierarchy.inferior_never_wins",
+    "PeLaw.Hierarchy.no_cross_scope_below_constitutional",
+    "PeLaw.Hierarchy.no_posterior_across_scope",
+    "PeLaw.Hierarchy.regional_ordinance_vs_national_ds",
+    "PeLaw.Hierarchy.newer_rm_never_defeats_older_ds",
+    "PeLaw.Hierarchy.bill_never_defeats",
+    "PeLaw.Hierarchy.bill_never_defeated",
+    "PeLaw.Hierarchy.defeats_irrefl",
+    "PeLaw.Hierarchy.defeats_asymm"
+  ],
+  "hierarchy_cases_theorems": [
+    "PeLaw.HierarchyCases.con1993_rank_basis",
+    "PeLaw.HierarchyCases.ley29733_art40_live",
+    "PeLaw.HierarchyCases.ds016_art130_live",
+    "PeLaw.HierarchyCases.ley29733_art40_quote",
+    "PeLaw.HierarchyCases.ds016_art130_quote",
+    "PeLaw.HierarchyCases.ds016_art130_2_exceeds",
+    "PeLaw.HierarchyCases.ds016_130_2_defeated_by_ley29733_40",
+    "PeLaw.HierarchyCases.ley32069_art89_live",
+    "PeLaw.HierarchyCases.ley32069_art89_2_piso_quote",
+    "PeLaw.HierarchyCases.ley32069_art89_2_tope_quote",
+    "PeLaw.HierarchyCases.ley32069_art89_3_quote",
+    "PeLaw.HierarchyCases.ley32069_art89_2_unresolved",
+    "PeLaw.HierarchyCases.ley32069_art89_3_mype_unresolved",
+    "PeLaw.HierarchyCases.pl00721_tramos_unresolved"
+  ],
   "missing_from_output": [],
   "forbidden_axioms_count": 0,
   "forbidden_hits": [],
@@ -26,5 +62,32 @@
     "propext"
   ],
   "native_decide_used": false,
-  "sorry_used": false
+  "sorry_used": false,
+  "environment_scan": {
+    "theorem_constants": 778,
+    "user_theorems": 401,
+    "unlocated_user_theorems": [],
+    "module_mismatches": [],
+    "forbidden_hits": [],
+    "distinct_axioms_used": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "native_decide_used": false,
+    "sorry_used": false,
+    "declarations": {
+      "defn": 616
+    },
+    "declaration_forbidden_hits": [],
+    "declaration_axioms_used": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "custom_axioms": [],
+    "declaration_native_decide_used": false,
+    "declaration_sorry_used": false
+  },
+  "lean_index_counts_mismatch": {}
 }

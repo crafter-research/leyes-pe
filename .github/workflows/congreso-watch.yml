@@ -36,6 +36,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Issue lifecycle tests
+        run: python3 py/test_congreso_issues.py
+
       # py/congreso_ci.py shells out to pdftotext/pdftoppm (poppler) and openssl.
       - name: Install poppler-utils and openssl
         run: |
@@ -87,13 +90,13 @@ jobs:
             data/parsed
           key: spij-corpus-v1
 
+      # Ubuntu has no macOS Vision OCR: scanned PDFs stay inconclusive and can never
+      # move an issue (py/congreso_issues.py only trusts native pdftotext absences).
       - name: Scan SPLey bicameral 2026-2031
-        run: python3 py/congreso_ci.py
+        run: python3 py/congreso_ci.py --disable-ocr
 
       - name: Rebuild site
-        continue-on-error: true
-        run: |
-          python3 py/build_web.py
+        run: python3 py/build_web.py
 
       - name: Docs metrics (advisory)
         run: |
@@ -101,8 +104,13 @@ jobs:
             echo "::warning title=README metrics out of date::data/ was refreshed but README counts need a manual update (py/build_web.py + README table)"
           fi
 
+      # Bills legitimately leave the hot SPLey tiers and lint findings legitimately
+      # drop, so counts only warn. The hard invariants live in congreso_issues.py:
+      # no lost or renumbered issue, no corregido_verificado without a review already
+      # committed in HEAD, no tracked PL missing from the snapshot or the census.
       - name: Guard against regressions
         run: |
+          set -euo pipefail
           python3 - <<'PY'
           import json, subprocess, sys
 
@@ -117,19 +125,32 @@ jobs:
           census = new.get("census_2026_2031") or {}
           prev_census = (prev or {}).get("census_2026_2031") or {}
           print(f"bills_scanned {prev.get('bills_scanned') if prev else 'n/a'} -> {new.get('bills_scanned')}")
+          print(f"fresh_usable_extractions {prev.get('fresh_usable_extractions') if prev else 'n/a'} -> {new.get('fresh_usable_extractions')}")
           print(f"total_issues {prev.get('total_issues') if prev else 'n/a'} -> {new.get('total_issues')}")
           print(f"census total {prev_census.get('total') if prev else 'n/a'} -> {census.get('total')}")
 
           failures = []
           if not census.get("total"):
               failures.append("SPLey census is empty")
+          if not new.get("bills"):
+              failures.append("no bills scanned")
+          usable = new.get("fresh_usable_extractions")
+          if usable is None:
+              failures.append("data/congreso_ci.json has no fresh_usable_extractions count")
+          elif new.get("bills") and usable == 0:
+              failures.append("no fresh usable text extraction in this run (SPLey PDFs or pdftotext failed)")
+          elif usable * 2 < new.get("bills_scanned", 0):
+              print(f"::warning title=few usable extractions::{usable} of {new.get('bills_scanned')} bills have fresh usable text")
           if prev is None:
               print("no previous snapshot to compare against")
           else:
-              if new.get("bills_scanned", 0) < prev.get("bills_scanned", 0):
-                  failures.append("bills_scanned dropped, the SPLey scan regressed")
+              prev_scanned = prev.get("bills_scanned", 0)
+              if new.get("bills_scanned", 0) < prev_scanned:
+                  print(f"::warning title=bills_scanned dropped::{prev_scanned} -> {new.get('bills_scanned')}")
+              if new.get("bills_scanned", 0) * 2 < prev_scanned:
+                  failures.append("bills_scanned fell below half of HEAD, the SPLey scan regressed")
               if new.get("total_issues", 0) < prev.get("total_issues", 0):
-                  failures.append("total_issues dropped, cross-law checks probably ran without the SPIJ corpus")
+                  print(f"::warning title=total_issues dropped::{prev.get('total_issues')} -> {new.get('total_issues')}")
               if census.get("total", 0) < prev_census.get("total", 0):
                   failures.append("census total dropped")
 
@@ -137,6 +158,7 @@ jobs:
               print(f"::error::{failure}")
           sys.exit(1 if failures else 0)
           PY
+          python3 py/congreso_issues.py check --against HEAD
 
       - name: Commit and push snapshot
         run: |
@@ -144,7 +166,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          tracked="data/congreso_ci.json data/congreso_census_2026.json data/manifest.json web/"
+          tracked="data/congreso_ci.json data/congreso_census_2026.json data/congreso_issues.json data/manifest.json web/"
           changed=0
           git diff --quiet -- $tracked || changed=1
           git add -A -- $tracked
@@ -156,11 +178,11 @@ jobs:
 
           git diff --cached --stat
           git commit -m "chore(congreso): daily SPLey bicameral snapshot"
-          git push origin HEAD:main || {
-            echo "push rejected, rebasing on origin/main once"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          }
+          # Never rebase a stale snapshot onto a newer main: fail and let the next run regenerate from the new tip.
+          if ! git push origin HEAD:main; then
+            echo "::error title=push rejected::main moved during this run; the snapshot is discarded and the next run regenerates it from the new main tip"
+            exit 1
+          fi
 
       # Vercel already deploys main on push, so this hook is optional: set the
       # VERCEL_DEPLOY_HOOK secret only if the site needs an explicit rebuild.
@@ -181,6 +203,7 @@ jobs:
           path: |
             data/congreso_ci.json
             data/congreso_census_2026.json
+            data/congreso_issues.json
 
       - name: Job summary
         if: always()
@@ -202,6 +225,20 @@ jobs:
               ]
           else:
               lines.append("- no congreso_ci.json produced")
+          issues_path = "data/congreso_issues.json"
+          if os.path.exists(issues_path):
+              ledger = json.load(open(issues_path, encoding="utf-8"))
+              states = {}
+              for issue in ledger.get("issues", []):
+                  states[issue["state"]] = states.get(issue["state"], 0) + 1
+              lines.append("- issues: " + ", ".join(f"`{k}` **{v}**" for k, v in sorted(states.items())))
+              for issue in ledger.get("issues", []):
+                  last = issue.get("last_check") or {}
+                  if issue.get("since") == (last.get("at") or "")[:10] and len(issue.get("history", [])) > 1:
+                      lines.append(f"  - #{issue['no']:02d} {issue['id']}: {issue['history'][-1]['from']} -> {issue['state']}")
+                  if issue.get("pending_change"):
+                      p = issue["pending_change"]
+                      lines.append(f"  - #{issue['no']:02d} {issue['id']}: cambio pendiente {p['runs']}/2 ({p['pl']} archivo {p['archivo_id']})")
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary:
               with open(summary, "a", encoding="utf-8") as fh:

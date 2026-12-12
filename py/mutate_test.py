@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 """Mutation oracle test: inject synthetic defects into clean Peruvian law fixtures,
-verify Lean 4 kernel accepts every true defect witness AND rejects corrupted witnesses."""
+verify Lean 4 kernel accepts every true defect witness AND rejects corrupted witnesses.
+
+The hierarchy mutations rewrite the real generated `lean/PeLaw/HierarchyCases.lean`: the unmutated file
+must compile, and each mutant must fail with an error inside the theorem it targets."""
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LEAN_DIR = ROOT / "lean"
 OUT_PATH = ROOT / "data" / "mutation.json"
+HIERARCHY_CASES = LEAN_DIR / "PeLaw" / "HierarchyCases.lean"
 
 # 1. Positive tests: every Evidence constructor must verify via `decide +kernel` on synthetic Peruvian fixtures
 POSITIVE_LEAN = r'''
@@ -117,6 +122,66 @@ theorem bad : (Evidence.unbalancedDelims "Artículo 1.- a) Válido (ok). I) Otro
     ),
 ]
 
+# 3. Hierarchy mutants of lean/PeLaw/HierarchyCases.lean: (case, target theorem, regex anchor, replacement)
+HIERARCHY_MUTATIONS = [
+    (
+        "neg_ds016_promoted_to_rango_ley",
+        "ds016_130_2_defeated_by_ley29733_40",
+        r"(def ds016_art130_2 : Prov := \{[^\n]*tier := some )\.decretoSupremo\b",
+        r"\1.rangoLey",
+    ),
+    (
+        "neg_ley29733_quote_diez_to_veinte",
+        "ley29733_art40_quote",
+        r'(word := )"diez"',
+        r'\1"veinte"',
+    ),
+]
+
+
+def theorem_span(src: str, name: str) -> tuple[int, int]:
+    """1-based inclusive line range of `theorem name` up to the next blank line."""
+    lines = src.split("\n")
+    starts = [i for i, line in enumerate(lines, start=1) if re.match(rf"theorem {re.escape(name)}(?=[\s:]|$)", line)]
+    if len(starts) != 1:
+        raise SystemExit(f"{HIERARCHY_CASES.relative_to(ROOT)}: theorem {name} found {len(starts)} times")
+    end = starts[0]
+    while end < len(lines) and lines[end].strip():
+        end += 1
+    return starts[0], end
+
+
+def error_lines(out: str) -> list[int]:
+    return [int(n) for n in re.findall(r"^[^\n]*?:(\d+):\d+: error", out, re.M)]
+
+
+def run_hierarchy_mutations() -> tuple[dict, list[dict]]:
+    src = HIERARCHY_CASES.read_text(encoding="utf-8")
+    ctrl_rc, ctrl_out = run_lean(src)
+    control = {"case": "control_hierarchy_cases_unmutated", "compiled": ctrl_rc == 0, "exit_code": ctrl_rc}
+    if ctrl_rc != 0:
+        control["error"] = ctrl_out[:400]
+    results = []
+    for name, target, anchor, repl in HIERARCHY_MUTATIONS:
+        mutant, hits = re.subn(anchor, repl, src)
+        span = theorem_span(src, target)
+        if hits != 1:
+            results.append({"case": name, "rejected_by_kernel": False, "exit_code": None, "target_theorem": target,
+                            "error": f"mutation anchor matched {hits} times (need 1)"})
+            continue
+        rc, out = run_lean(mutant)
+        errs = error_lines(out)
+        at_target = [n for n in errs if span[0] <= n <= span[1]]
+        results.append({
+            "case": name,
+            "rejected_by_kernel": ctrl_rc == 0 and rc != 0 and bool(at_target),
+            "exit_code": rc,
+            "target_theorem": f"PeLaw.HierarchyCases.{target}",
+            "target_lines": list(span),
+            "error_lines": errs,
+        })
+    return control, results
+
 
 def run_lean(code: str) -> tuple[int, str]:
     env = os.environ.copy()
@@ -143,15 +208,19 @@ def main() -> int:
         rejected = rc != 0
         neg_results.append({"case": name, "rejected_by_kernel": rejected, "exit_code": rc})
 
+    control, hierarchy_results = run_hierarchy_mutations()
+    neg_results += hierarchy_results
+
     all_neg_rejected = all(r["rejected_by_kernel"] for r in neg_results)
     report = {
         "positive_suite_cases": 9,
         "positive_suite_passed": pos_pass,
         "positive_error": "" if pos_pass else pos_out[:400],
+        "hierarchy_control": control,
         "negative_suite_cases": len(neg_results),
         "negative_suite_all_rejected": all_neg_rejected,
         "negative_cases": neg_results,
-        "passed": pos_pass and all_neg_rejected,
+        "passed": pos_pass and control["compiled"] and all_neg_rejected,
     }
     OUT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
