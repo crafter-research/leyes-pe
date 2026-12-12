@@ -1,0 +1,77 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22 (for JS parity test)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run CLI contract and web parity tests
+        run: python3 py/test_lint_cli.py
+
+      - name: Build sdist and wheel
+        run: uv build --out-dir dist
+
+      - name: Verify distribution metadata with twine
+        run: uvx twine check --strict dist/*
+
+      - name: Smoke-test built wheel in fresh environment
+        run: |
+          python3 -m venv /tmp/pypi-smoke-venv
+          /tmp/pypi-smoke-venv/bin/pip install --no-deps dist/*.whl
+          /tmp/pypi-smoke-venv/bin/leyes-pe schema >/dev/null
+          set +e
+          /tmp/pypi-smoke-venv/bin/leyes-pe ref DS-006-2026-JUS 252 >/dev/null
+          rc=$?
+          set -e
+          test "$rc" -eq 2
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  publish:
+    name: Publish leyes-pe to PyPI (OIDC)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/p/leyes-pe
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      - name: Publish package distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
