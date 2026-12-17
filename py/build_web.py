@@ -350,6 +350,10 @@ VAULT_HTML = WEB / "vault.html"
 VAULT_INDEX = WEB / "vault-index.json"
 EXPORT_SCRIPT = ROOT / "py" / "export_dataset.py"
 RELEASE_TAG = "v0.5.0"
+# Frozen with the v0.5.0 export: release assets keep the counts they were published with,
+# never the live corpus counts that keep moving after the release.
+RELEASE_ARTICLES = 11029
+RELEASE_VAULT_NOTES = 243
 RELEASE_URL = f"{REPO_URL}/releases/tag/{RELEASE_TAG}"
 RELEASE_ASSETS = ("leyes-pe-articulos.jsonl", "leyes-pe-congreso-2026.jsonl", "leyes-pe-hallazgos.jsonl", "SHA256SUMS.txt")
 RELEASE_VAULT = "leyes-pe-obsidian-vault.zip"
@@ -436,7 +440,7 @@ CG_THEOREMS = {
         "PeLaw.Logic.pl00721_tima_gap_above_1m",
     ),
 }
-MAPA_PINNED = {"laws": 85, "articles": 11029, "inForce": 10388, "repealed": 641, "refsLive": 2817, "published": 93}
+MAPA_PINNED = {"laws": 85, "articles": 11032, "inForce": 10391, "repealed": 641, "refsLive": 2817, "published": 93}
 RAMA_SHORT = {
     "constitucional": "Constitucional",
     "civil": "Civil",
@@ -2992,7 +2996,7 @@ def _dataset_node(K: dict, snap_iso: str) -> dict:
                 "@type": "DataDownload",
                 "encodingFormat": "application/x-ndjson",
                 "contentUrl": f"{REPO_URL}/releases/download/{RELEASE_TAG}/{RELEASE_ASSETS[0]}",
-                "name": f"{K['articles_total']} artículos del SPIJ en JSONL (release {RELEASE_TAG})",
+                "name": f"{RELEASE_ARTICLES:,} artículos del SPIJ en JSONL (release {RELEASE_TAG})",
             },
             {
                 "@type": "DataDownload",
@@ -3010,7 +3014,7 @@ def _dataset_node(K: dict, snap_iso: str) -> dict:
                 "@type": "DataDownload",
                 "encodingFormat": "application/zip",
                 "contentUrl": f"{REPO_URL}/releases/download/{RELEASE_TAG}/{RELEASE_VAULT}",
-                "name": (f"Bóveda de Obsidian: {K['vault_notes']} notas en Markdown, {K['laws_total']} normas y "
+                "name": (f"Bóveda de Obsidian: {RELEASE_VAULT_NOTES} notas en Markdown, {K['laws_total']} normas y "
                          f"{K['refs_live']} remisiones verificadas como wikilinks (release {RELEASE_TAG})"),
             },
         ],
@@ -3251,7 +3255,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 
 - [Observatorio y casos críticos]({SITE}/): portada en cinco capítulos: 6 casos verificados con calculadora interactiva de multas del art. 89 de la Ley N.° 32069 y la jerarquía normativa en Lean 4, issue tracker del Congreso ({K['cg_issue_range']}), herramientas (linter, vault de Obsidian y CLI), explorador de {K['published_total']} hallazgos confiables ({K['holds_total']} señales de extracción retenidas detrás de toggle) y metodología con preguntas frecuentes.
 - [El plano de la legislación peruana]({SITE}/mapa): visualización interactiva de las {K['laws_total']} normas y {K['articles_total']} artículos en un solo plano, con arcos de remisiones vigentes y rotas, celdas fantasma y descarga PNG 1200x675.
-- [Bóveda normativa en Markdown]({SITE}/vault): visor web tipo Obsidian sobre las {K['vault_notes']} notas Markdown (85 normas, 11,029 artículos verbatim, 2,817 remisiones probadas en Lean 4, fallos TC y choques del Congreso) con grafo local, backlinks y consumo directo para agentes vía [`/ontologia.md`]({SITE}/ontologia.md), [`/lexicon.md`]({SITE}/lexicon.md) y [`/md/index.md`]({SITE}/md/index.md) (rutas en minúsculas ASCII, `text/markdown; charset=utf-8`; ej. `/md/normas/ley-32069.md`). Para consultar un artículo puntual sin descargar normas largas, usa `uvx leyes-pe ref <LEY> <ART>`.
+- [Bóveda normativa en Markdown]({SITE}/vault): visor web tipo Obsidian sobre las {K['vault_notes']} notas Markdown (85 normas, 11,032 artículos verbatim, 2,817 remisiones probadas en Lean 4, fallos TC y choques del Congreso) con grafo local, backlinks y consumo directo para agentes vía [`/ontologia.md`]({SITE}/ontologia.md), [`/lexicon.md`]({SITE}/lexicon.md) y [`/md/index.md`]({SITE}/md/index.md) (rutas en minúsculas ASCII, `text/markdown; charset=utf-8`; ej. `/md/normas/ley-32069.md`). Para consultar un artículo puntual sin descargar normas largas, usa `uvx leyes-pe ref <LEY> <ART>`.
 - [Tribunal Constitucional en Lean 4]({SITE}/tc): mapa interactivo de 12 fallos verificados con SHA-256 de tc.gob.pe frente al SPIJ, cronología de los 57 precedentes vinculantes (Informe 023-2025-MGS, 5 aristas y quiebre de 5 votos de julio 2021) y auditoría de 63 notas de inconstitucionalidad en 13 normas vigentes del SPIJ ({K['theorems_tc']} teoremas en PeLaw.TC y PeLaw.TCCases).
 - [Monitor del Congreso 2026-2031]({SITE}/congreso): censo bicameral de {K['cg_census']} expedientes, {K['cg_scanned']} proyectos activos escaneados y {K['cg_findings']} choques verificados palabra por palabra contra la Constitución y las leyes vigentes del SPIJ, con fichas citables, filtros por cámara, estado, bancada, categoría y severidad, tarjetas PNG 1200x675, y la sección determinista [Antes vs. Después]({SITE}/congreso#cambios) (sin LLM) con evolución entre versiones oficiales del mismo proyecto, enmiendas frente al SPIJ, señales de impacto, preguntas del debate verificadas con SHA-256, descarga PNG 1:1 y Markdown en `{SITE}/md/congreso/diffs/<pl-slug>.md`.
 - [Mapa del Congreso 2026-2031]({SITE}/congreso/mapa): mapa interactivo a pantalla completa con dos escalas: los {K['cg_scanned']} proyectos activos con {K['cg_findings']} arcos de choque hacia {K['cg_norms']} normas vigentes del SPIJ, y el [censo completo de {K['cg_census']} expedientes]({SITE}/congreso/mapa?escala=censo) (un trazo por expediente, agrupados por cámara y etapa), con fichas citables, búsqueda en todo el censo y descarga PNG 1200x675.
@@ -3260,7 +3264,7 @@ def render_llms_txt(K: dict, cases: list[dict], CG: dict, full: bool = False) ->
 - [Changelog]({SITE}/changelog): registro de cambios por versión ({changelog_versions()}), con cifras verificadas y enlaces a cada release, PyPI y GitHub.
 - [Referencia completa para agentes]({SITE}/llms-full.txt): todos los casos críticos, los {K['deep_total']} hallazgos de lectura jurídica de {K['deep_families']} familias de modelos, los {K['cg_findings']} choques del Congreso con sus citas literales, pruebas Lean 4 y comandos CLI.
 - Datos abiertos (JSON): [hallazgos]({SITE}/data.json), [plano]({SITE}/mapa.json), [monitor del Congreso]({SITE}/congreso.json), [censo del Congreso 2026-2031]({SITE}/congreso-census.json) e [índice del linter]({SITE}/lint-index.json).
-- [Release {RELEASE_TAG} en GitHub]({RELEASE_URL}): `{RELEASE_ASSETS[0]}` ({K['articles_total']} artículos del SPIJ para RAG y embeddings), `{RELEASE_ASSETS[1]}` ({K['cg_census']} expedientes), `{RELEASE_ASSETS[2]}`, `{RELEASE_VAULT}` (bóveda de Obsidian: {K['vault_notes']} notas y {K['refs_live']} remisiones verificadas como wikilinks) y `{RELEASE_ASSETS[3]}`.
+- [Release {RELEASE_TAG} en GitHub]({RELEASE_URL}): `{RELEASE_ASSETS[0]}` ({RELEASE_ARTICLES:,} artículos del SPIJ para RAG y embeddings), `{RELEASE_ASSETS[1]}` ({K['cg_census']} expedientes), `{RELEASE_ASSETS[2]}`, `{RELEASE_VAULT}` (bóveda de Obsidian: {RELEASE_VAULT_NOTES} notas y {K['refs_live']} remisiones verificadas como wikilinks) y `{RELEASE_ASSETS[3]}`.
 - [Verificación continua en GitHub Actions]({CI_URL}): `lake build`, auditoría de axiomas ({K['theorems_verified']}/{K['theorems']} teoremas, {K['sorry']} `sorry`, {K['native_decide']} `native_decide`), oráculo de mutación y control de deriva del sitio.
 
 ## Cifras verificadas (snapshot {K['snapshot_short']})

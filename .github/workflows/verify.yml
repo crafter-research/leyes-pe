@@ -42,6 +42,18 @@ jobs:
             data/parsed
           key: spij-corpus-v1
 
+      # data/parsed may come from the cache and an older parser. Rebuild it from the
+      # restored data/raw with the checked-out py/parse_spij.py on every hit, so the
+      # drift check and the vault tests judge this tree and not a stale snapshot.
+      - name: Reparse SPIJ corpus with the checked-out parser
+        run: |
+          set -euo pipefail
+          if [ -d data/raw ] && [ -n "$(ls -A data/raw 2>/dev/null)" ]; then
+            python3 py/parse_spij.py
+          else
+            echo "::notice title=SPIJ reparse skipped::data/raw was not restored; run py/fetch_spij.py to enable the drift check"
+          fi
+
       - name: Cache elan toolchain
         uses: actions/cache@v4
         with:
@@ -125,6 +137,9 @@ jobs:
           else
             echo "::notice title=web drift check skipped::data/parsed is not tracked in git; run py/fetch_spij.py and py/parse_spij.py (or restore the spij-corpus cache) to enable it"
           fi
+
+      - name: SPIJ parser heading tests
+        run: python3 py/test_parse_spij.py
 
       - name: Congreso issue lifecycle tests
         run: python3 py/test_congreso_issues.py
