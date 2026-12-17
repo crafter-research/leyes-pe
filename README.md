@@ -12,7 +12,7 @@ Verificación formal de legislación peruana en Lean 4 sobre MINJUSDH SPIJ, fall
 [![web](https://img.shields.io/badge/web-leyes--pe.crafter.ing-9e2a2b?style=flat-square&labelColor=141413)](https://leyes-pe.crafter.ing)
 [![pypi](https://img.shields.io/pypi/v/leyes-pe?style=flat-square&label=pypi&color=9a6324&labelColor=141413)](https://pypi.org/project/leyes-pe/)
 [![verify](https://github.com/crafter-research/leyes-pe/actions/workflows/verify.yml/badge.svg)](https://github.com/crafter-research/leyes-pe/actions/workflows/verify.yml)
-[![lean](https://img.shields.io/badge/lean_4.36-439_theorems-1b5e4a?style=flat-square&labelColor=141413)](lean-toolchain)
+[![lean](https://img.shields.io/badge/lean_4.36-435_theorems-1b5e4a?style=flat-square&labelColor=141413)](lean-toolchain)
 [![controls](https://img.shields.io/badge/mutations-9_pos_%2B_14_neg-1b5e4a?style=flat-square&labelColor=141413)](py/mutate_test.py)
 [![spij](https://img.shields.io/badge/SPIJ-85_normas_%C2%B7_11032_arts-9a6324?style=flat-square&labelColor=141413)](data/manifest.json)
 [![scope](https://img.shields.io/badge/scope-what_lean_proves-141413?style=flat-square&labelColor=141413)](WHAT_LEAN_PROVES.md)
@@ -31,7 +31,7 @@ Auditoría normativa reproducible de [Crafter Research](https://crafter.ing) en 
 - **Archivo Git del Congreso (bot):** [crafter-research/congreso-pe](https://github.com/crafter-research/congreso-pe) (commits por versión oficial + suscripción en Issues)
 - **Para agentes (HTTP `text/markdown`):** [ontologia.md](https://leyes-pe.crafter.ing/ontologia.md) · [lexicon.md](https://leyes-pe.crafter.ing/lexicon.md) · [llms.txt](https://leyes-pe.crafter.ing/llms.txt) · manual [`SKILL.md`](skills/leyes-pe/SKILL.md)
 - **Datos abiertos ([Release v0.5.0](https://github.com/crafter-research/leyes-pe/releases/tag/v0.5.0)):** `leyes-pe-articulos.jsonl` (11,029 artículos del SPIJ listos para RAG y embeddings; las cifras del release se congelan al publicarlo), `leyes-pe-congreso-2026.jsonl` (1,155 expedientes), `leyes-pe-hallazgos.jsonl`, `leyes-pe-obsidian-vault.zip` (243 notas de Obsidian: 85 normas enlazadas por las 2,817 remisiones probadas en Lean como `[[wikilinks]]`) y `SHA256SUMS.txt`
-- **CI:** [`verify.yml`](https://github.com/crafter-research/leyes-pe/actions/workflows/verify.yml) compila Lean 4 y audita los 439 teoremas y las 1020 definiciones de `PeLaw` (0 `sorry`, 0 `native_decide`) en cada push
+- **CI:** [`verify.yml`](https://github.com/crafter-research/leyes-pe/actions/workflows/verify.yml) compila Lean 4 y audita los 435 teoremas y las 1018 definiciones de `PeLaw` (0 `sorry`, 0 `native_decide`) en cada push
 
 ## Uso rápido (CLI y agentes)
 
@@ -63,10 +63,10 @@ curl -fsSL https://leyes-pe.crafter.ing/md/normas/con-1993.md
 | Artículos modelados | 11,032 (10,391 vigentes, 641 derogados) |
 | Referencias cruzadas examinadas en catálogo (`data/refs.json`) | 2,848 (2,817 probadas vivas + 31 rotas: 20 confirmadas, 11 retenidas por `DL-635`; tasa confirmada 7.0 por 1,000; más 271 fuera de catálogo, 3,119 extraídas) |
 | Referencias cruzadas probadas vivas (`decide +kernel`) | 2,817 |
-| Inconsistencias certificadas con `Evidence` en Lean 4 | 122 |
+| Inconsistencias certificadas con `Evidence` en Lean 4 | 120 |
 | Hallazgos lógicos/jurídicos verificados (3 familias de modelos) | 14 (100% citas literales en SPIJ) |
-| Hallazgos publicados en la web | 93 (14 de lectura profunda + 79 automáticos; 43 señales retenidas, todas por el documento parcial del Código Penal `H682692` en el SPIJ) |
-| Teoremas Lean auditados (`py/audit_axioms.py`) | 439 / 439 (0 `native_decide`, 0 `sorry`) |
+| Hallazgos publicados en la web | 91 (14 de lectura profunda + 77 automáticos; 43 señales retenidas, todas por el documento parcial del Código Penal `H682692` en el SPIJ) |
+| Teoremas Lean auditados (`py/audit_axioms.py`) | 435 / 435 (0 `native_decide`, 0 `sorry`) |
 | Oráculo de mutación (`py/mutate_test.py`) | 9 positivos probados + 14 negativos rechazados |
 | Jerarquía normativa (`PeLaw.Hierarchy` + `PeLaw.HierarchyCases`) | 30 teoremas (16 del modelo de 4 rangos + 14 casos atados al texto del SPIJ) |
 | Control constitucional (`PeLaw.TC` + `PeLaw.TCCases`) | 38 teoremas (21 del modelo TC + 17 casos verificados contra `tc.gob.pe` y SPIJ) |
@@ -83,13 +83,14 @@ Requiere Python 3.11+ (solo stdlib) y Lean 4.36.0 (`elan`, fijado en `lean-toolc
 python3 py/audit_axioms.py && python3 py/mutate_test.py
 python3 py/build_web.py --check && python3 py/check_docs.py
 python3 py/congreso_diff.py check && python3 py/test_congreso_diff.py
-python3 py/export_dataset.py --out /tmp/leyes-pe-release-v0.5.0
+python3 py/export_dataset.py --tag v0.6.0 --out /tmp/leyes-pe-release-v0.6.0
 ```
 
 - `lean/PeLaw/`: `Kernel.lean`, `Logic.lean`, `Hierarchy.lean`, `TC.lean`, `TCCases.lean` y shards generados (`Data/`, `Refs/`, `Faults/`)
 - `py/`: pipeline SPIJ, auditoría/mutación, paquete `py/tc/`, monitor y diffs deterministas del Congreso (`congreso_ci.py`, `congreso_issues.py`, `congreso_diff.py`, `sync_congreso_repo.py`), proyección Markdown (`vault_web.py`, `export_obsidian.py`), CLI (`lint.py`) y generador web (`build_web.py`)
 - `data/` y `catalog/`: manifiestos SHA-256, remisiones, hallazgos, fallos TC, precedentes, lexicón y diffs/versiones del Congreso
 - `web/`: observatorio estático desplegado en `https://leyes-pe.crafter.ing`
+- `py/export_dataset.py` exige `--tag` explícito: cada release se etiqueta con la versión que se publica y los assets ya publicados (`v0.5.0`) no se reetiquetan.
 
 </details>
 

@@ -73,7 +73,7 @@ def main() -> int:
         f"(#{nos[0]:02d} a #{nos[-1]:02d}; {states}) |",
         f"`{VAULT}` ({RELEASE_VAULT_NOTES} notas de Obsidian: {summary['laws_total']} normas enlazadas por las "
         f"{summary['refs_proved_live']:,} remisiones probadas en Lean como `[[wikilinks]]`)",
-        f"/tmp/leyes-pe-release-{RELEASE}",
+        "py/export_dataset.py --tag ",
         f"| Proyectos de Ley 2026-2031 escaneados en vivo (SPLey v3.5.0) | {congreso['bills_scanned']} activos de alto impacto (de {census:,} bicamerales; {collisions['count']} choques verificados) |",
         f"badge/lean_4.36-{axioms['theorems_audited']}_theorems-",
         f"badge/SPIJ-{summary['laws_total']}_normas_%C2%B7_{summary['articles_total']}_arts-",

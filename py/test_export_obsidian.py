@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -95,7 +96,7 @@ class TestZipShape(unittest.TestCase):
 
     def test_folder_inventory(self):
         self.assertEqual(len(note_paths("Normas/")), 85)
-        self.assertEqual(len(note_paths("Hallazgos/")), 93)
+        self.assertEqual(len(note_paths("Hallazgos/")), 91)
         self.assertEqual(len(note_paths("Ramas/")), 15)
         self.assertEqual(len(note_paths("Congreso/Choques/")), 17)
         self.assertEqual(len(note_paths("Congreso/Proyectos/")), 16)
@@ -151,7 +152,7 @@ class TestCounts(unittest.TestCase):
         self.assertEqual(s["norms"], 85)
         self.assertEqual(s["articles"], 11032)
         self.assertEqual(s["ref_links"], 2817)
-        self.assertEqual(s["findings"], 93)
+        self.assertEqual(s["findings"], 91)
         self.assertEqual(s["held"], 43)
         self.assertEqual(s["collisions"], 17)
         self.assertEqual(s["bills"], 16)
@@ -169,7 +170,7 @@ class TestCounts(unittest.TestCase):
             "Normas: 85",
             "Artículos: 11,032",
             "Remisiones probadas en Lean 4: 2,817",
-            "Hallazgos publicados: 93",
+            "Hallazgos publicados: 91",
             "Señales retenidas y excluidas: 43",
             "Choques verificados del Congreso: 17",
             "Proyectos con lectura profunda: 16",
@@ -213,14 +214,14 @@ class TestHeadings(unittest.TestCase):
                     self.assertIn(f"## Artículo {token} ({k})\n", text, f"{lid}: missing suffix {k} for {token}")
                 self.assertNotIn(f"## Artículo {token} ({count + 1})\n", text)
 
-    def test_all_32_duplicate_groups_resolved(self):
+    def test_all_30_duplicate_groups_resolved(self):
         ctx = sources()
         groups = 0
         for lid, parsed in ctx["parsed"].items():
             counts = Counter(a["num"] for a in parsed["articles"])
             groups += sum(1 for c in counts.values() if c > 1)
             self.assertTrue(counts)
-        self.assertEqual(groups, 32)
+        self.assertEqual(groups, 30)
 
 
 class TestStatutoryText(unittest.TestCase):
@@ -375,7 +376,7 @@ class TestFindings(unittest.TestCase):
         ctx = sources()
         published = {e["id"] for e in ctx["entries"]}
         held = {e["id"] for e in ctx["held"]}
-        self.assertEqual(len(published), 93)
+        self.assertEqual(len(published), 91)
         self.assertEqual(len(held), 43)
         on_disk = {Path(rel).stem for rel in note_paths("Hallazgos/")}
         self.assertEqual(on_disk, published)
@@ -443,33 +444,97 @@ class TestNormFrontmatter(unittest.TestCase):
 
 
 class TestLeanLinks(unittest.TestCase):
-    def test_links_pinned_to_release_tag(self):
-        tag = stats()["tag"]
+    def test_links_pinned_to_the_proof_ref(self):
+        ref = stats()["proof_ref"]
+        self.assertEqual(ref, eo.PROOF_REF)
         urls = set()
         for text in vault_texts().values():
             urls.update(re.findall(r"https://github\.com/crafter-research/leyes-pe/blob/[^)\s]+", text))
         self.assertTrue(urls)
         for url in urls:
-            self.assertIn(f"/blob/{tag}/", url)
+            self.assertIn(f"/blob/{ref}/", url)
             self.assertRegex(url, r"#L\d+$")
-        self.assertNotIn("/blob/main/", "\n".join(vault_texts().values()))
+            if stats()["tag"] != ref:
+                self.assertNotIn(f"/blob/{stats()['tag']}/", url)
 
     def test_lean_links_come_from_theorem_locs(self):
         locs = json.loads((ROOT / "data" / "theorem_locs.json").read_text(encoding="utf-8"))
-        tag = stats()["tag"]
-        valid = {f"{eo.REPO_URL}/blob/{tag}/{loc['file']}#L{loc['line']}" for loc in locs.values()}
+        ref = stats()["proof_ref"]
+        valid = {f"{eo.REPO_URL}/blob/{ref}/{loc['file']}#L{loc['line']}" for loc in locs.values()}
         for rel, text in vault_texts().items():
             for url in re.findall(r"https://github\.com/crafter-research/leyes-pe/blob/[^)\s]+", text):
                 self.assertIn(url, valid, f"{rel}: {url}")
 
+    def _source_at(self, ref: str, rel: str) -> list[str]:
+        """Lean source at `ref`, read from Git so mismatched coordinates are caught.
+
+        Only an uncommitted `HEAD` tree reads the working copy; every other ref must resolve.
+        """
+        if ref in ("", "@", "HEAD"):
+            return (ROOT / rel).read_text(encoding="utf-8").splitlines()
+        show = subprocess.run(
+            ["git", "-C", str(ROOT), "show", f"{ref}:{rel}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if show.returncode != 0:
+            self.fail(f"cannot read {rel} at {ref}: {show.stderr.strip()}")
+        return show.stdout.splitlines()
+
+    def test_proof_links_resolve_against_the_named_ref(self):
+        """A release export pins an immutable ref; every proof URL must resolve there in Git."""
+        head = subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if head.returncode != 0:
+            self.skipTest("not a git checkout")
+        ref = head.stdout.strip()
+        tmp = Path(tempfile.mkdtemp(prefix="leyes-obsidian-ref-"))
+        out = tmp / "ref.zip"
+        built = eo.build(out, tag="v9.9.9", proof_ref=ref)
+        self.assertEqual(built["proof_ref"], ref)
+        locs = json.loads((ROOT / "data" / "theorem_locs.json").read_text(encoding="utf-8"))
+        by_url = {f"{eo.REPO_URL}/blob/{ref}/{loc['file']}#L{loc['line']}": name for name, loc in locs.items()}
+        pattern = re.compile(
+            r"^https://github\.com/crafter-research/leyes-pe/blob/(?P<ref>[^/]+)/(?P<file>[^#]+)#L(?P<line>\d+)$"
+        )
+        with zipfile.ZipFile(out) as zf:
+            texts = {n: zf.read(n).decode("utf-8") for n in zf.namelist() if n.endswith(".md")}
+        checked = 0
+        for rel, text in texts.items():
+            for url in set(re.findall(r"https://github\.com/crafter-research/leyes-pe/blob/[^)\s]+", text)):
+                m = pattern.match(url)
+                self.assertIsNotNone(m, url)
+                self.assertEqual(m.group("ref"), ref, f"{rel}: {url}")
+                name = by_url.get(url)
+                self.assertIsNotNone(name, f"{rel}: {url} is not a theorem location at {ref}")
+                lines = self._source_at(ref, m.group("file"))
+                line = int(m.group("line"))
+                self.assertLessEqual(line, len(lines), f"{url}: line past end of file at {ref}")
+                short = name.rsplit(".", 1)[-1]
+                self.assertRegex(
+                    lines[line - 1],
+                    rf"\b(?:theorem|lemma)\s+(?:[\w.]+\.)?{re.escape(short)}\b",
+                )
+                checked += 1
+        self.assertGreater(checked, 0)
+
     def test_custom_tag_is_honored(self):
         tmp = Path(tempfile.mkdtemp(prefix="leyes-obsidian-tag-"))
         out = tmp / "tag.zip"
-        eo.build(out, tag="v9.9.9")
+        built = eo.build(out, tag="v9.9.9")
+        self.assertEqual(built["tag"], "v9.9.9")
+        self.assertEqual(built["proof_ref"], eo.PROOF_REF)
         with zipfile.ZipFile(out) as zf:
             note = zf.read(f"{VAULT}/Hallazgos/DR_32069_89_UNSAT.md").decode("utf-8")
-        self.assertIn("/blob/v9.9.9/lean/PeLaw/Logic.lean#L18", note)
-        self.assertNotIn("/blob/v0.3.0/", note)
+            readme = zf.read(f"{VAULT}/README.md").decode("utf-8")
+        self.assertIn(f"/blob/{eo.PROOF_REF}/lean/PeLaw/Logic.lean#L18", note)
+        self.assertNotIn("/blob/v9.9.9/", note)
+        self.assertIn("releases/tag/v9.9.9", readme)
 
 
 class TestProse(unittest.TestCase):

@@ -350,6 +350,8 @@ VAULT_HTML = WEB / "vault.html"
 VAULT_INDEX = WEB / "vault-index.json"
 EXPORT_SCRIPT = ROOT / "py" / "export_dataset.py"
 RELEASE_TAG = "v0.5.0"
+# Git ref used for Lean proof links; the release tag only names the downloadable assets.
+PROOF_REF = "main"
 # Frozen with the v0.5.0 export: release assets keep the counts they were published with,
 # never the live corpus counts that keep moving after the release.
 RELEASE_ARTICLES = 11029
@@ -440,7 +442,7 @@ CG_THEOREMS = {
         "PeLaw.Logic.pl00721_tima_gap_above_1m",
     ),
 }
-MAPA_PINNED = {"laws": 85, "articles": 11032, "inForce": 10391, "repealed": 641, "refsLive": 2817, "published": 93}
+MAPA_PINNED = {"laws": 85, "articles": 11032, "inForce": 10391, "repealed": 641, "refsLive": 2817, "published": 91}
 RAMA_SHORT = {
     "constitucional": "Constitucional",
     "civil": "Civil",
@@ -3458,7 +3460,7 @@ def lean_link(name: str, locs: dict) -> dict:
     decl = rf"\b(?:theorem|lemma)\s+(?:[\w.]+\.)?{re.escape(short)}\b"
     if not 1 <= line <= len(lines) or not re.search(decl, lines[line - 1]):
         raise SystemExit(f"{name}: {rel}#L{line} does not declare this theorem")
-    return {"name": name, "file": rel, "line": line, "url": f"{REPO_URL}/blob/main/{rel}#L{line}"}
+    return {"name": name, "file": rel, "line": line, "url": f"{REPO_URL}/blob/{PROOF_REF}/{rel}#L{line}"}
 
 
 def lean_primary(links: list[dict]) -> dict | None:
@@ -5023,7 +5025,7 @@ def build() -> tuple[str, str, dict]:
         "Bóveda normativa peruana en Markdown",
         vault_desc,
         "og.png",
-        "Visor web tipo Obsidian de leyes-pe con 243 archivos Markdown, ontologia.md, lexicon.md, grafo local y backlinks.",
+        "Visor web tipo Obsidian de leyes-pe con 241 archivos Markdown, ontologia.md, lexicon.md, grafo local y backlinks.",
     )
     vault_ld = _ld_script([{
         "@type": "WebPage",
