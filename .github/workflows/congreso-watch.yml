@@ -99,12 +99,15 @@ jobs:
             data/parsed
           key: spij-corpus-v1
 
-      - name: Bootstrap SPIJ corpus
-        if: steps.corpus.outputs.cache-hit != 'true'
+      # data/parsed in the cache was produced by an older parser. Fetch only on a cold
+      # cache and always reparse the restored data/raw with the checked-out parser.
+      - name: Refresh parsed SPIJ corpus
         timeout-minutes: 12
         run: |
           set -euo pipefail
-          python3 py/fetch_spij.py
+          if [ ! -d data/raw ] || [ -z "$(ls -A data/raw 2>/dev/null)" ]; then
+            python3 py/fetch_spij.py
+          fi
           python3 py/parse_spij.py
 
       - name: Verify SPIJ corpus completeness

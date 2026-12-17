@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://leyes-pe.crafter.ing"
 REPO = "https://github.com/crafter-research/leyes-pe"
 RELEASE = "v0.5.0"
+# The v0.5.0 assets were exported with these counts and must not be rewritten with live ones.
+RELEASE_ARTICLES = 11029
+RELEASE_VAULT_NOTES = 243
 VAULT = "leyes-pe-obsidian-vault.zip"
 STATE_LABELS = {
     "abierto": "Abierto",
@@ -68,14 +71,15 @@ def main() -> int:
         f"{counts['tc_cases_theorems']} casos verificados contra `tc.gob.pe` y SPIJ) |",
         f"| Seguimiento tipo issue de los choques (`data/congreso_issues.json`) | {len(issues)} "
         f"(#{nos[0]:02d} a #{nos[-1]:02d}; {states}) |",
-        f"`{VAULT}` ({notes} notas de Obsidian: {summary['laws_total']} normas enlazadas por las "
+        f"`{VAULT}` ({RELEASE_VAULT_NOTES} notas de Obsidian: {summary['laws_total']} normas enlazadas por las "
         f"{summary['refs_proved_live']:,} remisiones probadas en Lean como `[[wikilinks]]`)",
         f"/tmp/leyes-pe-release-{RELEASE}",
         f"| Proyectos de Ley 2026-2031 escaneados en vivo (SPLey v3.5.0) | {congreso['bills_scanned']} activos de alto impacto (de {census:,} bicamerales; {collisions['count']} choques verificados) |",
         f"badge/lean_4.36-{axioms['theorems_audited']}_theorems-",
         f"badge/SPIJ-{summary['laws_total']}_normas_%C2%B7_{summary['articles_total']}_arts-",
         f"[plano de {summary['articles_total']:,} artículos]({SITE}/mapa)",
-        f"`leyes-pe-articulos.jsonl` ({summary['articles_total']:,} artículos del SPIJ listos para RAG y embeddings)",
+        f"`leyes-pe-articulos.jsonl` ({RELEASE_ARTICLES:,} artículos del SPIJ listos para RAG y embeddings; "
+        "las cifras del release se congelan al publicarlo)",
         f"`leyes-pe-congreso-2026.jsonl` ({census:,} expedientes)",
         f"audita los {axioms['theorems_audited']} teoremas y las "
         f"{(axioms.get('environment_scan') or {}).get('declarations', {}).get('defn', 0)} definiciones de `PeLaw` "
@@ -92,6 +96,9 @@ def main() -> int:
         )
 
     failures = [snip for snip in expected_snippets if snip not in readme]
+    # The live corpus keeps moving; the v0.5.0 assets keep the counts they shipped with.
+    if notes != RELEASE_VAULT_NOTES and f"`{VAULT}` ({notes} notas de Obsidian" in readme:
+        failures.append("README.md reports live vault note counts for the v0.5.0 release asset")
     if "\u2013" in readme or "\u2014" in readme:
         failures.append("README.md contains an en or em dash")
     for doc_name in ("WHAT_LEAN_PROVES.md", "CORRECTIONS.md", "NOTICE"):
