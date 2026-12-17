@@ -18,8 +18,12 @@ hyphens (no em/en dashes); statutory `text` and `quote` fields stay verbatim.
 container metadata never causes cross-platform false drift.
 
 Usage:
-  python3 py/export_dataset.py --out /tmp/leyes-pe-release-v0.3.0
-  python3 py/export_dataset.py --out /tmp/leyes-pe-release-v0.3.0 --check
+  python3 py/export_dataset.py --tag v0.6.0 --out /tmp/leyes-pe-release-v0.6.0
+  python3 py/export_dataset.py --tag v0.6.0 --out /tmp/leyes-pe-release-v0.6.0 --check
+
+`--tag` is required: a corrected export must never inherit the last published version.
+`--proof-ref` (default `HEAD`) is resolved to a commit SHA that the exported `lean/` tree and
+`data/theorem_locs.json` must match, so the vault proof links name fixed coordinates.
 """
 
 from __future__ import annotations
@@ -29,6 +33,7 @@ import hashlib
 import io
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -48,6 +53,8 @@ WEB_DATA_PATH = ROOT / "web" / "data.json"
 BUILD_WEB_PATH = ROOT / "py" / "build_web.py"
 
 RELEASE_NAME = "leyes-pe"
+# Last published tag, kept in sync with py/build_web.py RELEASE_TAG; `--tag` is required so a
+# new export never reuses it by accident.
 RELEASE_VERSION = "v0.5.0"
 SITE = "https://leyes-pe.crafter.ing"
 LICENSE_CODE = "MIT"
@@ -55,6 +62,72 @@ LICENSE_DATA = (
     "Dominio público: textos oficiales del Estado peruano (Decreto Legislativo N.° 822, artículo 9). "
     "Se distribuyen sin fines de lucro, con cita de la fuente oficial SPIJ (MINJUSDH) y SPLey (Congreso)."
 )
+
+
+def _git(*args: str) -> str:
+    try:
+        out = subprocess.run(("git", *args), cwd=ROOT, capture_output=True, text=True, check=False)
+    except FileNotFoundError:  # pragma: no cover - git is required for release exports
+        raise SystemExit("git is not installed; release exports need it to pin the proof ref")
+    if out.returncode != 0:
+        raise SystemExit(f"git {' '.join(args)} failed: {out.stderr.strip() or out.stdout.strip()}")
+    return out.stdout.strip()
+
+
+def _is_tag(name: str, sha: str | None = None) -> bool:
+    """True when `name` is an exact tag ref, optionally at `sha`.
+
+    `git rev-parse refs/tags/v0.5.0~1` would happily evaluate a revision expression, so the
+    name is first rejected for revspec syntax and then matched with `git show-ref --verify`,
+    which only accepts a literal ref.
+    """
+    if not name or name.startswith("-") or any(ch in name for ch in "~^:?*[\\@ "):
+        return False
+    if ".." in name or "/" in name:
+        return False
+    found = subprocess.run(
+        ("git", "show-ref", "--verify", "--quiet", f"refs/tags/{name}"),
+        cwd=ROOT,
+        check=False,
+    )
+    if found.returncode != 0:
+        return False
+    if sha is None:
+        return True
+    return _git("rev-parse", "--verify", f"refs/tags/{name}^{{commit}}") == sha
+
+
+def resolve_proof_ref(proof_ref: str | None = None) -> str:
+    """Immutable git ref used by the Lean proof links inside a release export.
+
+    A release asset is frozen, so its proof links must name one commit: the ref is always
+    resolved to a 40-character commit SHA, or kept as a tag name when `--proof-ref` names a
+    tag that resolves to that SHA, since a tag never moves. The exported `lean/` sources and
+    `data/theorem_locs.json` must match that commit, untracked files included, or the links
+    would point at coordinates the commit does not contain.
+    """
+    ref_in = proof_ref or "HEAD"
+    sha = _git("rev-parse", "--verify", f"{ref_in}^{{commit}}")
+    diff = subprocess.run(
+        ("git", "diff", "--quiet", sha, "--", "lean", "data/theorem_locs.json"),
+        cwd=ROOT,
+        check=False,
+    )
+    if diff.returncode == 1:
+        raise SystemExit(
+            f"lean/ or data/theorem_locs.json differ from {ref_in} ({sha}); the exported proof "
+            "coordinates must match that commit"
+        )
+    if diff.returncode not in (0, 1):  # pragma: no cover - git failure, not a diff result
+        raise SystemExit(f"git diff against {ref_in} failed with exit code {diff.returncode}")
+    untracked = _git("ls-files", "--others", "--exclude-standard", "--", "lean", "data/theorem_locs.json")
+    if untracked:
+        raise SystemExit(
+            f"untracked files under lean/ or data/: {untracked.splitlines()[0]}; the exported proof "
+            f"coordinates must match {ref_in} ({sha})"
+        )
+    return proof_ref if proof_ref and _is_tag(proof_ref, sha) else sha
+
 
 F_ARTS = "leyes-pe-articulos.jsonl"
 F_CONGRESO = "leyes-pe-congreso-2026.jsonl"
@@ -252,11 +325,12 @@ def _sha256(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def build_vault() -> bytes:
+def build_vault(tag: str, proof_ref: str | None = None) -> bytes:
     """Build the Obsidian vault zip through py/export_obsidian.py (validated before it is written)."""
+    ref = resolve_proof_ref(proof_ref)
     with tempfile.TemporaryDirectory(prefix="leyes-pe-vault-") as tmp:
         target = Path(tmp) / F_VAULT
-        export_obsidian.build(target, tag=RELEASE_VERSION)
+        export_obsidian.build(target, tag=tag, proof_ref=ref)
         return target.read_bytes()
 
 
@@ -268,7 +342,13 @@ def vault_stats(payload: bytes) -> dict:
     return {"files": len(names), "ref_links": export_obsidian.EXPECTED["ref_links"], "manifest_sha256": _sha256(inner)}
 
 
-def build(vault: bytes | None = None) -> tuple[dict[str, bytes], dict]:
+def build(vault: bytes | None = None, tag: str | None = None, proof_ref: str | None = None) -> tuple[dict[str, bytes], dict]:
+    if not tag:
+        raise SystemExit(
+            "pass an explicit release tag (--tag vX.Y.Z); a new export must not inherit the last "
+            "published version"
+        )
+    proof_ref = resolve_proof_ref(proof_ref)
     manifest_src = _load_json(MANIFEST_PATH)
     articles, unknown_rama = build_articles(manifest_src)
     if not articles:
@@ -284,7 +364,7 @@ def build(vault: bytes | None = None) -> tuple[dict[str, bytes], dict]:
     findings, findings_meta = build_findings()
 
     if vault is None:
-        vault = build_vault()
+        vault = build_vault(tag, proof_ref)
     vstats = vault_stats(vault)
     payloads = {
         F_ARTS: _jsonl(articles),
@@ -311,7 +391,8 @@ def build(vault: bytes | None = None) -> tuple[dict[str, bytes], dict]:
 
     release = {
         "name": RELEASE_NAME,
-        "version": RELEASE_VERSION,
+        "version": tag,
+        "proof_ref": proof_ref,
         "site": SITE,
         "license": {"code": LICENSE_CODE, "data": LICENSE_DATA},
         "sources": {
@@ -361,7 +442,7 @@ def build(vault: bytes | None = None) -> tuple[dict[str, bytes], dict]:
 
 
 def _summary(out: Path, release: dict) -> None:
-    print(f"leyes-pe {RELEASE_VERSION} -> {out}")
+    print(f"leyes-pe {release['version']} -> {out} (proof ref {release['proof_ref']})")
     print(f"  normas            {release['counts']['norms']}")
     print(f"  articulos         {release['counts']['articulos']:,}")
     print(f"  congreso bills    {release['counts']['congreso_bills']:,}")
@@ -372,10 +453,17 @@ def _summary(out: Path, release: dict) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build the leyes-pe open dataset release.")
-    ap.add_argument("--out", default=f"/tmp/leyes-pe-release-{RELEASE_VERSION}", help="output directory")
+    ap.add_argument("--tag", required=True, help="release tag written into the manifest and the vault, e.g. v0.6.0")
+    ap.add_argument("--out", default=None, help="output directory (default: /tmp/leyes-pe-release-<tag>)")
     ap.add_argument("--check", action="store_true", help="exit 1 if the release in --out differs from a fresh build")
+    ap.add_argument(
+        "--proof-ref",
+        default=None,
+        help="ref resolved to the commit whose coordinates the vault proof links name (default: HEAD)",
+    )
     args = ap.parse_args()
-    out = Path(args.out).expanduser().resolve()
+    out = Path(args.out or f"/tmp/leyes-pe-release-{args.tag}").expanduser().resolve()
+    proof_ref = resolve_proof_ref(args.proof_ref)
 
     if args.check:
         if not out.is_dir():
@@ -386,11 +474,11 @@ def main() -> int:
         vault = None
         if not vault_path.exists():
             drift.append(f"{F_VAULT}: missing")
-        elif export_obsidian.check(vault_path, RELEASE_VERSION) != 0:
+        elif export_obsidian.check(vault_path, args.tag, proof_ref) != 0:
             drift.append(f"{F_VAULT}: vault-manifest.json or a note differs from a fresh build")
         else:
             vault = vault_path.read_bytes()
-        payloads, release = build(vault)
+        payloads, release = build(vault, args.tag, proof_ref)
         _summary(out, release)
         for name, payload in payloads.items():
             if name == F_VAULT:
@@ -408,7 +496,7 @@ def main() -> int:
         print(f"CHECK PASSED: {len(payloads)} files match a fresh build ({F_VAULT} verified by its vault-manifest.json)")
         return 0
 
-    payloads, release = build()
+    payloads, release = build(None, args.tag, proof_ref)
     _summary(out, release)
     out.mkdir(parents=True, exist_ok=True)
     for name, payload in sorted(payloads.items()):

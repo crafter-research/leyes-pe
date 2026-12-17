@@ -37,7 +37,7 @@ def load_tc_for_vault() -> dict:
     return {"published": res["published"], "precedents": prec, "locs": locs}
 
 
-def render_tc_notes(tc_ctx: dict, known_norm_headings: dict[str, set[str]], tag: str) -> tuple[dict[str, bytes], dict[str, list[dict]], int]:
+def render_tc_notes(tc_ctx: dict, known_norm_headings: dict[str, set[str]], ref: str) -> tuple[dict[str, bytes], dict[str, list[dict]], int]:
     """Return `(tc_files, callouts_by_norm_art, tc_links_count)`."""
     files: dict[str, bytes] = {}
     callouts: dict[str, list[dict]] = {}
@@ -110,7 +110,7 @@ def render_tc_notes(tc_ctx: dict, known_norm_headings: dict[str, set[str]], tag:
 
         thm_names = RULING_THEOREMS.get(rid, ["PeLaw.TCCases.tc_legal_basis"])
         thm_md = " · ".join(
-            f"[Lean 4 `{t.rsplit('.', 1)[-1]}`]({REPO_URL}/blob/{tag}/{locs[t]['file']}#L{locs[t]['line']})"
+            f"[Lean 4 `{t.rsplit('.', 1)[-1]}`]({REPO_URL}/blob/{ref}/{locs[t]['file']}#L{locs[t]['line']})"
             for t in thm_names
             if t in locs
         )

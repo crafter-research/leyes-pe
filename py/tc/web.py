@@ -64,6 +64,9 @@ EFECTO_META = {
     "control_difuso_inter_partes": ("Control difuso · solo entre partes", "difuso", "mute"),
 }
 
+# Git ref used for Lean proof links; independent of the dataset release tag.
+PROOF_REF = "main"
+
 TC_PLAIN_LATIN_RE = re.compile(
     r"\b(?:vacatio\s+sententiae|erga\s+omnes|inter\s+partes|obiter\s+dicta|ratio\s+decidendi)\b",
     re.IGNORECASE,
@@ -89,7 +92,7 @@ def _lean_ref(name: str, locs: dict, repo_url: str) -> dict:
         "name": name,
         "file": loc["file"],
         "line": loc["line"],
-        "url": f"{repo_url}/blob/main/{loc['file']}#L{loc['line']}",
+        "url": f"{repo_url}/blob/{PROOF_REF}/{loc['file']}#L{loc['line']}",
     }
 
 

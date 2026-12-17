@@ -161,12 +161,12 @@ def validate_lexicon(lexicon: dict | None = None, check_parsed: bool = True) -> 
     return errors
 
 
-def _thm_link(name: str, locs: dict, repo_url: str, tag: str) -> str:
+def _thm_link(name: str, locs: dict, repo_url: str, ref: str) -> str:
     loc = locs.get(name)
     if not loc:
         return f"`{name}`"
     short = name.rsplit(".", 1)[-1]
-    return f"[`{short}`]({repo_url}/blob/{tag}/{loc['file']}#L{loc['line']})"
+    return f"[`{short}`]({repo_url}/blob/{ref}/{loc['file']}#L{loc['line']})"
 
 
 def render_ontologia_md(
@@ -176,21 +176,26 @@ def render_ontologia_md(
     tc_stats: dict,
     tag: str = "v0.4.0",
     for_vault: bool = False,
+    proof_ref: str = "main",
 ) -> str:
-    """Render `ontologia.md` grounded 100% in PeLaw.Kernel, PeLaw.Hierarchy, PeLaw.TC and SPLey."""
-    t_refs = _thm_link("PeLaw.Kernel.refs_all_sound", locs, REPO_URL, tag)
-    t_asymm = _thm_link("PeLaw.Hierarchy.defeats_asymm", locs, REPO_URL, tag)
-    t_irrefl = _thm_link("PeLaw.Hierarchy.defeats_irrefl", locs, REPO_URL, tag)
-    t_scope = _thm_link("PeLaw.Hierarchy.no_cross_scope_below_constitutional", locs, REPO_URL, tag)
-    t_reg = _thm_link("PeLaw.Hierarchy.regional_ordinance_vs_national_ds", locs, REPO_URL, tag)
-    t_bill = _thm_link("PeLaw.Hierarchy.bill_never_defeats", locs, REPO_URL, tag)
-    t_quorum = _thm_link("PeLaw.TC.expel_requires_quorum", locs, REPO_URL, tag)
-    t_below = _thm_link("PeLaw.TC.below_quorum_never_expels", locs, REPO_URL, tag)
-    t_phrase = _thm_link("PeLaw.TC.phrase_expulsion_keeps_unit_live", locs, REPO_URL, tag)
-    t_norev = _thm_link("PeLaw.TC.no_revival_when_repealer_expelled", locs, REPO_URL, tag)
-    t_reenact = _thm_link("PeLaw.TC.later_reenactment_survives", locs, REPO_URL, tag)
-    t_acyc = _thm_link("PeLaw.TC.precedent_acyclic", locs, REPO_URL, tag)
-    t_over = _thm_link("PeLaw.TC.overruled_not_binding", locs, REPO_URL, tag)
+    """Render `ontologia.md` grounded 100% in PeLaw.Kernel, PeLaw.Hierarchy, PeLaw.TC and SPLey.
+
+    `tag` identifies the release in the frontmatter; `proof_ref` is the git ref the theorem
+    coordinates in `data/theorem_locs.json` were read from.
+    """
+    t_refs = _thm_link("PeLaw.Kernel.refs_all_sound", locs, REPO_URL, proof_ref)
+    t_asymm = _thm_link("PeLaw.Hierarchy.defeats_asymm", locs, REPO_URL, proof_ref)
+    t_irrefl = _thm_link("PeLaw.Hierarchy.defeats_irrefl", locs, REPO_URL, proof_ref)
+    t_scope = _thm_link("PeLaw.Hierarchy.no_cross_scope_below_constitutional", locs, REPO_URL, proof_ref)
+    t_reg = _thm_link("PeLaw.Hierarchy.regional_ordinance_vs_national_ds", locs, REPO_URL, proof_ref)
+    t_bill = _thm_link("PeLaw.Hierarchy.bill_never_defeats", locs, REPO_URL, proof_ref)
+    t_quorum = _thm_link("PeLaw.TC.expel_requires_quorum", locs, REPO_URL, proof_ref)
+    t_below = _thm_link("PeLaw.TC.below_quorum_never_expels", locs, REPO_URL, proof_ref)
+    t_phrase = _thm_link("PeLaw.TC.phrase_expulsion_keeps_unit_live", locs, REPO_URL, proof_ref)
+    t_norev = _thm_link("PeLaw.TC.no_revival_when_repealer_expelled", locs, REPO_URL, proof_ref)
+    t_reenact = _thm_link("PeLaw.TC.later_reenactment_survives", locs, REPO_URL, proof_ref)
+    t_acyc = _thm_link("PeLaw.TC.precedent_acyclic", locs, REPO_URL, proof_ref)
+    t_over = _thm_link("PeLaw.TC.overruled_not_binding", locs, REPO_URL, proof_ref)
 
     def ref_norm(nid: str, art: str, label: str) -> str:
         if for_vault:
@@ -200,7 +205,7 @@ def render_ontologia_md(
     def ref_lex(label: str) -> str:
         return f"[[Lexicon|{label}]]" if for_vault else f"[{label}](/lexicon.md)"
 
-    thms_total = axioms.get("theorems_audited", 439)
+    thms_total = axioms.get("theorems_audited", 435)
     laws_n = summary.get("laws_total", 85)
     arts_n = summary.get("articles_total", 11032)
     live_refs = summary.get("refs_proved_live", 2817)

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Build the leyes-pe Obsidian vault release (Python stdlib only).
 
-One note per norm (85), one per published finding (93), one per verified
+One note per norm (85), one per published finding (91), one per verified
 Congress collision (17) and one per deep-reviewed bill (16), plus the MOCs,
 the shared vault manifest and a minimal .obsidian configuration.
 
 Every emission rule is enforced by `validate()` before the zip is written:
 
-  - exact counts: 85 norms, 11 032 article headings, 93 findings (the 43 held
+  - exact counts: 85 norms, 11 032 article headings, 91 findings (the 43 held
     signals never reach the vault), 17 collisions, 16 bills, <= 300 files
   - unique, sanitized `## Artículo <num>` headings
   - statutory text verbatim; only Lean-proven remisiones become wikilinks
@@ -58,19 +58,23 @@ SPIJ_URL = "https://spij.minjus.gob.pe/spij-ext-web/#/detallenorma/{spij}"
 ZIP_DATE_TIME = (2026, 12, 10, 0, 0, 0)
 FILE_MODE = 0o644
 DEFAULT_TAG = "v0.5.0"
+# Lean proof links point at the ref the theorem coordinates were read from, not at the
+# download release tag: a released tag keeps the coordinates it shipped with, so a rebuilt
+# vault must not send new line numbers to an old tag.
+PROOF_REF = "main"
 
 EXPECTED = {
     "norms": 85,
     "articles": 11032,
     "ref_links": 2817,
-    "findings": 93,
+    "findings": 91,
     "held": 43,
     "collisions": 17,
     "bills": 16,
     "ramas": 15,
     "tc_notes": 13,
     "guide_notes": 2,
-    "files": 247,
+    "files": 245,
     "max_files": 300,
     "max_note_bytes": 4 * 1024 * 1024,
     "max_zip_bytes": 20 * 1024 * 1024,
@@ -327,17 +331,17 @@ PARTIAL_DOCS = {
 # ---------------------------------------------------------------------------
 
 
-def _lean_url(name: str, locs: dict, tag: str) -> str | None:
+def _lean_url(name: str, locs: dict, ref: str) -> str | None:
     loc = locs.get(name)
     if not loc:
         return None
-    return f"{REPO_URL}/blob/{tag}/{loc['file']}#L{loc['line']}"
+    return f"{REPO_URL}/blob/{ref}/{loc['file']}#L{loc['line']}"
 
 
-def _lean_bullets(ctx: dict, tag: str, names: list[str]) -> list[str]:
+def _lean_bullets(ctx: dict, ref: str, names: list[str]) -> list[str]:
     out = []
     for name in names:
-        url = _lean_url(name, ctx["locs"], tag)
+        url = _lean_url(name, ctx["locs"], ref)
         if url:
             out.append(f"- [{name}]({url})")
     return out
@@ -356,7 +360,7 @@ def _rama_link(ctx: dict, rama: str) -> str:
     return f"[[Ramas/{short}|{label}]]"
 
 
-def norm_note(ctx: dict, law_id: str, tag: str) -> str:
+def norm_note(ctx: dict, law_id: str, ref: str) -> str:
     parsed = ctx["parsed"][law_id]
     meta = ctx["norms"][law_id]
     rama = ctx["rama_of"][law_id]
@@ -417,7 +421,7 @@ def norm_note(ctx: dict, law_id: str, tag: str) -> str:
         "## Evidencia Lean",
         f"- Remisiones de esta norma probadas en Lean 4: {refs_here:,}",
     ]
-    out += _lean_bullets(ctx, tag, ["PeLaw.refs_all_sound"])
+    out += _lean_bullets(ctx, ref, ["PeLaw.refs_all_sound"])
     out += ["", "## Artículos", ""]
 
     for idx, art in enumerate(arts):
@@ -450,7 +454,7 @@ def _type_label(ctx: dict, key: str) -> str:
     return _meta(key)
 
 
-def hallazgo_note(ctx: dict, entry: dict, tag: str) -> str:
+def hallazgo_note(ctx: dict, entry: dict, ref: str) -> str:
     eid = entry["id"]
     law_id = entry["law"]
     art_num = sanitize_num(entry.get("art", ""))
@@ -512,7 +516,7 @@ def hallazgo_note(ctx: dict, entry: dict, tag: str) -> str:
     theorems = [t for t in (entry.get("theorems") or []) if t]
     missing = ctx["finding_theorems"].get(eid) or []
     names = theorems + [t for t in missing if t not in theorems]
-    bullets = _lean_bullets(ctx, tag, names)
+    bullets = _lean_bullets(ctx, ref, names)
     if bullets:
         out += ["## Evidencia Lean"] + bullets + [""]
 
@@ -529,7 +533,7 @@ def choque_name(finding: dict) -> str:
     return f"Choque {finding['n']} - {finding['id']}"
 
 
-def choque_note(ctx: dict, finding: dict, tag: str) -> str:
+def choque_note(ctx: dict, finding: dict, ref: str) -> str:
     law_id = finding["law"]["id"]
     art_num = sanitize_num(finding["law"].get("art", ""))
     heading = _num_heading(ctx, law_id).get(art_num) if law_id in ctx["parsed"] else None
@@ -575,7 +579,7 @@ def choque_note(ctx: dict, finding: dict, tag: str) -> str:
     for key, head in (("explanation", "## Análisis"), ("impact", "## Consecuencia práctica"), ("check", "## Autocontraste")):
         if finding.get(key):
             out += [head, _meta(finding[key]), ""]
-    bullets = _lean_bullets(ctx, tag, [t.get("name") for t in (finding.get("theorems") or []) if isinstance(t, dict)])
+    bullets = _lean_bullets(ctx, ref, [t.get("name") for t in (finding.get("theorems") or []) if isinstance(t, dict)])
     if bullets:
         out += ["## Evidencia Lean"] + bullets + [""]
     out.append("## Fuentes oficiales")
@@ -634,7 +638,7 @@ def bill_note(ctx: dict, bill: dict, collisions: list[dict], tag: str) -> str:
     return "\n".join(out).rstrip("\n") + "\n"
 
 
-def rama_note(ctx: dict, rama: str, norms: list[str], findings: list[dict], tag: str) -> str:
+def rama_note(ctx: dict, rama: str, norms: list[str], findings: list[dict], ref: str) -> str:
     short = ctx["rama_short"][rama]
     label = ctx["rama_label"].get(rama, short)
     fm = {
@@ -835,7 +839,7 @@ def obsidian_configs() -> dict[str, bytes]:
     }
 
 
-def render(ctx: dict, tag: str = DEFAULT_TAG) -> tuple[dict[str, bytes], dict]:
+def render(ctx: dict, tag: str = DEFAULT_TAG, proof_ref: str = PROOF_REF) -> tuple[dict[str, bytes], dict]:
     files: dict[str, bytes] = {}
 
     def put(rel: str, text: str) -> None:
@@ -853,19 +857,19 @@ def render(ctx: dict, tag: str = DEFAULT_TAG) -> tuple[dict[str, bytes], dict]:
     for rama in ctx["rama_short"]:
         put(
             f"Ramas/{ctx['rama_short'][rama]}.md",
-            rama_note(ctx, rama, sorted(by_rama.get(rama, [])), findings_by_rama.get(rama, []), tag),
+            rama_note(ctx, rama, sorted(by_rama.get(rama, [])), findings_by_rama.get(rama, []), proof_ref),
         )
 
     for lid in norms:
-        put(f"Normas/{lid}.md", norm_note(ctx, lid, tag))
+        put(f"Normas/{lid}.md", norm_note(ctx, lid, proof_ref))
 
     for entry in sorted(ctx["entries"], key=lambda e: e["id"]):
-        put(f"Hallazgos/{entry['id']}.md", hallazgo_note(ctx, entry, tag))
+        put(f"Hallazgos/{entry['id']}.md", hallazgo_note(ctx, entry, proof_ref))
 
     congreso = ctx["congreso"]
     choques = sorted(congreso.get("findings") or [], key=lambda f: f["n"])
     for col in choques:
-        put(f"Congreso/Choques/{choque_name(col)}.md", choque_note(ctx, col, tag))
+        put(f"Congreso/Choques/{choque_name(col)}.md", choque_note(ctx, col, proof_ref))
 
     catalogue = {b["id"]: b for b in congreso.get("bills") or []}
     flagged_ids = [b if isinstance(b, str) else b["id"] for b in congreso.get("flagged") or []]
@@ -902,7 +906,7 @@ def render(ctx: dict, tag: str = DEFAULT_TAG) -> tuple[dict[str, bytes], dict]:
             for m in re.finditer(r"^## (Artículo [^\n]+)$", md_norm, re.M)
         }
     tc_ctx = load_tc_for_vault()
-    tc_files, _tc_callouts, tc_links = render_tc_notes(tc_ctx, known_norm_headings, tag)
+    tc_files, _tc_callouts, tc_links = render_tc_notes(tc_ctx, known_norm_headings, proof_ref)
     for rel, payload in tc_files.items():
         files[rel] = payload
 
@@ -910,7 +914,9 @@ def render(ctx: dict, tag: str = DEFAULT_TAG) -> tuple[dict[str, bytes], dict]:
 
     axioms_doc = json.loads((DATA / "axioms.json").read_text(encoding="utf-8"))
     tc_web_stats = json.loads((WEB / "tc.json").read_text(encoding="utf-8")).get("stats", {}) if (WEB / "tc.json").is_file() else {}
-    put("Ontologia.md", _vw.render_ontologia_md(ctx["locs"], ctx["summary"], axioms_doc, tc_web_stats, tag=tag, for_vault=True))
+    put("Ontologia.md", _vw.render_ontologia_md(
+            ctx["locs"], ctx["summary"], axioms_doc, tc_web_stats, tag=tag, proof_ref=proof_ref, for_vault=True
+        ))
     put("Lexicon.md", _vw.render_lexicon_md(tag=tag, for_vault=True))
 
     stats = {
@@ -965,7 +971,7 @@ def _verbatim_lines(ctx: dict) -> set[str]:
     return allowed
 
 
-def validate(files: dict[str, bytes], stats: dict, ctx: dict, tag: str = DEFAULT_TAG) -> dict:
+def validate(files: dict[str, bytes], stats: dict, ctx: dict, tag: str = DEFAULT_TAG, proof_ref: str = PROOF_REF) -> dict:
     problems: list[str] = []
     md = _md_text(files)
     norms = {rel: text for rel, text in md.items() if rel.startswith("Normas/")}
@@ -1058,12 +1064,14 @@ def validate(files: dict[str, bytes], stats: dict, ctx: dict, tag: str = DEFAULT
         problems.append(f"ref wikilinks: {ref_links} != {EXPECTED['ref_links']}")
 
     joined = "\n".join(md.values())
-    if "/blob/main/" in joined:
-        problems.append("Lean links pinned to main instead of the release tag")
+    if proof_ref == "main" and "/blob/main/" not in joined:
+        problems.append("no Lean proof link pinned to the proof ref main")
     for rel, text in md.items():
         for url in re.findall(r"https://github\.com/crafter-research/leyes-pe/blob/[^)\s]+", text):
-            if f"/blob/{tag}/" not in url:
-                problems.append(f"{rel}: Lean link not pinned to {tag}: {url[:80]}")
+            if f"/blob/{proof_ref}/" not in url:
+                problems.append(f"{rel}: Lean link not pinned to the proof ref {proof_ref}: {url[:80]}")
+            if proof_ref != tag and f"/blob/{tag}/" in url:
+                problems.append(f"{rel}: Lean proof link points at the release tag {tag}: {url[:80]}")
 
     frozen = _frozen_numbers()
     cols = ctx["congreso"].get("findings") or []
@@ -1121,11 +1129,11 @@ def _zip_bytes(files: dict[str, bytes]) -> bytes:
     return buf.getvalue()
 
 
-def build(out_zip: Path, tag: str = DEFAULT_TAG) -> dict:
+def build(out_zip: Path, tag: str = DEFAULT_TAG, proof_ref: str = PROOF_REF) -> dict:
     ctx = load_sources()
-    files, stats = render(ctx, tag)
+    files, stats = render(ctx, tag, proof_ref)
     files[MANIFEST_NAME] = _manifest_bytes(_manifest(files))
-    stats = validate(files, stats, ctx, tag)
+    stats = validate(files, stats, ctx, tag, proof_ref)
 
     payload = _zip_bytes(files)
     if len(payload) > EXPECTED["max_zip_bytes"]:
@@ -1147,14 +1155,15 @@ def build(out_zip: Path, tag: str = DEFAULT_TAG) -> dict:
         "largest_note": largest[0],
         "largest_note_bytes": largest[1],
         "tag": tag,
+        "proof_ref": proof_ref,
     }
 
 
-def check(out_zip: Path, tag: str = DEFAULT_TAG) -> int:
+def check(out_zip: Path, tag: str = DEFAULT_TAG, proof_ref: str = PROOF_REF) -> int:
     ctx = load_sources()
-    files, stats = render(ctx, tag)
+    files, stats = render(ctx, tag, proof_ref)
     files[MANIFEST_NAME] = _manifest_bytes(_manifest(files))
-    validate(files, stats, ctx, tag)
+    validate(files, stats, ctx, tag, proof_ref)
 
     manifest = _manifest(files)
     if _manifest_bytes(manifest) != files[MANIFEST_NAME]:
@@ -1195,7 +1204,8 @@ def check(out_zip: Path, tag: str = DEFAULT_TAG) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build the leyes-pe Obsidian vault and optional web/md projection.")
     ap.add_argument("--out", default=str(Path(tempfile.gettempdir()) / "leyes-pe-obsidian-vault.zip"), help="output zip path")
-    ap.add_argument("--tag", default=DEFAULT_TAG, help="release tag used in Lean deep links")
+    ap.add_argument("--tag", default=DEFAULT_TAG, help="release tag used in download links and frontmatter")
+    ap.add_argument("--proof-ref", default=PROOF_REF, help="git ref used in Lean proof links (default: main)")
     ap.add_argument("--check", action="store_true", help="verify the zip at --out against a fresh build")
     ap.add_argument("--web-dir", default="", help="also project all vault .md files to this directory (e.g. web/md) + web/vault-index.json")
     args = ap.parse_args()
@@ -1210,9 +1220,9 @@ def main() -> int:
         if errs:
             raise VaultError("lexicon validation failed:\n  - " + "\n  - ".join(errs))
         ctx = load_sources()
-        files, stats = render(ctx, args.tag)
+        files, stats = render(ctx, args.tag, args.proof_ref)
         files[MANIFEST_NAME] = _manifest_bytes(_manifest(files))
-        validate(files, stats, ctx, args.tag)
+        validate(files, stats, ctx, args.tag, args.proof_ref)
         md_notes = {rel: data.decode("utf-8") for rel, data in files.items() if rel.endswith(".md")}
         out_dir = Path(args.web_dir).expanduser().resolve()
         index_obj, web_md = _vw.project_vault_to_web(md_notes, out_dir, tag=args.tag, snapshot=SNAPSHOT, write_files=True)
@@ -1222,7 +1232,9 @@ def main() -> int:
         axioms_doc = json.loads((DATA / "axioms.json").read_text(encoding="utf-8"))
         tc_web_stats = json.loads((WEB / "tc.json").read_text(encoding="utf-8")).get("stats", {}) if (WEB / "tc.json").is_file() else {}
         (WEB / "ontologia.md").write_text(
-            _vw.render_ontologia_md(ctx["locs"], ctx["summary"], axioms_doc, tc_web_stats, tag=args.tag, for_vault=False),
+            _vw.render_ontologia_md(
+                ctx["locs"], ctx["summary"], axioms_doc, tc_web_stats, tag=args.tag, proof_ref=args.proof_ref, for_vault=False
+            ),
             encoding="utf-8",
         )
         (WEB / "lexicon.md").write_text(_vw.render_lexicon_md(tag=args.tag, for_vault=False), encoding="utf-8")
@@ -1233,9 +1245,9 @@ def main() -> int:
         return 0
 
     if args.check:
-        return check(Path(args.out), args.tag)
+        return check(Path(args.out), args.tag, args.proof_ref)
 
-    stats = build(Path(args.out), args.tag)
+    stats = build(Path(args.out), args.tag, args.proof_ref)
     print(f"leyes-pe Obsidian vault {stats['tag']} -> {stats['vault']}")
     print(f"  files              {stats['files']:>6}")
     print(f"  norms              {stats['norms']:>6}")
